@@ -703,8 +703,23 @@ function rw(w){ return Object.assign(Object.create(w), {_r: 1}); }
 function rcDue(){ const now = Date.now(), rc = S.rc||{}; return ALL.filter(w => rc[w.id] && rc[w.id][3] <= now + 3*H).filter((w,i,a)=>a.findIndex(z=>z.id===w.id)===i).sort((a,b)=>rc[a.id][3]-rc[b.id][3]); }
 function rcNewQueue(){ const rc = S.rc||{}, left = Math.max(0, 10 - ((S.rcNew||{})[today()]||0)), seen = new Set();
   return ALL.filter(w => { const c = card(w.id); if (!c || c[0] < 2 || rc[w.id] || seen.has(w.id)) return false; seen.add(w.id); return true; }).sort((a,b)=>card(b.id)[2]-card(a.id)[2]).slice(0, left); }
+/* ---------- ôn theo đợt ----------
+   Không bắt ôn hết một lúc: mỗi đợt S.batch thẻ (mặc định 20). Chọn ngẫu nhiên trong nhóm sắp quên nhất,
+   mỗi thẻ chấm xong là lưu ngay. Mục tiêu ôn mỗi ngày = S.revGoal thẻ (mặc định 1 đợt), đạt là tính xong. */
+function batchN(){ return S.batch || 20; }
+function revGoal(){ return S.revGoal || batchN(); }
+function revToday(){ return (S.revLog||{})[today()] || 0; }
+function backlog(){ return dueList().length > revGoal() * 3; }
+function pickBatch(list, n){ // ưu tiên nhóm quá hạn lâu nhất (gấp đôi số cần), rồi trộn ngẫu nhiên
+  if (list.length <= n) return shuffle(list.slice());
+  return shuffle(list.slice(0, Math.max(n * 2, 10))).slice(0, n);
+}
 function mixPlan(){
-  const wk = weakList().slice(0, 10), wkS = new Set(wk.map(w => w.id)), du = dueList().filter(w => !wkS.has(w.id)).slice(0, 25), nw = newQueue().slice(0, 8), rv = rcDue().slice(0, 6).map(rw);
+  const N = batchN(), bl = backlog();
+  const nw = newQueue().slice(0, bl ? Math.round(N * 0.1) : Math.round(N * 0.3));   // tồn nhiều thì bớt từ mới
+  const wk = pickBatch(weakList(), Math.round(N * 0.25)), wkS = new Set(wk.map(w => w.id));
+  const rv = pickBatch(rcDue(), Math.round(N * 0.15)).map(rw);
+  const du = pickBatch(dueList().filter(w => !wkS.has(w.id)), Math.max(0, N - nw.length - wk.length - rv.length));
   const rev = shuffle([...du, ...wk, ...rv]), q = []; let j = 0;
   rev.forEach((w,i) => { q.push(w); if (j < nw.length && (i % 3 === 2)) q.push(nw[j++]); }); while (j < nw.length) q.push(nw[j++]);
   const mins = Math.max(1, Math.round((rev.length * 9 + nw.length * 25) / 60));
@@ -714,9 +729,11 @@ function grade(id, g, R){
   if (R && !S.rc) S.rc = {};
   const st = R ? S.rc : S.cards, c = st[id], p = preview(id, g, R), now = Date.now(); weakMark(id, g, now);
   if (!c){ const k = today(), nl = R ? (S.rcNew = S.rcNew || {}) : S.newLog; nl[k] = (nl[k]||0)+1; }
+  else { const k = today(); if (!S.revLog || !S.revLog[k]) S.revLog = Object.assign({}, ...Object.entries(S.revLog||{}).filter(([d]) => Date.now() - new Date(d.replace(/-/g,'/')).getTime() < 40*D).map(([d,v])=>({[d]:v}))); S.revLog[k] = (S.revLog[k]||0) + 1; }
   st[id] = [p.r, +p.e.toFixed(2), p.iv, g === 0 ? now + 60e3 : now + p.iv*H, (c ? c[4] : 0) + (g === 0 ? 1 : 0), now];
   const k = today(); S.days[k] = (S.days[k]||0)+1;
   addXP(c ? (g===0?2:5) : 10); afterStudy();
+  if (c && !R && revToday() === revGoal()){ setTimeout(()=>toast(tr('✓ Đạt mục tiêu ôn hôm nay ('+revGoal()+' thẻ)','✓ Daily review goal reached')), 300); setTimeout(checkPlan, 50); }
   save();
 }
 function fmtIv(h){ const en = S.lang === 'en'; if (h === 0) return en ? '1 min' : '1 phút'; if (h < 24) return h + (en ? ' h' : ' giờ'); const d = Math.round(h/24); return d < 31 ? d + (en ? (d>1?' days':' day') : ' ngày') : Math.round(d/30) + (en ? ' mo' : ' tháng'); }
@@ -724,7 +741,8 @@ function today(t=Date.now()){ const d = new Date(t); return d.getFullYear()+'-'+
 function streak(){ let n=0, t=Date.now(); if (!S.days[today(t)]) t -= D; while (S.days[today(t)]){ n++; t -= D; } return n; }
 function dueList(){ const now = Date.now(); return ALL.filter(w => isDue(w.id, now)).sort((a,b)=>card(a.id)[3]-card(b.id)[3]); }
 function newQueue(){
-  const left = Math.max(0, S.newPerDay - (S.newLog[today()]||0));
+  const cap = (typeof backlog === 'function' && S.cards && backlog()) ? Math.ceil(S.newPerDay / 2) : S.newPerDay;
+  const left = Math.max(0, cap - (S.newLog[today()]||0));
   const out = [], seen = new Set(); const bl = bookOf(S.book).lessons, c = curN();
   const order = [...bl.filter(L=>L.n>=c), ...bl.filter(L=>L.n<c), ...BOOKS.filter(b=>b.key!==S.book).flatMap(b=>b.lessons)];
   for (const L of order){ for (const w of lessonWords(L)){ if (out.length >= left) return out; if (!card(w.id) && !seen.has(w.id)){ seen.add(w.id); out.push(w); } } }
@@ -759,12 +777,13 @@ function planTasks(){
   const L = curL(), dn = doneToday(), due = dueList().length, studied = S.days[today()]||0, newDone = S.newLog[today()]||0;
   const st = lessonStats(L), newLeft = st.n - st.k - st.l, target = Math.min(S.newPerDay, newDone + newLeft);
   const t = [];
-  t.push({k:'rev', ic:'复', t:tr('Ôn từ đến hạn','Review due words'), s: due ? tr(due+' từ đang chờ', due+' words waiting') : tr('Không còn từ đến hạn','Nothing due right now'), href:'#on-tap', ok:false, mins: Math.max(1, Math.round(due*0.2))});
+  const rt = revToday(), rg = revGoal();
+  t.push({k:'rev', ic:'复', t:tr('Ôn tập','Review'), s: rt >= rg ? tr('✓ Đã ôn '+rt+' thẻ hôm nay'+(due?' · còn '+due+' (không bắt buộc)':''), '✓ '+rt+' reviewed today'+(due?' · '+due+' left (optional)':'')) : tr('Đã ôn '+rt+'/'+rg+' thẻ · còn '+due+' đến hạn', rt+'/'+rg+' reviewed · '+due+' due'), href:'#on-tap', ok:false, mins: Math.max(1, Math.round(Math.min(due, rg - rt)*0.2))});
   t.push({k:'new', ic:'词', t:tr('Học từ mới','Learn new words')+' · '+BOOKNAME[L.book]+' '+tr('bài','L')+L.n, s: newDone+'/'+Math.max(target,1)+' '+tr('từ hôm nay','words today'), href:'#hoc-'+L.u, ok: target===0 || newDone >= target, mins: Math.max(2, (target-newDone)*1)});
   t.push({k:'gram', ic:'法', t:tr('Ngữ pháp','Grammar')+' · '+L.zh, s: tr((L.grammar||[]).length+' điểm ngữ pháp', (L.grammar||[]).length+' grammar points'), href:'#bai-'+L.u+'/gram', ok: !!dn.gram, mins:5});
   if (TX[L.u]) t.push({k:'text', ic:'课', t:tr('Bài khóa','Lesson texts')+' · '+tr('nghe & đọc','listen & read'), s:tr((TX[L.u]||[]).length+' bài · hội thoại + đoạn văn',(TX[L.u]||[]).length+' texts · dialogue + passage'), href:'#bai-'+L.u+'/text', ok: !!(dn.tx||{})[L.u], mins:6});
   t.push({k:'quiz', ic:'测', t:tr('Trắc nghiệm nhanh','Quick quiz'), s: tr('12 câu · bài ','12 questions · lesson ')+L.n, href:'#quiz-'+L.u, ok: !!dn.quiz, mins:4});
-  t[0].ok = due===0 && (studied>0 || !Object.keys(S.cards).length);
+  t[0].ok = revToday() >= revGoal() || (due === 0 && (studied > 0 || !Object.keys(S.cards).length));
   return t;
 }
 function checkPlan(){ const t = planTasks(), dn = doneToday(); if (t.every(x=>x.ok) && !dn.bonus){ dn.bonus = 1; S.planDays = (S.planDays||0)+1; addXP(20); save(); setTimeout(()=>toast(tr('🎉 Xong kế hoạch hôm nay! +20 XP','🎉 Daily plan complete! +20 XP')), 400); checkBadges(); } }
@@ -817,7 +836,7 @@ function mergeState(a, b){
   for (const [id,c] of Object.entries(b.cards||{})){ const x = o.cards[id]; if (!x || (c[5]||0) > (x[5]||0)) o.cards[id] = c; }
   const mx = k => { const m = Object.assign({}, a[k]||{}); for (const [d,n] of Object.entries(b[k]||{})) m[d] = Math.max(m[d]||0, n); return m; };
   o.rc = Object.assign({}, a.rc||{}); for (const [id,c] of Object.entries(b.rc||{})){ const x = o.rc[id]; if (!x || (c[5]||0) > (x[5]||0)) o.rc[id] = c; }
-  o.days = mx('days'); o.newLog = mx('newLog'); o.rcNew = mx('rcNew'); o.fz = Object.assign({}, a.fz||{}, b.fz||{});
+  o.days = mx('days'); o.newLog = mx('newLog'); o.revLog = mx('revLog'); o.rcNew = mx('rcNew'); o.fz = Object.assign({}, a.fz||{}, b.fz||{});
   o.badges = Object.assign({}, b.badges||{}); for (const [k,t] of Object.entries(a.badges||{})) o.badges[k] = Math.min(o.badges[k]||t, t);
   o.xpd = {}; for (const src of [a.xpd||{}, b.xpd||{}]) for (const [dv,x] of Object.entries(src)){ const y = o.xpd[dv] || (o.xpd[dv] = {t:0, d:{}}); y.t = Math.max(y.t, x.t||0); for (const [k,v] of Object.entries(x.d||{})) y.d[k] = Math.max(y.d[k]||0, v); }
   o.xp = Object.values(o.xpd).reduce((s,x)=>s+(x.t||0), 0);
@@ -1270,6 +1289,7 @@ function speak(text, onEnd){
 }
 function srcLabel(t){ const k = plan(t)[0]; return k === 'rec' ? '🎙 '+tr('Giọng thật','Native voice') : k === 'net' ? '☁️ '+tr('Giọng Google','Google voice') : ''; }
 function recBadge(w){ const l = srcLabel(w.h); return l ? `<span class="recb">${l}</span>` : ''; }
+document.addEventListener('click', e => { const q = e.target.closest('[data-quit]'); if (q && session && session.seen && session.seen.size && session.i < session.q.length) toast(tr('Đã lưu '+session.seen.size+' từ vừa ôn. Lần sau vào là ôn tiếp.','Saved '+session.seen.size+' words. Pick up anytime.')); }, true);
 document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b){ e.stopPropagation(); txStop(); speak(b.dataset.say); } }, true);
 function nextReminder(){
   const now = new Date(); const cands = [];
@@ -1297,14 +1317,14 @@ function render(){
   const app = $('#app');
   if (r === 'home') app.innerHTML = viewHome();
   else if (r.startsWith('bai-')){ app.innerHTML = viewLesson(lu(r.slice(4))); markGram(lu(r.slice(4))); }
-  else if (r === 'hon-hop'){ if (!session || session.kind!=='mix') startSession('mix'); app.innerHTML = viewSession(); preSess(); }
+  else if (r === 'hon-hop'){ if (!session || session.kind!=='mix' || (session.i >= session.q.length && Date.now() - (session.fin||0) > 5000)) startSession('mix'); app.innerHTML = viewSession(); preSess(); }
   else if (r === 'can-on'){ app.innerHTML = viewWeak(); }
   else if (r === 'luyen'){ app.innerHTML = viewPractice(); }
   else if (r === 'noi-tu'){ app.innerHTML = viewMatch(); }
   else if (r.startsWith('luyen-')){ const m = r.slice(6); if (!drill || drill.mode !== m) startDrill(m); drillShow(); }
-  else if (r === 'viet-trung'){ if (!session || session.kind!=='rev') startSession('rev'); app.innerHTML = viewSession(); preSess(); }
-  else if (r.startsWith('on-can-on')){ const k = 'weak' + (r.length > 9 ? ':' + r.slice(10) : ''); if (!session || session.kind!==k) startSession(k); app.innerHTML = viewSession(); preSess(); }
-  else if (r === 'on-tap'){ if (!session || session.kind!=='daily') startSession('daily'); app.innerHTML = viewSession(); preSess(); }
+  else if (r === 'viet-trung'){ if (!session || session.kind!=='rev' || (session.i >= session.q.length && Date.now() - (session.fin||0) > 5000)) startSession('rev'); app.innerHTML = viewSession(); preSess(); }
+  else if (r.startsWith('on-can-on')){ const k = 'weak' + (r.length > 9 ? ':' + r.slice(10) : ''); if (!session || session.kind!==k || (session.i >= session.q.length && Date.now() - (session.fin||0) > 5000)) startSession(k); app.innerHTML = viewSession(); preSess(); }
+  else if (r === 'on-tap'){ if (!session || session.kind!=='daily' || (session.i >= session.q.length && Date.now() - (session.fin||0) > 5000)) startSession('daily'); app.innerHTML = viewSession(); preSess(); }
   else if (r.startsWith('hoc-')){ const u=lu(r.slice(4)); if (!session || session.kind!=='lesson:'+u) startSession('lesson:'+u); app.innerHTML = viewSession(); preSess(); }
   else if (r.startsWith('quiz-')){ const u=lu(r.slice(5)); if (!quiz || quiz.u!==u) startQuiz(u); app.innerHTML = viewQuiz(); }
   else if (r === 'treo'){ app.innerHTML = viewStandbySetup(); }
@@ -1825,32 +1845,40 @@ function icsBlob(txt){
 function startSession(kind){
   let q;
   if (kind === 'daily'){
-    q = [...dueList(), ...newQueue()];
+    q = pickBatch(dueList(), batchN());
     if (!q.length) q = shuffle(ALL.filter(w=>card(w.id))).slice(0, 15);
     if (!q.length) q = lessonWords(curL()).slice(0, S.newPerDay);
   } else if (kind === 'rev'){
-    q = [...rcDue(), ...rcNewQueue()].map(rw);
+    q = [...pickBatch(rcDue(), batchN()), ...rcNewQueue().slice(0, Math.round(batchN()/4))].slice(0, batchN()).map(rw);
     if (!q.length) q = shuffle(ALL.filter(w => (S.rc||{})[w.id])).slice(0, 10).map(rw);
     if (!q.length) q = shuffle(ALL.filter(w => card(w.id))).slice(0, 10).map(rw);
   } else if (kind === 'mix'){
     q = mixPlan().q; if (!q.length) q = shuffle(ALL.filter(w=>card(w.id))).slice(0, 15);
   } else if (kind.startsWith('weak')){
-    q = weakList(kind.slice(5) || null);
+    q = pickBatch(weakList(kind.slice(5) || null), batchN());
   } else {
     const L = LBYU[kind.slice(7)] || curL();
     const ws = lessonWords(L);
     q = [...ws.filter(w=>isDue(w.id)), ...ws.filter(w=>!card(w.id)), ...shuffle(ws.filter(w=>card(w.id)&&!isDue(w.id)))];
   }
-  session = { kind, q, i:0, flip:false, total:q.length, right:0, again:0, seen:new Set() };
+  session = { kind, q, i:0, flip:false, total:q.length, right:0, again:0, seen:new Set(), round: (session && session.kind === kind ? (session.round||1) + 1 : 1), r0: revToday() };
 }
 function preSess(){ const s = session; if (!s) return; const a = s.q[s.i], b = s.q[s.i+1]; preloadSay([a&&a.h, a&&a.ex, b&&b.h]); }
 function viewSession(){
   const s = session;
   if (!s.q.length || s.i >= s.q.length){
-    return `<div class="done card">${capy('cheer',120,'bob')}<div class="em">很好！</div><h2 style="margin:6px 0">${tr('Xong phiên ôn tập','Session complete')}</h2>
-      <div><span class="xpfly">+${s.xp||0} XP</span><span class="xpfly">${FLAME} ${streak()} ${tr('ngày',streak()===1?'day':'days')}</span></div><p style="color:var(--muted)">${tr('Đã ôn '+s.seen.size+' từ · nhớ ngay '+s.right+' · cần ôn lại '+s.again+'.', s.seen.size+' words · '+s.right+' recalled · '+s.again+' to review again.')}<br>${Object.keys(S.weak).length?tr('Sổ cần ôn còn '+Object.keys(S.weak).length+' từ.', Object.keys(S.weak).length+' words left in your review list.')+'<br>':''}${tr('Lần nhắc tiếp','Next reminder')}: ${nextReminder().label}.</p>
-      <a href="#home" class="btn" style="text-decoration:none;margin-top:14px">${tr('Về trang chủ','Back to home')}</a>
-      <button class="btn ghost" style="margin-top:10px" data-more>${tr('Ôn thêm 10 từ','Review 10 more')}</button></div>`;
+    if (!s.fin) s.fin = Date.now();
+    const k = s.kind, left = k === 'rev' ? rcDue().length : k.startsWith('weak') ? weakList(k.slice(5) || null).length : k === 'daily' || k === 'mix' ? dueList().length : 0;
+    const rt = revToday(), rg = revGoal(), goalOk = rt >= rg, more = k === 'daily' || k === 'mix' || k === 'rev' || k.startsWith('weak');
+    return `<div class="done card">${capy('cheer',120,'bob')}<div class="em">很好！</div><h2 style="margin:6px 0">${tr('Xong đợt '+(s.round||1),'Round '+(s.round||1)+' done')}</h2>
+      <div><span class="xpfly">+${s.xp||0} XP</span><span class="xpfly">${FLAME} ${streak()} ${tr('ngày',streak()===1?'day':'days')}</span></div>
+      <p style="color:var(--muted)">${tr('Đợt này: '+s.seen.size+' từ · nhớ ngay '+s.right+' · cần ôn lại '+s.again+'.', 'This round: '+s.seen.size+' words · '+s.right+' recalled · '+s.again+' to review')}</p>
+      <div class="goalbar" style="margin:6px auto 4px;max-width:320px"><i style="width:${Math.min(100, rt/rg*100)}%"></i></div>
+      <p style="margin:0 0 6px;font-weight:700">${goalOk ? tr('✓ Đạt mục tiêu ôn hôm nay ('+rt+'/'+rg+')','✓ Daily review goal met ('+rt+'/'+rg+')') : tr('Mục tiêu ôn hôm nay: '+rt+'/'+rg+' thẻ','Daily review goal: '+rt+'/'+rg)}</p>
+      ${more && left ? `<p style="color:var(--muted);font-size:14px;margin:0">${tr('Còn '+left+' từ đến hạn. '+(goalOk ? 'Không bắt buộc, ôn tiếp khi rảnh.' : 'Ôn thêm 1 đợt là đạt mục tiêu.'), left+' still due. '+(goalOk ? 'Optional — continue when you like.' : 'One more round reaches your goal.'))}</p>` : ''}
+      ${more && left ? `<button class="btn" style="margin-top:14px" data-again="${esc(k)}">▶ ${tr('Ôn tiếp 1 đợt ('+Math.min(left, batchN())+' từ)','Next round ('+Math.min(left, batchN())+')')}</button>` : ''}
+      <a href="#home" class="btn ${more && left ? 'ghost' : ''}" style="text-decoration:none;margin-top:10px">${tr('Về trang chủ','Back to home')}</a>
+      ${!left ? `<button class="btn ghost" style="margin-top:10px" data-more>${tr('Ôn thêm 10 từ ngẫu nhiên','Review 10 random words')}</button>` : ''}</div>`;
   }
   const w = s.q[s.i], R = !!w._r, c = R ? (S.rc||{})[w.id] : card(w.id), st = R ? (!c ? 'new' : c[2] >= 24*7 ? 'known' : 'learn') : status(w.id);
   const stTxt = R ? [tr('Việt → Trung','VI → ZH'), 'var(--t3)'] : {new:[tr('Từ mới','New'),'var(--new)'],learn:[tr('Đang học','Learning'),'var(--learn)'],known:[tr('Đã thuộc','Mastered'),'var(--known)']}[st];
@@ -1861,7 +1889,7 @@ function viewSession(){
     : `<div class="bigzh zh len${Math.min(len,4)}">${colorZh(w)}</div><div class="hint">${tr('Chạm để xem nghĩa','Tap to see the meaning')}</div>`;
   const grades = s.flip ? `<div class="grades">${[0,1,2,3].map(g=>`<button class="g${g}" data-g="${g}">${(S.lang==='en'?['Review','Hard','Good','Easy']:['Cần ôn','Khó','Nhớ','Dễ'])[g]}<small>${fmtIv(preview(w.id,g,R).iv)}</small></button>`).join('')}</div>`
     : `<button class="btn" data-flip>${tr('Lật thẻ','Flip card')}</button>`;
-  return `<div class="studyhead"><a href="#home" class="x" aria-label="${tr('Thoát','Exit')}">✕</a><div class="prog"><i style="width:${s.i/s.q.length*100}%"></i></div><b style="font-size:14px">${s.i+1}/${s.q.length}</b></div>
+  return `<div class="studyhead"><a href="#home" class="x" data-quit aria-label="${tr('Dừng, đã lưu','Stop (saved)')}" title="${tr('Dừng lúc nào cũng được, từ đã chấm đều được lưu','Stop anytime — graded cards are saved')}">✕</a><div class="prog"><i style="width:${s.i/s.q.length*100}%"></i></div><b style="font-size:14px">${s.i+1}/${s.q.length}</b></div>
   <div class="flash ${s.flip?'flip':''}" data-flip><div class="in">
     <div class="face f"><span class="lesson-chip">${BOOKNAME[w.book]} · Bài ${w.L}</span><span class="state-chip" style="background:${stTxt[1]};color:${st==='new'?'var(--ink)':'#fff'}">${stTxt[0]}</span>${S.weak[w.id]?`<span class="wk-chip">${tr('Cần ôn','Review')} ×${S.weak[w.id][0]} ${weakDots(w.id)}</span>`:''}${front}</div>
     <div class="face b"><span class="lesson-chip">${BOOKNAME[w.book]} · Bài ${w.L}</span>
@@ -2009,6 +2037,8 @@ function viewSettings(){
     <div class="it"><span>${tr('Ngôn ngữ giao diện','Interface language')}</span><div class="seg"><button class="${S.lang!=='en'?'on':''}" data-lang="vi">Tiếng Việt</button><button class="${S.lang==='en'?'on':''}" data-lang="en">English</button></div></div>
     <div class="it"><span>${tr('Mục tiêu mỗi ngày','Daily goal')}</span><div class="seg">${[30,50,100].map(n=>`<button class="${(S.goal||50)===n?'on':''}" data-goal="${n}">${n} XP</button>`).join('')}</div></div>
     <div class="it"><span>${tr('Từ mới mỗi ngày','New words per day')}</span><div class="seg">${[5,8,10,15].map(n=>`<button class="${S.newPerDay===n?'on':''}" data-npd="${n}">${n}</button>`).join('')}</div></div>
+    <div class="it"><span>${tr('Số thẻ mỗi đợt ôn','Cards per review round')}<small style="display:block;color:var(--muted);font-size:12px">${tr('Ôn từng đợt ngắn, dừng lúc nào cũng được','Short rounds, stop anytime')}</small></span><div class="seg">${[10,20,30,50].map(n=>`<button class="${batchN()===n?'on':''}" data-bsz="${n}">${n}</button>`).join('')}</div></div>
+    <div class="it"><span>${tr('Mục tiêu ôn mỗi ngày','Daily review goal')}<small style="display:block;color:var(--muted);font-size:12px">${tr('Đạt số thẻ này là tính xong phần ôn hôm nay','Reach this and today’s review counts as done')}</small></span><div class="seg">${[10,20,40,60,100].map(n=>`<button class="${revGoal()===n?'on':''}" data-rgoal="${n}">${n}</button>`).join('')}</div></div>
     <div class="it"><span>${tr('Mặt trước thẻ','Card front')}</span><div class="seg">${[['zh',tr('Chữ Hán','Hanzi')],['vi',tr('Nghĩa','Meaning')],['audio',tr('Nghe','Audio')]].map(([k,l])=>`<button class="${S.front===k?'on':''}" data-front="${k}">${l}</button>`).join('')}</div></div>
     <div class="it"><span>${tr('Giờ nhắc ôn','Reminder times')}</span><b>${rmA} · ${rmB}</b></div>
   </div>
@@ -2132,6 +2162,9 @@ document.addEventListener('click', e => {
     if (q && d.dskip !== undefined){ if (srec){ try{ srec.abort(); }catch(e){} srec = null; } dAns(false); z.i++; drillShow(); return; }
   }
   if (d.wk){ e.stopPropagation(); weakToggle(d.wk); if (location.hash === '#can-on') render(); else { const on = !!S.weak[d.wk]; t.classList.toggle('on', on); t.textContent = on ? tr('✓ Trong sổ cần ôn','✓ In review list') : tr('+ Thêm vào sổ cần ôn','+ Add to review list'); } return; }
+  if (d.again){ const k = d.again; session = Object.assign(session || {}, {kind: k}); startSession(k); $('#app').innerHTML = viewSession(); preSess(); window.scrollTo(0,0); return; }
+  if (d.bsz){ S.batch = +d.bsz; save(); render(); return; }
+  if (d.rgoal){ S.revGoal = +d.rgoal; save(); render(); return; }
   if (d.more !== undefined){ const learned = shuffle(ALL.filter(w=>card(w.id))); session.q = learned.length ? learned.slice(0,10) : lessonWords(curL()).slice(0,10); session.i=0; session.flip=false; $('#app').innerHTML = viewSession(); return; }
   if (d.pick !== undefined && quiz){ const q = quiz.qs[quiz.i]; if (q.picked!==null) return; q.picked = +d.pick; const ok = q.opts[q.picked].id === q.w.id; if (ok){ quiz.score++; addXP(5); save(); } else { const c=card(q.w.id); if (c){ c[3]=Math.min(c[3], Date.now()); save(); } } speak(q.w.h); $('#app').innerHTML = viewQuiz(); return; }
   if (d.qnext !== undefined){ quiz.i++; if (quiz.i >= quiz.qs.length){ const dn = doneToday(); dn.quiz = 1; if (quiz.score === quiz.qs.length) S.perfect = 1; const k = today(); S.days[k] = (S.days[k]||0)+1; save(); afterStudy(); save(); } $('#app').innerHTML = viewQuiz(); return; }

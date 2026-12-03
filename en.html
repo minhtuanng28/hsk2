@@ -130,6 +130,7 @@ function nextIv(c, g){ const iv = c ? c[0] : 0; return g === 0 ? 0 : g === 1 ? M
 function fmtIv(h){ if (!h) return '1 phút'; if (h < 24) return h + ' giờ'; const d = Math.round(h / 24); return d < 31 ? d + ' ngày' : Math.round(d / 30) + ' tháng'; }
 function grade(id, g){
   const c = S.cards[id], iv = nextIv(c, g), now = Date.now();
+  if (c){ const k = today(); if (!S.revLog || !S.revLog[k]) S.revLog = {[k]: 0}; S.revLog[k]++; }
   S.cards[id] = [iv, now + (iv ? iv * H : 60e3), (c ? c[2] : 0) + (g === 0 ? 1 : 0)];
   if (g === 0) S.weak[id] = [(S.weak[id] ? S.weak[id][0] : 0) + 1, 0];
   else if (g >= 2 && S.weak[id]){ if (++S.weak[id][1] >= 2) delete S.weak[id]; }
@@ -188,7 +189,7 @@ function viewHome(){
   const us = UNITS.filter(u => u.tier === S.tier && (!S.dom || S.dom === 'all' || u.dom === S.dom));
   return header() + `<div class="card today"><b style="font-size:18px">Hôm nay</b>
     <div class="trow"><span><b>${due}</b> thẻ đến hạn</span><span><b>${wk}</b> từ cần ôn</span><span><b>${nb}</b> từ trong sổ</span><span><b>${learned}</b>/${WORDS.length} từ đã học</span></div>
-    <a class="btn block" href="${due ? '#fc-due' : wk ? '#fc-weak' : '#u-' + (UNITS.find(u => u.words.some(w => !S.cards[u.id + ':' + w[0]])) || UNITS[0]).id}">▶ ${due ? 'Ôn ' + due + ' thẻ đến hạn' : wk ? 'Ôn từ cần ôn' : 'Học bài tiếp theo'}</a></div>
+    <a class="btn block" href="${due ? '#fc-due' : wk ? '#fc-weak' : '#u-' + (UNITS.find(u => u.words.some(w => !S.cards[u.id + ':' + w[0]])) || UNITS[0]).id}">▶ ${due ? 'Ôn 1 đợt ' + Math.min(due, S.batch || 20) + ' thẻ' + (due > (S.batch || 20) ? ' · còn ' + due + ' đến hạn' : '') : wk ? 'Ôn từ cần ôn' : 'Học bài tiếp theo'}</a></div>
   ${(() => { const e = esDraft(), tp = esTopic(e); return `<a class="card es-today" href="#viet"><span>✍️</span><div style="flex:1;min-width:0"><small>${e.sub ? '✓ Đã nộp essay hôm nay' : 'Essay hôm nay · ' + esWords(e) + ' chữ'}</small><b>${esc(tp.title)}</b></div><span class="note">🔥 ${esStreak()}</span></a>`; })()}
   <h2>Giáo trình theo bậc</h2>
   <div class="seg" style="margin-bottom:10px">${[1, 2, 3].map(t => `<button class="${S.tier === t ? 'on' : ''}" data-tier="${t}">${TIER[t][0]}</button>`).join('')}</div>
@@ -229,11 +230,17 @@ let F = null;
 function startFc(k){
   let ids = k === 'due' ? dueIds() : k === 'weak' ? weakIds() : k === 'nb' ? Object.keys(S.nb).filter(x => S.nb[x].m).map(x => 'nb:' + x) : (UBY[k] ? UBY[k].words.map(w => k + ':' + w[0]) : []);
   if (k === 'due' && !ids.length) ids = weakIds();
-  F = {k, q: k === 'due' || k === 'weak' ? shuffle(ids) : ids, i: 0, flip: false, again: 0, n: 0};
+  const N = S.batch || 20, pick = l => l.length <= N ? shuffle(l) : shuffle(l.slice(0, N * 2)).slice(0, N); // ôn theo đợt, ưu tiên thẻ quá hạn lâu nhất
+  if (k === 'due') ids.sort((a, b) => ((S.cards[a] || [0, 0])[1]) - ((S.cards[b] || [0, 0])[1]));
+  F = {k, q: k === 'due' || k === 'weak' || k === 'nb' ? pick(ids) : ids, i: 0, flip: false, again: 0, n: 0, round: F && F.k === k ? (F.round || 1) + 1 : 1};
 }
 function viewFc(){
   const f = F; if (!f.q.length) return `<div class="card done"><div class="em">✓</div><h2>Chưa có thẻ nào để ôn</h2><p class="sub">Học một bài mới hoặc lưu từ vào sổ trước.</p><a class="btn" href="#home">Về trang chủ</a></div>`;
-  if (f.i >= f.q.length) return `<div class="card done"><div class="em">太棒了 · Well done</div><h2>Xong ${f.n} thẻ</h2><p class="sub">${f.again ? f.again + ' từ bấm "Cần ôn" đã vào danh sách cần ôn.' : 'Không có từ nào phải ôn lại.'}</p><a class="btn" href="#home">Về trang chủ</a></div>`;
+  if (f.i >= f.q.length){ const left = f.k === 'due' ? dueIds().length : f.k === 'weak' ? weakIds().length : f.k === 'nb' ? Math.max(0, Object.keys(S.nb).length - f.q.length) : 0, rt = (S.revLog || {})[today()] || 0, rg = S.batch || 20;
+    return `<div class="card done"><div class="em">太棒了 · Well done</div><h2>Xong đợt ${f.round || 1} · ${f.n} thẻ</h2><p class="sub">${f.again ? f.again + ' từ bấm "Cần ôn" đã vào danh sách cần ôn.' : 'Không có từ nào phải ôn lại.'}</p>
+    <p style="font-weight:700;margin:4px 0">${rt >= rg ? '✓ Đạt mục tiêu ôn hôm nay (' + rt + '/' + rg + ')' : 'Hôm nay đã ôn ' + rt + '/' + rg + ' thẻ'}</p>
+    ${left && f.k !== 'nb' ? `<p class="sub">Còn ${left} thẻ. ${rt >= rg ? 'Không bắt buộc, ôn tiếp khi rảnh.' : 'Thêm 1 đợt là đạt mục tiêu.'}</p><button class="btn block" data-fcagain="${f.k}">▶ Ôn tiếp 1 đợt (${Math.min(left, S.batch || 20)} thẻ)</button>` : ''}
+    <a class="btn ${left ? 'ghost' : ''} block" style="margin-top:8px" href="#home">Về trang chủ</a></div>`; }
   const w = getW(f.q[f.i]), c = S.cards[w.id];
   const back = `<div class="big">${esc(w.en)}</div>${w.pos ? `<div class="note">${esc(w.pos)}</div>` : ''}<div style="font-size:19px;font-weight:700">${esc(w.vi)}</div>
     ${w.zh && S.zh ? `<div><span class="zhl" style="font-size:20px">${esc(w.zh)}</span> <span class="py">${esc(w.py)}</span> <button class="sp" style="display:inline-grid;width:30px;height:30px;font-family:var(--zh)" data-sayzh="${esc(w.zh)}">中</button></div>` : ''}
@@ -743,7 +750,7 @@ async function fbInit(){
   } catch (e){ FB.st = 'err'; FB.err = String(e && e.message || e); }
   FB.loading = false; fbUI();
 }
-function syncPart(){ const o = {}; for (const k of ['cards','weak','nb','done','days','best','tier','dom','zh','rate','del','delp','esPick']) if (S[k] !== undefined) o[k] = S[k];
+function syncPart(){ const o = {}; for (const k of ['cards','weak','nb','done','days','best','tier','dom','zh','rate','del','delp','esPick','batch','revLog']) if (S[k] !== undefined) o[k] = S[k];
   const ek = Object.keys(S.essays || {}).sort((a, b) => (S.essays[b].u || 0) - (S.essays[a].u || 0)).slice(0, 120); o.essays = {}; for (const k of ek) o.essays[k] = S.essays[k]; return o; }
 /* gộp hai bản: không mất từ nào, xóa thì nhớ dấu xóa */
 function mergeEN(a, b){
@@ -853,7 +860,7 @@ function render(){
 }
 window.addEventListener('hashchange', () => { FQ = null; if (!route().startsWith('fc-')) F = null; if (!route().startsWith('dict-')) Dc = null; impMsg = ''; window.scrollTo(0, 0); render(); });
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-esph],[data-esnext],[data-espick],[data-escustom],[data-essub],[data-esedit],[data-eslt],[data-esai],[data-ltfix],[data-ltall],[data-esnb],[data-escopy],[data-aisave],[data-aidel],[data-aimodel],[data-aitest],[data-fbg],[data-fbin],[data-fbup],[data-fbout],[data-fbsync],[data-extlink],[data-dom],[data-say],[data-sayzh],[data-tw],[data-saveall],[data-fqstart],[data-fqa],[data-fqnext],[data-nbsave],[data-nbdel],[data-shclose],[data-tier],[data-zh],[data-utab],[data-flip],[data-g],[data-qa],[data-rtr],[data-rcheck],[data-rretry],[data-dplay],[data-dslow],[data-dprev],[data-dskip],[data-dmode],[data-dcheck],[data-dhint],[data-dshow],[data-dretry],[data-dnext],[data-mstart],[data-mc],[data-impread],[data-impyt],[data-delpack]');
+  const t = e.target.closest('[data-fcagain],[data-esph],[data-esnext],[data-espick],[data-escustom],[data-essub],[data-esedit],[data-eslt],[data-esai],[data-ltfix],[data-ltall],[data-esnb],[data-escopy],[data-aisave],[data-aidel],[data-aimodel],[data-aitest],[data-fbg],[data-fbin],[data-fbup],[data-fbout],[data-fbsync],[data-extlink],[data-dom],[data-say],[data-sayzh],[data-tw],[data-saveall],[data-fqstart],[data-fqa],[data-fqnext],[data-nbsave],[data-nbdel],[data-shclose],[data-tier],[data-zh],[data-utab],[data-flip],[data-g],[data-qa],[data-rtr],[data-rcheck],[data-rretry],[data-dplay],[data-dslow],[data-dprev],[data-dskip],[data-dmode],[data-dcheck],[data-dhint],[data-dshow],[data-dretry],[data-dnext],[data-mstart],[data-mc],[data-impread],[data-impyt],[data-delpack]');
   if (!t) return; const d = t.dataset;
   if (esClick(t, d)) return;
   if (d.say !== undefined){ e.stopPropagation(); return speak(d.say); }
@@ -873,6 +880,7 @@ document.addEventListener('click', e => {
   if (d.zh !== undefined){ S.zh = +d.zh; save(); return render(); }
   if (d.utab){ uTab = d.utab; return render(); }
   if (d.flip !== undefined && F && !F.flip){ F.flip = true; render(); const w = getW(F.q[F.i]); if (w) speak(w.en); return; }
+  if (d.fcagain){ startFc(d.fcagain); return render(); }
   if (d.g !== undefined && F){ const id = F.q[F.i], g = +d.g; grade(id, g); F.n++; if (g === 0){ F.again++; F.q.push(id); } F.i++; F.flip = false; return render(); }
   if (d.qa){ if (R.checked) return; const [i, k] = d.qa.split('|'); R.ans[i] = /^\d+$/.test(k) ? +k : k; document.querySelectorAll('[data-qi]').forEach(x => R.ans[x.dataset.qi] = x.value); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (d.rtr !== undefined){ R.tr = d.rtr === '1'; document.querySelectorAll('[data-qi]').forEach(x => R.ans[x.dataset.qi] = x.value); return render(); }
