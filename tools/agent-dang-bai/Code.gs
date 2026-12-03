@@ -18,12 +18,14 @@
 
 const CFG = {
   MODEL: 'gemini-3.8-flash',      // model chính
-  MODEL_DU_PHONG: ['gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'],  // tự chuyển khi model chính quá tải
-  GEMINI_TOI_DA_MS: 120 * 1000,   // tối đa 2 phút chờ Gemini cho mỗi lần gọi
+  MODEL_DU_PHONG: ['gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'],  // gọi SONG SONG khi model chính lỗi
+  GEMINI_TOI_DA_MS: 150 * 1000,   // tối đa 2,5 phút chờ Gemini cho mỗi lần gọi
+  NGHI_MODEL_S: 30 * 60,          // model vừa báo 503/429 → bỏ qua 30 phút, đi thẳng sang model khác
   GIO_HET_HAN: 23,                // 23h chưa duyệt → hết hạn, không đăng
   SO_GIO_TIN_MOI: 48,
   SO_LAN_SUA_TOI_DA: 5,
-  SO_LAN_THU_TAO: 2,              // mỗi tuyến/ngày thử tạo tối đa 2 lần nếu lỗi
+  SO_LAN_THU_TAO: 5,              // mỗi tuyến/ngày thử tạo tối đa 5 lần nếu lỗi
+  CACH_LAN_THU_PHUT: 45,          // lỗi rồi thì chờ 45 phút mới thử lại (tránh dính cùng đợt Gemini quá tải)
   NGAN_SACH_MS: 4.5 * 60 * 1000,  // mỗi lượt tick chạy tối đa 4,5 phút (giới hạn Apps Script 6 phút)
   GRAPH_VERSION: 'v24.0',
   TZ: 'Asia/Ho_Chi_Minh',
@@ -187,6 +189,8 @@ function taoBaiToiGio_(batDau, boQuaGio) {
     const homNayCuaTuyen = docBai_().filter(b => b.ngay === ngay && b.tuyen_id === t.tuyen_id);
     if (homNayCuaTuyen.some(b => b.trang_thai !== TT.LOI)) continue;
     if (homNayCuaTuyen.length >= CFG.SO_LAN_THU_TAO) continue;
+    const loiCuoi = homNayCuaTuyen.reduce((m, b) => Math.max(m, +new Date(b.cap_nhat || 0) || 0), 0);
+    if (!boQuaGio && loiCuoi && Date.now() - loiCuoi < CFG.CACH_LAN_THU_PHUT * 60 * 1000) continue;
     try { taoMotBai_(t, ngay); }
     catch (e) {
       themBai_({ id: taoId_(), ngay, page_key: t.page_key, tuyen_id: t.tuyen_id, trang_thai: TT.LOI, loi: String(e.message || e), so_lan_sua: 0 });
@@ -236,6 +240,11 @@ ${vanBan}
   }, batBuoc ? null : () => !docBai_().some(b => b.ngay === ngay && b.tuyen_id === t.tuyen_id && b.trang_thai !== TT.LOI));
   if (!bai) { log_(`${t.tuyen_id}: đã có bài hôm nay, bỏ bài vừa viết`); return null; }
   if (chon._tayRow) sh_(SHEET.TAY).getRange(chon._tayRow, 5).setValue('x');
+  // Tạo được rồi thì dọn các thẻ "Lỗi" cùng ngày của tuyến này cho Bàn duyệt gọn
+  try {
+    docBai_().filter(b => b.ngay === ngay && b.tuyen_id === t.tuyen_id && b.trang_thai === TT.LOI && b.id !== bai.id)
+      .forEach(b => capNhatBai_(b.id, x => { if (x.trang_thai !== TT.LOI) return false; x.trang_thai = TT.BO; x.loi = 'Đã tạo lại thành công'; }));
+  } catch (e) { log_('Dọn thẻ lỗi: ' + (e.message || e)); }
   return bai;
 }
 
@@ -578,34 +587,54 @@ function chonAnh_(t, boQua) {
 /* ============================ GEMINI ============================ */
 
 function goiGemini_(prompt) {
-  const models = [CFG.MODEL].concat(CFG.MODEL_DU_PHONG || []);
-  const body = JSON.stringify({
-    contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    generationConfig: { temperature: 0.8, responseMimeType: 'application/json' },
-  });
+  const cache = CacheService.getScriptCache();
+  const tatCa = [CFG.MODEL].concat(CFG.MODEL_DU_PHONG || []);
+  const dangNghi = m => !!cache.get('GM_NGHI_' + m);
+  const nghi = m => cache.put('GM_NGHI_' + m, '1', CFG.NGHI_MODEL_S);
+  const khongNghi = {};  // model không nhận thinkingConfig
+  const yeuCau = m => {
+    const gc = { temperature: 0.8, responseMimeType: 'application/json' };
+    if (!khongNghi[m]) gc.thinkingConfig = /gemini-2\./.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'low' };
+    return {
+      url: `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-goog-api-key': P_('GEMINI_API_KEY') },
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: gc }),
+    };
+  };
   const batDau = Date.now();
   const loi = [];
-  for (let vong = 0; vong < 2; vong++) {
-    for (const model of models) {
-      if (Date.now() - batDau > CFG.GEMINI_TOI_DA_MS) throw new Error('Gemini quá tải, hết thời gian chờ (' + loi.join(', ') + ')');
-      const r = UrlFetchApp.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-        headers: { 'x-goog-api-key': P_('GEMINI_API_KEY') }, payload: body,
-      });
-      const code = r.getResponseCode();
+  // Gọi 1 nhóm model cùng lúc (UrlFetchApp.fetchAll) → model nào trả lời được trước theo thứ tự ưu tiên thì dùng.
+  const thu = ds => {
+    let res = UrlFetchApp.fetchAll(ds.map(yeuCau));
+    const lai = [];
+    for (let i = 0; i < ds.length; i++) {
+      const m = ds[i], r = res[i], code = r.getResponseCode(), txt = r.getContentText();
       if (code === 200) {
-        const j = JSON.parse(r.getContentText());
+        const j = JSON.parse(txt);
         const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
         const text = parts.filter(x => !x.thought).map(x => x.text || '').join('')
           .replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim();
-        try { return JSON.parse(text); } catch (e) { loi.push(model + ' sai định dạng'); continue; }
+        try { return { kq: JSON.parse(text) }; } catch (e) { loi.push(m + ' sai định dạng'); continue; }
       }
-      if (code === 429 || code === 404 || code >= 500) { loi.push(model + ' ' + code); continue; }
-      throw new Error(`Gemini ${code}: ${r.getContentText().slice(0, 200)}`);
+      if (code === 400 && /thinking/i.test(txt)) { khongNghi[m] = true; lai.push(m); continue; }
+      if (code === 429 || code >= 500) { nghi(m); loi.push(m + ' ' + code); continue; }
+      if (code === 404) { loi.push(m + ' 404'); continue; }
+      throw new Error(`Gemini ${code}: ${txt.slice(0, 200)}`);
     }
-    Utilities.sleep(5000);
+    return lai.length ? thu(lai) : null;
+  };
+  for (let vong = 0; vong < 2; vong++) {
+    let ds = tatCa.filter(m => !dangNghi(m));
+    if (!ds.length) ds = tatCa.slice();   // tất cả đang nghỉ → vẫn thử lại hết
+    // 1) model ưu tiên cao nhất còn khoẻ, gọi một mình
+    let r = thu([ds[0]]); if (r) return r.kq;
+    // 2) không được → gọi song song toàn bộ model còn lại, chỉ tốn thời gian của 1 lần gọi
+    if (ds.length > 1 && Date.now() - batDau < CFG.GEMINI_TOI_DA_MS) { r = thu(ds.slice(1)); if (r) return r.kq; }
+    if (Date.now() - batDau > CFG.GEMINI_TOI_DA_MS) break;
+    Utilities.sleep(8000);
   }
-  throw new Error('Gemini quá tải (' + loi.join(', ') + ')');
+  throw new Error('Gemini quá tải, đã thử ' + tatCa.length + ' model (' + loi.join(', ') + '). Agent tự thử lại sau ' + CFG.CACH_LAN_THU_PHUT + ' phút');
 }
 
 /* ============================ ĐỌC WEB / RSS ============================ */
