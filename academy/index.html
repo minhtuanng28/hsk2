@@ -164,6 +164,15 @@ textarea{min-height:170px;resize:vertical;line-height:1.5;font-size:15px}
 .logrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .logrow span{font-size:12.5px;color:var(--mute);margin-right:2px}
 .empty{color:var(--mute);font-size:13px;padding:10px;border:1px dashed var(--line);border-radius:12px}
+.pfc{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #d4af37;border-radius:14px;background:linear-gradient(135deg,#fffaf0,#f6ecd2);text-decoration:none;color:#1b1b22}
+.pfc img{width:86px;height:52px;object-fit:cover;border-radius:8px;background:#fff;flex:none}
+.pfc div{flex:1;min-width:0}.pfc b{display:block;font-size:15px}.pfc small{display:block;font-size:12px;color:#7a6a45}
+.pfc span{flex:none;font-size:13px;font-weight:600;color:#8a6a1f}
+.pfh{margin:14px 0 8px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--mute)}
+.pfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pfg a{display:block;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--solid);text-decoration:none;color:inherit}
+.pfg img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#fff;margin-bottom:6px}
+.pfg b{display:block;font-size:12.5px;line-height:1.3}.pfg small{font-size:11.5px;color:var(--mute)}
 .note{font-size:11.5px;color:var(--mute);margin-top:10px}
 .week{display:grid;gap:6px}
 .wd{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--solid);border:1px solid var(--line)}
@@ -1061,7 +1070,7 @@ function certCabinet(r){
  box(2.1,.25,.75,WOODD,0,.125,0,g);box(.1,2.7,.7,WOOD,-1,1.5,0,g);box(.1,2.7,.7,WOOD,1,1.5,0,g);box(2.1,2.7,.06,WOODD,0,1.5,-.32,g,{cast:false});
  box(2.25,.2,.82,WOODL,0,2.95,0,g);box(1.4,.3,.05,WOODL,0,3.2,.2,g);box(.6,.12,.06,goldM,0,3.2,.23,g);
  const sh=[.25,1.05,1.85];sh.forEach(y=>box(1.9,.05,.6,WOOD2,0,y,0,g,{cast:false}));
- let n=0;for(const id of ['me1','me2','me3','me4','zh'])n+=(S.classes[id]&&S.classes[id].certs.length)||0;
+ let n=6;for(const id of ['me1','me2','me3','me4','zh'])n+=(S.classes[id]&&S.classes[id].certs.length)||0;
  const cup=(x,y,s)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.07*s,.26*s,14),M(goldM));c.position.set(x,y+.32*s,0);c.castShadow=true;g.add(c);box(.18*s,.1*s,.18*s,WOODD,x,y+.05*s,0,g);box(.04*s,.1*s,.04*s,goldM,x,y+.15*s,0,g)};
  cup(-.55,1.08,1.2);cup(.6,1.88,.9);
  const md=new THREE.Mesh(new THREE.TorusGeometry(.1,.03,8,16),M(goldM));md.position.set(.55,1.25,.05);g.add(md);box(.06,.2,.01,r.hex,.55,1.43,.04,g);
@@ -1254,7 +1263,7 @@ function cabana(r){
  for(let k=0;k<12;k++)box(.32,.22,.03,k%2?'#ffffff':r.hex,-W/2-.1+k*.33,2.55,D/2+.26,g,{cast:false});
  for(const sx of [-1,1])for(const sz of [-1,1]){const cu=box(.5,2.3,.04,'#fbf6ea',sx*(W/2-.25),1.45,sz*(D/2),g,{cast:false});cu.rotation.y=sx*.3}
  box(2.2,.8,.9,'#ffffff',0,.62,-.6,g);box(2.3,.08,1,'#d4af37',0,1.04,-.6,g);
- let n=0;for(const id of ['me1','me2','me3','me4','zh'])n+=(S.classes[id]&&S.classes[id].certs.length)||0;
+ let n=6;for(const id of ['me1','me2','me3','me4','zh'])n+=(S.classes[id]&&S.classes[id].certs.length)||0;
  const cup=(x,s)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.07*s,.28*s,14),M('#d4af37'));c.position.set(x,1.08+.34*s,-.6);c.castShadow=true;g.add(c);box(.18*s,.12*s,.18*s,'#6b4129',x,1.1+.05*s,-.6,g)};cup(-.75,1.3);cup(.8,1);
  for(let k=0;k<Math.max(1,Math.min(n,4));k++){const f=box(.36,.28,.04,n?r.hex:'#c9b68a',-.3+k*.3,1.25,-.35,g);f.rotation.x=-.25;if(n)box(.3,.22,.045,'#fbf6ea',-.3+k*.3,1.25,-.345,g,{cast:false}).rotation.x=-.25}
  const fp=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2,6),M('#ffffff'));fp.position.set(W/2+.4,1,D/2);g.add(fp);box(.6,.36,.02,r.hex,W/2+.7,1.8,D/2,g);
@@ -1872,7 +1881,7 @@ function updateTags(){
   if(r.kind==='class'){const p=lessonPct(r.id);el.innerHTML=`${esc(tr(r.title))}<small>${(BEACH||LIB)?esc(tr(r.dates2))+' · ':''}${esc(tr(r.dates))} · ${fmtMin(S.totals[r.id])}</small><div class="bar"><i style="width:${p}%"></i></div>`}
   else if(r.kind==='zh'&&hskStats()){const h=hskStats(),p=lessonPct('zh');el.innerHTML=`${esc(tr(r.title))}<small>${h.learned} ${L==='vi'?'từ':'words'} · ${t('hskDue').toLowerCase()} ${h.due}</small><div class="bar"><i style="width:${p}%"></i></div>`}
   else if(r.kind==='crm'){const lg=S.crm.log[dkey(new Date())]||{};el.innerHTML=`${esc(tr(r.title))}<small>${L==='vi'?'Hôm nay':'Today'}: ${+lg.lead||0} lead · ${+lg.mess||0} ${L==='vi'?'tin':'msgs'}</small>`}
-  else if(r.kind==='cert'){let n=0;for(const id of ['me1','me2','me3','me4','zh'])n+=S.classes[id].certs.length;el.innerHTML=`${esc(tr(r.title))}<small>${n} ${L==='vi'?'chứng chỉ':'certificates'}</small>`}
+  else if(r.kind==='cert'){let n=6;for(const id of ['me1','me2','me3','me4','zh'])n+=S.classes[id].certs.length;el.innerHTML=`${esc(tr(r.title))}<small>${n} ${L==='vi'?'chứng chỉ':'certificates'}</small>`}
   else if(BEACH&&r.kind==='class'){}
   else if(r.kind==='news'){el.innerHTML=`${esc(tr(r.title))}<small>${esc(newsTag())}</small>`}
   else if(r.kind==='health'){el.innerHTML=`${esc(tr(r.title))}<small>${esc(healthTag())}</small>`}
@@ -2387,10 +2396,22 @@ function pomoPanel(){
  <div class="sec"><h3>${t('perRoom')}</h3><div class="bars">${DATA_ROOMS.map(id=>`<div style="--c:${RM[id].hex}"><span>${esc(tr(RM[id].title).split('·')[0].trim())}</span><s style="width:${((S.totals[id]||0)/max*100).toFixed(1)}%"></s><em>${fmtMin(S.totals[id])}</em></div>`).join('')}</div></div></div>`;
  return h;
 }
+const PORTF={url:'https://minhtuanng28.github.io/',certs:[
+ ['TikTok Media Buying Professional','04/2025','c-tiktok.webp'],
+ ['Google Digital Garage · Fundamentals of Digital Marketing','07/2023','c-google.webp'],
+ ['Certificate of Acknowledgment · KU Leuven – VLIR-UOS – VNU','09/2023','c-kuleuven.webp'],
+ ['Top 2 hiệu suất Q4/2024 · Clever Ads (44,27%)','Q4/2024','c-clever-q4.webp'],
+ ['Giải Ba chung kết FinSpark','2023','w-finspark.webp'],
+ ['Cử nhân Giỏi · HUS – ĐHQG Hà Nội (GPA 3.3)','08/2023','w-grad.webp']]};
+const pfImg=f=>PORTF.url+'img/'+f;
 function certsPanel(){
  const all=[];for(const id of ['me1','me2','me3','me4','zh'])for(const c of S.classes[id].certs)all.push([id,c]);
- let h=head('#e3a21a','★',t('certs'),`${all.length} ${t('certCount').toLowerCase()}`);
- h+=`<div class="pb">${all.length?`<ul class="list">${all.map(([id,c])=>`<li style="--c:${RM[id].hex}"><div class="lt">${linkOrText(c.t,safeUrl(c.url))}<small>${esc(tr(RM[id].title))}${c.date?' · '+esc(c.date):''}</small></div><button class="del" data-act="delCA" data-room="${id}" data-id="${c.id}" aria-label="${t('del')}">×</button></li>`).join('')}</ul>`:`<div class="empty">${t('noCerts')}</div>`}
+ let h=head('#e3a21a','★',t('certs'),`${all.length+PORTF.certs.length} ${t('certCount').toLowerCase()}`);
+ h+=`<div class="pb"><a class="pfc" href="${PORTF.url}" target="_blank" rel="noopener"><img src="${pfImg('hero-ink.webp')}" alt="" loading="lazy"><div><b>Portfolio Minh Tuấn</b><small>minhtuanng28.github.io · hồ sơ gửi khách hàng, đối tác</small></div><span>Mở ↗</span></a>
+ <div class="logrow" style="margin:8px 0 4px"><button class="btn sm" data-act="pfCopy">${L==='vi'?'Sao chép link portfolio':'Copy portfolio link'}</button></div>
+ <h3 class="pfh">${L==='vi'?'Trưng bày trong portfolio':'Shown in portfolio'}</h3>
+ <div class="pfg">${PORTF.certs.map(([n,d,f])=>`<a href="${pfImg(f)}" target="_blank" rel="noopener"><img src="${pfImg(f)}" alt="${esc(n)}" loading="lazy"><b>${esc(n)}</b><small>${esc(d)}</small></a>`).join('')}</div>
+ <h3 class="pfh">${L==='vi'?'Chứng chỉ khoá học':'Course certificates'}</h3>${all.length?`<ul class="list">${all.map(([id,c])=>`<li style="--c:${RM[id].hex}"><div class="lt">${linkOrText(c.t,safeUrl(c.url))}<small>${esc(tr(RM[id].title))}${c.date?' · '+esc(c.date):''}</small></div><button class="del" data-act="delCA" data-room="${id}" data-id="${c.id}" aria-label="${t('del')}">×</button></li>`).join('')}</ul>`:`<div class="empty">${t('noCerts')}</div>`}
  <div class="add"><select name="r" aria-label="${t('room')}">${['me1','me2','me3','me4','zh'].map(id=>`<option value="${id}">${esc(tr(RM[id].title))}</option>`).join('')}</select><input name="t" placeholder="${t('cname')}"><input name="u" placeholder="${t('link')}" inputmode="url"><div class="row"><input name="d" type="date" aria-label="${t('cdate')}"><button class="btn sm pri" data-act="addCA">${t('add')}</button></div></div></div>`;
  return h;
 }
@@ -2507,6 +2528,7 @@ panel.addEventListener('click',e=>{
   case 'signOut':fbSignOut();break;
   case 'hskRefresh':fbPull(false);break;
   case 'askN':askNotify();break;
+  case 'pfCopy':{const ok=()=>toast(L==='vi'?'Đã chép link portfolio':'Portfolio link copied');try{navigator.clipboard.writeText(PORTF.url).then(ok,()=>toast(PORTF.url))}catch(err){toast(PORTF.url)}break}
   case 'copy':{const tx=$('#exp');const ok=()=>toast(t('copied'));try{navigator.clipboard.writeText(tx.value).then(ok,()=>{tx.select()})}catch(err){tx.select()}break}
   case 'import':{try{const j=JSON.parse($('#exp').value);if(!j||j.v!==1)throw 0;S=merge(j);L=S.lang==='en'?'en':'vi';save();refreshAll();toast(t('imported'))}catch(err){toast(t('importBad'))}break}
   case 'resetAll':if(b.dataset.armed){S=defaults();L='vi';save();refreshAll();}else{b.dataset.armed=1;b.textContent=t('confirmAgain')}break;
