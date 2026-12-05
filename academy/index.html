@@ -87,6 +87,9 @@ body.popen #hud-tr{right:min(450px,calc(100vw - 60px))}
 #ytbox.on{display:block}#ytbox .ytf{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}#ytbox iframe{width:100%;height:100%;border:0}
 #ytbox .x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;color:inherit}
 #panel.wide{width:min(1040px,calc(100vw - 24px))}
+.crehero{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;padding:12px;background:var(--panel)}.crehero b{font-size:26px}.crehero .bar{margin-top:6px;width:170px;height:7px;border-radius:9px;background:var(--line);overflow:hidden}.crehero .bar i{display:block;height:100%;background:var(--c)}.creact{display:flex;gap:6px;flex-wrap:wrap}
+.crenews,.creideas{display:flex;flex-direction:column;gap:8px}.crn,.cri{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel)}.crn{border-left:4px solid var(--k)}.crn p,.cri p{flex:1;margin:0;font-size:13px;line-height:1.4}.cri p small{display:block;color:var(--mute);font-size:11px;margin-top:2px}.cri>div{display:flex;gap:4px}.crn .ck{font-size:10.5px;font-weight:700;color:var(--k);white-space:nowrap}
+.creframe{height:calc(100vh - 160px);min-height:460px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b0b0d}.creframe iframe{width:100%;height:100%;border:0}
 .crmframe{height:min(70vh,760px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;margin-top:10px}.crmframe iframe{width:100%;height:100%;border:0}
 .crmapp{display:flex;gap:8px;flex-wrap:wrap}
 #lightpop{position:fixed;right:calc(66px + var(--sr));top:calc(60px + var(--st));padding:14px;width:240px;display:none}
@@ -559,19 +562,20 @@ const ROOMS=[
  {id:'health',kind:'health',pos:[6.4,4.2],rot:.1,size:[3.6,2.4],hex:'#ff5a7a',short:'♥',title:{vi:'Quầy sức khoẻ',en:'Health bar'},dates:{vi:'Bước · giấc ngủ · nhịp tim',en:'Steps · sleep · heart'}},
  {id:'news',kind:'news',pos:[4.8,-3.4],rot:.45,size:[3,2],hex:'#c8322a',short:'TIN',title:{vi:'Quầy báo sáng',en:'Morning newsstand'},dates:{vi:'Bản tin 8:30 mỗi sáng',en:'Brief at 8:30 daily'}},
  {id:'fin',kind:'fin',pos:[-7.2,4.8],rot:.5,size:[3.2,2.2],hex:'#1f9e6a',short:'₫',title:{vi:'Quầy tài chính',en:'Finance desk'},dates:{vi:'Lộ trình 30 ngày · quỹ & ngân hàng',en:'30-day path · funds & banking'}},
- {id:'bank',kind:'bank',pos:[-7.5,-2],rot:1.27,size:[3.4,2.6],hex:'#c9930e',short:'Bank',title:{vi:'Ngân hàng Mintun',en:'Mintun Bank'},dates:{vi:'Thu chi · mục tiêu · Bắp khuyên',en:'Cash flow · goals · tips'}}];
+ {id:'bank',kind:'bank',pos:[-7.5,-2],rot:1.27,size:[3.4,2.6],hex:'#c9930e',short:'Bank',title:{vi:'Ngân hàng Mintun',en:'Mintun Bank'},dates:{vi:'Thu chi · mục tiêu · Bắp khuyên',en:'Cash flow · goals · tips'}},
+ {id:'cre',kind:'cre',pos:[13,-6],rot:.5,size:[3.4,2.4],hex:'#8b5cf6',short:'🎬',title:{vi:'Quầy sáng tạo',en:'Creative studio'},dates:{vi:'Tin → Video · ý tưởng · giọng của tôi',en:'News → Video · ideas · my voice'}}];
 const RM=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
 const THEME0=(()=>{try{const th=(JSON.parse(localStorage.getItem('tuan-academy-v1')||'{}').settings||{}).theme;return th==='beach'||th==='library'||th==='museum'?th:'campus'}catch(e){return 'campus'}})(),BEACH=THEME0==='beach',MUS=THEME0==='museum',LIB=THEME0==='library'||MUS;
 if(BEACH){RM.tower.title={vi:'Đồng hồ trung tâm',en:'Central clock'};RM.tower.dates={vi:'Giờ thực · Pomodoro',en:'Real time · Pomodoro'};RM.tower.short='⏱';for(const id of ['me1','me2','me3','me4'])RM[id].dates2={vi:'Quầy nước',en:'Drinks bar'}}
-if(LIB){const P0={me1:[[-11,-9.2],.55],me2:[[-5.8,-10.4],0],me3:[[3.6,-9.8],-.12],me4:[[9,-10.6],.1],work:[[-10.6,9.2],1.35],plan:[[9.6,-2.6],-.3],zh:[[-4.2,9.8],.25],crm:[[5.6,8.4],.3],cert:[[13.2,-8.8],-.45],tower:[[-1.8,-12.05],0],board:[[-6.2,-4.6],.35],health:[[10.6,8.4],.55],news:[[-7.2,3.0],.6],fin:[[-3.4,5.8],.2],bank:[[8,3],-1.21]};
+if(LIB){const P0={me1:[[-11,-9.2],.55],me2:[[-5.8,-10.4],0],me3:[[3.6,-9.8],-.12],me4:[[9,-10.6],.1],work:[[-10.6,9.2],1.35],plan:[[9.6,-2.6],-.3],zh:[[-4.2,9.8],.25],crm:[[5.6,8.4],.3],cert:[[13.2,-8.8],-.45],tower:[[-1.8,-12.05],0],board:[[-6.2,-4.6],.35],health:[[10.6,8.4],.55],news:[[-7.2,3.0],.6],fin:[[-3.4,5.8],.2],bank:[[8,3],-1.21],cre:[[-12.6,-1.6],1.45]};
  for(const k in P0){RM[k].pos=P0[k][0];RM[k].rot=P0[k][1]}
  RM.tower.title={vi:'Đồng hồ quả lắc',en:'Grandfather clock'};RM.tower.dates={vi:'Giờ thực · Pomodoro',en:'Real time · Pomodoro'};RM.tower.short='⏱';
  RM.board.title={vi:'Bảng phấn lịch tuần',en:'Weekly chalkboard'};RM.work.title={vi:'Bàn làm việc MKT',en:'MKT work desk'};RM.plan.title={vi:'Bàn kế hoạch',en:'Planning table'};
- RM.crm.title={vi:'Quầy thủ thư · CRM',en:'Front desk · CRM'};RM.fin.title={vi:'Bàn tài chính',en:'Finance desk'};RM.zh.title={vi:'Góc trà tiếng Trung',en:'Chinese tea corner'};RM.cert.title={vi:'Tủ kính chứng chỉ',en:'Certificate cabinet'};
+ RM.crm.title={vi:'Quầy thủ thư · CRM',en:'Front desk · CRM'};RM.fin.title={vi:'Bàn tài chính',en:'Finance desk'};RM.cre.title={vi:'Bàn sáng tạo',en:'Creative desk'};RM.zh.title={vi:'Góc trà tiếng Trung',en:'Chinese tea corner'};RM.cert.title={vi:'Tủ kính chứng chỉ',en:'Certificate cabinet'};
  for(const id of ['me1','me2','me3','me4'])RM[id].dates2={vi:'Bàn học',en:'Study desk'}}
-if(MUS){RM.tower.title={vi:'Đồng hồ Pavillon',en:'Pavillon clock'};RM.board.title={vi:'Bảng lịch triển lãm',en:'Exhibition schedule'};RM.crm.title={vi:'Quầy vé · CRM',en:'Ticket desk · CRM'};RM.cert.title={vi:'Tủ trưng bày chứng chỉ',en:'Certificate vitrine'};RM.zh.title={vi:'Phòng trà phương Đông',en:'Oriental tea room'};RM.work.title={vi:'Văn phòng giám tuyển MKT',en:'MKT curator office'};RM.plan.title={vi:'Bàn sắp đặt triển lãm',en:'Exhibition planning'};RM.news.title={vi:'Sạp báo bảo tàng',en:'Museum newsstand'};RM.health.title={vi:'Quầy sức khoẻ',en:'Health counter'};RM.fin.title={vi:'Phòng giao dịch tài chính',en:'Finance trading room'};RM.bank.title={vi:'Kho bạc Mintun',en:'Mintun Treasury'};for(const id of ['me1','me2','me3','me4'])RM[id].dates2={vi:'Bàn nghiên cứu',en:'Research desk'}}
-if(!LIB){const P1=BEACH?{me1:[[-11,-6],.8],me2:[[-5.5,-11.5],.3],me3:[[1.5,-11],0],me4:[[-13,2.5],1.3],tower:[[9.5,-10],.2],work:[[8.8,-2.8],-.5],plan:[[-9.5,8.5],.9],cert:[[-5.5,5.5],.45],crm:[[2.5,10],.1],zh:[[12.5,5.2],-.8],board:[[3.2,-2.6],.5],health:[[6.8,4.6],-.3],news:[[-6.5,-4.2],.6],fin:[[12.2,-6.4],-.55],bank:[[-1.5,-6.5],.08]}
- :{me1:[[-12,-7],.9],me2:[[-7,-12.3],.35],me3:[[1.5,-12],-.1],me4:[[7.5,-8.5],-.45],tower:[[-3.4,-7.4],.5],work:[[-13.2,1.8],1.45],plan:[[8.6,-1.6],-.7],cert:[[-10,10.2],1.0],crm:[[-2.2,10.6],.25],zh:[[9.4,11.4],-.55],board:[[3.3,2.6],.6],health:[[6.4,4.2],.1],news:[[4.8,-3.4],.45],fin:[[-7.2,4.8],.5],bank:[[-7.5,-2],1.27]};
+if(MUS){RM.cre.title={vi:'Xưởng sáng tạo',en:'Creative atelier'};RM.tower.title={vi:'Đồng hồ Pavillon',en:'Pavillon clock'};RM.board.title={vi:'Bảng lịch triển lãm',en:'Exhibition schedule'};RM.crm.title={vi:'Quầy vé · CRM',en:'Ticket desk · CRM'};RM.cert.title={vi:'Tủ trưng bày chứng chỉ',en:'Certificate vitrine'};RM.zh.title={vi:'Phòng trà phương Đông',en:'Oriental tea room'};RM.work.title={vi:'Văn phòng giám tuyển MKT',en:'MKT curator office'};RM.plan.title={vi:'Bàn sắp đặt triển lãm',en:'Exhibition planning'};RM.news.title={vi:'Sạp báo bảo tàng',en:'Museum newsstand'};RM.health.title={vi:'Quầy sức khoẻ',en:'Health counter'};RM.fin.title={vi:'Phòng giao dịch tài chính',en:'Finance trading room'};RM.bank.title={vi:'Kho bạc Mintun',en:'Mintun Treasury'};for(const id of ['me1','me2','me3','me4'])RM[id].dates2={vi:'Bàn nghiên cứu',en:'Research desk'}}
+if(!LIB){const P1=BEACH?{me1:[[-11,-6],.8],me2:[[-5.5,-11.5],.3],me3:[[1.5,-11],0],me4:[[-13,2.5],1.3],tower:[[9.5,-10],.2],work:[[8.8,-2.8],-.5],plan:[[-9.5,8.5],.9],cert:[[-5.5,5.5],.45],crm:[[2.5,10],.1],zh:[[12.5,5.2],-.8],board:[[3.2,-2.6],.5],health:[[6.8,4.6],-.3],news:[[-6.5,-4.2],.6],fin:[[12.2,-6.4],-.55],bank:[[-1.5,-6.5],.08],cre:[[8.2,8.4],.4]}
+ :{me1:[[-12,-7],.9],me2:[[-7,-12.3],.35],me3:[[1.5,-12],-.1],me4:[[7.5,-8.5],-.45],tower:[[-3.4,-7.4],.5],work:[[-13.2,1.8],1.45],plan:[[8.6,-1.6],-.7],cert:[[-10,10.2],1.0],crm:[[-2.2,10.6],.25],zh:[[9.4,11.4],-.55],board:[[3.3,2.6],.6],health:[[6.4,4.2],.1],news:[[4.8,-3.4],.45],fin:[[-7.2,4.8],.5],bank:[[-7.5,-2],1.27],cre:[[13,-6],.5]};
  for(const k in P1){RM[k].pos=P1[k][0];RM[k].rot=P1[k][1]}
  if(BEACH){RM.tower.title={vi:'Hải đăng đồng hồ',en:'Clock lighthouse'}}else{RM.tower.title={vi:'Tháp đồng hồ',en:'Clock tower'};RM.tower.dates={vi:'Giờ thực · Pomodoro',en:'Real time · Pomodoro'};RM.tower.short='⏱'}}
 const DATA_ROOMS=['me1','me2','me3','me4','zh','work'];
@@ -1271,9 +1275,9 @@ function cabana(r){
 }
 const lampLights=[];
 for(const r of ROOMS){
- if(LIB){const k=r.kind;if(k==='class')studyDesk(r,+r.id.slice(2)-1);else if(k==='work')workDesk(r);else if(k==='plan')planTable(r);else if(k==='zh')zhNook(r);else if(k==='crm')crmDesk(r);else if(k==='cert')certCabinet(r);else if(k==='pomo')grandClock(r);else if(k==='board')chalkBoard(r);else if(k==='health')healthKiosk(r);else if(k==='news')newsKiosk(r);else if(k==='fin')finKiosk(r);else if(k==='bank')bankKiosk(r)}
- else if(BEACH){const k=r.kind;if(k==='class')tikiBar(r,+r.id.slice(2)-1);else if(k==='work')villa(r,'#2f5fd0');else if(k==='plan')surfShack(r);else if(k==='zh')teaPagoda(r);else if(k==='crm')kiosk(r);else if(k==='cert')cabana(r);else if(k==='pomo')lighthouse(r);else if(k==='board')surfBoard(r);else if(k==='health')healthKiosk(r);else if(k==='news')newsKiosk(r);else if(k==='fin')finKiosk(r);else if(k==='bank')bankKiosk(r)}
- else{const k=r.kind;if(k==='class')cottage(r,+r.id.slice(2)-1);else if(k==='work')brickOffice(r);else if(k==='plan')greenhouse(r);else if(k==='zh')teaPagoda(r);else if(k==='crm')shopFront(r);else if(k==='cert')museum(r);else if(k==='pomo')clockTower(r);else if(k==='board')noticeBoard(r);else if(k==='health')healthKiosk(r);else if(k==='news')newsKiosk(r);else if(k==='fin')finKiosk(r);else if(k==='bank')bankKiosk(r)}
+ if(LIB){const k=r.kind;if(k==='class')studyDesk(r,+r.id.slice(2)-1);else if(k==='work')workDesk(r);else if(k==='plan')planTable(r);else if(k==='zh')zhNook(r);else if(k==='crm')crmDesk(r);else if(k==='cert')certCabinet(r);else if(k==='pomo')grandClock(r);else if(k==='board')chalkBoard(r);else if(k==='health')healthKiosk(r);else if(k==='news')newsKiosk(r);else if(k==='fin')finKiosk(r);else if(k==='bank')bankKiosk(r);else if(k==='cre')creKiosk(r)}
+ else if(BEACH){const k=r.kind;if(k==='class')tikiBar(r,+r.id.slice(2)-1);else if(k==='work')villa(r,'#2f5fd0');else if(k==='plan')surfShack(r);else if(k==='zh')teaPagoda(r);else if(k==='crm')kiosk(r);else if(k==='cert')cabana(r);else if(k==='pomo')lighthouse(r);else if(k==='board')surfBoard(r);else if(k==='health')healthKiosk(r);else if(k==='news')newsKiosk(r);else if(k==='fin')finKiosk(r);else if(k==='bank')bankKiosk(r);else if(k==='cre')creKiosk(r)}
+ else{const k=r.kind;if(k==='class')cottage(r,+r.id.slice(2)-1);else if(k==='work')brickOffice(r);else if(k==='plan')greenhouse(r);else if(k==='zh')teaPagoda(r);else if(k==='crm')shopFront(r);else if(k==='cert')museum(r);else if(k==='pomo')clockTower(r);else if(k==='board')noticeBoard(r);else if(k==='health')healthKiosk(r);else if(k==='news')newsKiosk(r);else if(k==='fin')finKiosk(r);else if(k==='bank')bankKiosk(r);else if(k==='cre')creKiosk(r)}
 }
 const GW={y:()=>0,ok:null,hub:[0,6]};
 if(!LIB){
@@ -1886,6 +1890,7 @@ function updateTags(){
   else if(r.kind==='news'){el.innerHTML=`${esc(tr(r.title))}<small>${esc(newsTag())}</small>`}
   else if(r.kind==='health'){el.innerHTML=`${esc(tr(r.title))}<small>${esc(healthTag())}</small>`}
   else if(r.kind==='bank'){el.innerHTML=`${esc(tr(r.title))}${bankDue()?'<span class="bkdot"></span>':''}<small>${esc(bankTag())}</small>`}
+  else if(r.kind==='cre'){const n=creWeek().length,g=C0().goal;el.innerHTML=`${esc(tr(r.title))}<small>${esc(creTag())}</small><div class="bar"><i style="width:${Math.min(100,Math.round(n/g*100))}%"></i></div>`}
   else if(r.kind==='fin'){const n=Object.keys(F0().done).length;el.innerHTML=`${esc(tr(r.title))}<small>${esc(finTag())}</small><div class="bar"><i style="width:${Math.round(n/30*100)}%"></i></div>`}
   else if(r.kind==='work'&&BDB_N){el.innerHTML=`${esc(tr(r.title))}<small>${BDB_N} ${L==='vi'?'bài chờ duyệt':'posts to review'}</small>`}
   else if(r.kind==='plan'){const open=S.plan.cards.filter(c=>c.col!=='done').length;el.innerHTML=`${esc(tr(r.title))}<small>${open} ${L==='vi'?'việc mở':'open tasks'}</small>`}
@@ -2288,7 +2293,7 @@ $('#pcls').addEventListener('change',e=>{PM.cls=e.target.value;savePM()});
 
 /* ---------------- panel ---------------- */
 const panel=$('#panel');let panelState=null;
-function openRoom(id){const r=RM[id];if(LIB&&r.seat&&!SIT&&Math.hypot(P.x-r.door[0],P.z-r.door[1])<2.6)sitAt(r.seat);if(r.kind==='board')openPanel({kind:'board'});else if(r.kind==='pomo')openPanel({kind:'pomo'});else if(r.kind==='plan')openPanel({kind:'plan',tab:'board'});else if(r.kind==='crm')openPanel({kind:'crm'});else if(r.kind==='cert')openPanel({kind:'certs'});else if(r.kind==='health')openPanel({kind:'health'});else if(r.kind==='news')openPanel({kind:'news'});else if(r.kind==='fin')openPanel({kind:'fin'});else if(r.kind==='bank')openPanel({kind:'bank'});else openPanel({kind:r.kind,id,tab:'syllabus'})}
+function openRoom(id){const r=RM[id];if(LIB&&r.seat&&!SIT&&Math.hypot(P.x-r.door[0],P.z-r.door[1])<2.6)sitAt(r.seat);if(r.kind==='board')openPanel({kind:'board'});else if(r.kind==='pomo')openPanel({kind:'pomo'});else if(r.kind==='plan')openPanel({kind:'plan',tab:'board'});else if(r.kind==='crm')openPanel({kind:'crm'});else if(r.kind==='cert')openPanel({kind:'certs'});else if(r.kind==='health')openPanel({kind:'health'});else if(r.kind==='news')openPanel({kind:'news'});else if(r.kind==='fin')openPanel({kind:'fin'});else if(r.kind==='bank')openPanel({kind:'bank'});else if(r.kind==='cre'){openPanel({kind:'cre'});creLoad().then(()=>{if(panelState&&panelState.kind==='cre'&&panelState.view!=='app')renderPanel();updateTags();drawCreBoard()})}else openPanel({kind:r.kind,id,tab:'syllabus'})}
 function openPanel(st){panelState=st;panel.classList.remove('wide');renderPanel();panel.classList.add('open');document.body.classList.add('popen');$('#prompt').classList.remove('on');walk=null;if(st.kind==='find')setTimeout(()=>{const i=$('#fq');if(i)i.focus()},60)}
 function closePanel(){if(!panelState)return;panel.classList.remove('wide');panelState=null;panel.classList.remove('open');document.body.classList.remove('popen');near=null;canvas.focus({preventScroll:true})}
 const head=(hex,k,title,sub)=>`<div class="grab"></div><header class="ph" style="--c:${hex}"><div class="pk">${esc(k)}</div><div><h2>${esc(title)}</h2><p>${sub}</p></div><button class="x" data-act="close" aria-label="${t('close')}">×</button></header>`;
@@ -2469,7 +2474,9 @@ function findResults(){
 function renderPanel(){
  if(!panelState)return;const k=panelState.kind;const y=panel.scrollTop;
  if(k==='duyet'){panel.classList.add('wide');if(!panel.querySelector('#bdbHost')){panel.innerHTML=head(RM.work.hex,'MKT',V('Bàn duyệt bài','Post review desk'),V('Bài agent viết sẵn, chỉ đăng khi bạn duyệt','Agent drafts, posted only after you approve'))+`<div class="pb" style="--c:${RM.work.hex}"><div id="bdbHost"></div></div>`;if(window.BanDuyetBai)BanDuyetBai.init({container:panel.querySelector('#bdbHost'),onBadge:setBdbN});else panel.querySelector('#bdbHost').innerHTML='<div class="empty">Chưa tải được ban-duyet-bai.js</div>'}return}
- panel.innerHTML=k==='class'||k==='zh'?classPanel():k==='work'?workPanel():k==='health'?healthPanel():k==='news'?newsPanel():k==='fin'?finPanel():k==='bank'?bankPanel():k==='plan'?planPanel():k==='crm'?crmPanel():k==='board'?boardPanel():k==='pomo'?pomoPanel():k==='certs'?certsPanel():k==='acct'?acctPanel():k==='find'?findPanel():settingsPanel();
+ if(k==='cre'&&panelState.view==='app'){creAppPanel();return}
+ delete panel.dataset.cresrc;
+ panel.innerHTML=k==='cre'?crePanel():k==='class'||k==='zh'?classPanel():k==='work'?workPanel():k==='health'?healthPanel():k==='news'?newsPanel():k==='fin'?finPanel():k==='bank'?bankPanel():k==='plan'?planPanel():k==='crm'?crmPanel():k==='board'?boardPanel():k==='pomo'?pomoPanel():k==='certs'?certsPanel():k==='acct'?acctPanel():k==='find'?findPanel():settingsPanel();
  panel.scrollTop=y;
 }
 const fval=(b,n)=>{const f=b.closest('.add');const el=f&&f.querySelector(`[name=${n}]`);return el?el.value.trim():''};
@@ -2479,7 +2486,7 @@ panel.addEventListener('click',e=>{
  const a=b.dataset.act,st=panelState,c=st&&st.id&&S.classes[st.id],id=b.dataset.id;
  const done=()=>{save();renderPanel();updateTags()};
  if(a==='openDuyet'){openPanel({kind:'duyet'});return}
- if(healthAct(a,b))return;if(newsAct(a,b))return;if(finAct(a,b))return;
+ if(healthAct(a,b))return;if(newsAct(a,b))return;if(finAct(a,b))return;if(creAct(a,b))return;
  switch(a){
   case 'stickyShow':stickyMode('show');break;
   case 'stickyPip':openPip();break;
@@ -2549,6 +2556,7 @@ panel.addEventListener('change',e=>{
  else if(a==='catName')S.settings.catName=el.value.trim().slice(0,20)||'Bắp';
  else if(a==='crmv'){const k=dkey(new Date());S.crm.log[k]=S.crm.log[k]||{};S.crm.log[k][el.dataset.k]=el.value===''?undefined:Math.max(0,+el.value);const ks=Object.keys(S.crm.log).sort();while(ks.length>120)delete S.crm.log[ks.shift()]}
  else if(a==='setb')S.settings.before=clamp(Math.round(+el.value||0),0,60);
+ else if(a==='creGoal'){C0().goal=clamp(Math.round(+el.value||5),1,50);setTimeout(drawCreBoard,0)}
  else return;
  save();renderPanel();updateTags();renderPomo();
 });
@@ -3368,6 +3376,93 @@ function finTick(){const F=F0();if(!F.start)return;const di=finDayIdx(F);if(di<1
  const said=(S.health&&S.health.said)||{};if(said[k]){finSaidKey=k;return}finSaidKey=k;S.health=S.health||{};S.health.said=S.health.said||{};S.health.said[k]=1;save();
  const d=FIN_DAYS[di-1];setTimeout(()=>{catSay(V(`Tài chính ngày ${di}: ${d.t}. Đầu ra: ${d.o}`,`Finance day ${di}: ${d.t}`),14000);meowSound('meow')},1500);notify(V('Tài chính · ngày ','Finance · day ')+di,d.t)}
 setInterval(finTick,60000);setTimeout(finTick,12000);
+
+/* ================= Quầy sáng tạo · Tin → Video (cùng trang minhtuanng28.github.io nên dùng chung bộ nhớ) ================= */
+var CRE_APP=new URL('/tin-video/',location.origin).href;
+function C0(){if(!S.cre||typeof S.cre!=='object')S.cre={};const C=S.cre;C.ideas=Array.isArray(C.ideas)?C.ideas:[];C.goal=+C.goal||5;return C}
+var creProj=[];
+function creLoad(){return new Promise(res=>{try{const rq=indexedDB.open('tinvideo',1);rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('kv')}catch(e){}};rq.onsuccess=()=>{try{const q=rq.result.transaction('kv').objectStore('kv').get('projects');q.onsuccess=()=>{creProj=Array.isArray(q.result)?q.result:[];res(creProj)};q.onerror=()=>res(creProj)}catch(e){res(creProj)}};rq.onerror=()=>res(creProj)}catch(e){res(creProj)}})}
+function creWeekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()}
+function creMade(){return (creProj||[]).filter(p=>p.renderedAt)}
+function creWeek(){const ws=creWeekStart();return creMade().filter(p=>p.renderedAt>=ws)}
+function creTag(){const n=creWeek().length,C=C0(),o=C.ideas.filter(i=>!i.done).length;return V(`Tuần này ${n}/${C.goal} video`,`${n}/${C.goal} videos this week`)+(o?V(` · ${o} ý tưởng`,` · ${o} ideas`):'')}
+function creUrl(p){const u=new URL(CRE_APP);u.searchParams.set('from','academy');for(const k in p)if(p[k])u.searchParams.set(k,p[k]);return u.toString()}
+function crePanel(){const r=RM.cre,C=C0(),wk=creWeek().length,pct=Math.min(100,Math.round(wk/C.goal*100));
+ let h=head(r.hex,'🎬',tr(r.title),V('Tin → Video · kho ý tưởng · giọng của tôi','News → Video · idea bank · my voice'))+`<div class="pb" style="--c:${r.hex}">`;
+ h+=`<div class="crehero"><div><b>${wk}/${C.goal}</b> ${V('video tuần này','videos this week')}<div class="bar"><i style="width:${pct}%"></i></div></div><div class="creact"><button class="btn pri" data-act="creApp">🎬 ${V('Mở Tin → Video trong quầy','Open News → Video here')}</button><button class="btn" data-act="creTab">${V('Mở tab riêng','New tab')} ↗</button></div></div>`;
+ const n=N0();h+=`<div class="sec"><h3>${V('Tin sáng nay → làm video 1 chạm','This morning\'s news → one-tap video')}</h3>`;
+ if(n&&n.items&&n.items.length){h+=`<div class="crenews">${n.items.slice(0,8).map(i=>{const u=safeUrl(i.url),k=NCAT[i.cat]||[i.cat,'#888'];return `<div class="crn" style="--k:${k[1]}"><span class="ck">${esc(L==='vi'?k[0]:(NCAT_EN[i.cat]||i.cat))}</span><p>${esc(i.t)}</p>${u?`<button class="btn sm pri" data-act="creNews" data-u="${esc(u)}" title="${V('Đọc bài + viết kịch bản tự động','Read + script automatically')}">🎬</button>`:''}</div>`}).join('')}</div>`}
+ else h+=`<div class="empty">${V('Chưa có bản tin sáng. Mở app để dán link báo hoặc chọn “Tin nóng hôm nay”.','No morning brief yet. Open the app to paste a link.')}</div>`;
+ h+=`</div>`;
+ const open=C.ideas.filter(i=>!i.done),doneI=C.ideas.filter(i=>i.done);
+ h+=`<div class="sec"><h3>${V('Kho ý tưởng video','Video idea bank')}<span>${open.length}</span></h3><div class="add"><div class="row"><input name="ci" placeholder="${V('vd: 5 lỗi khiến ads Facebook đốt tiền','e.g. 5 mistakes that burn ad budget')}"><button class="btn sm pri" data-act="creIdeaAdd">+</button></div></div>`;
+ h+=open.length?`<div class="creideas" style="margin-top:8px">${open.map(i=>`<div class="cri"><p>${esc(i.t)}</p><div><button class="btn sm pri" data-act="creIdeaGo" data-id="${i.id}" title="${V('Làm video theo chủ đề này','Make a video on this topic')}">🎬</button><button class="btn sm" data-act="creIdeaDone" data-id="${i.id}" title="${V('Đã làm','Done')}">✓</button><button class="btn sm" data-act="creIdeaDel" data-id="${i.id}">✕</button></div></div>`).join('')}</div>`:`<div class="empty" style="margin-top:8px">${V('Ghi ý tưởng ở đây, bấm 🎬 để app tự viết kịch bản theo chủ đề.','Jot ideas here; 🎬 turns one into a script.')}</div>`;
+ if(doneI.length)h+=`<p class="note">${V('Đã làm','Done')}: ${doneI.slice(-5).map(i=>esc(i.t)).join(' · ')}</p>`;
+ h+=`</div>`;
+ const recent=(creProj||[]).slice(0,6);
+ h+=`<div class="sec"><h3>${V('Video gần đây','Recent videos')}<span>${creMade().length} ${V('đã dựng','rendered')}</span></h3>`+(recent.length?`<div class="creideas">${recent.map(p=>`<div class="cri"><p>${esc(p.title||'')}<small>${new Date(p.renderedAt||p.time).toLocaleString(L==='vi'?'vi-VN':'en-GB',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})} · ${p.renderedAt?V('đã dựng video','video rendered'):V('mới có kịch bản','script only')}</small></p><div><button class="btn sm" data-act="creProj" data-id="${esc(p.id)}">${V('Mở','Open')}</button></div></div>`).join('')}</div>`:`<div class="empty">${V('Chưa có video nào.','No videos yet.')}</div>`)+`</div>`;
+ h+=`<div class="sec"><h3>${V('Mục tiêu mỗi tuần','Weekly goal')}</h3><div class="row" style="align-items:center;gap:8px"><input class="inp" type="number" min="1" max="50" value="${C.goal}" data-act="creGoal" style="max-width:90px"><span class="note" style="margin:0">${V('video / tuần · Bắp nhắc nếu 3 ngày chưa ra video','videos / week · the cat nudges you after 3 quiet days')}</span></div></div>`;
+ h+=`<p class="note">${V('Tin → Video nằm cùng trang với Học viện nên dùng chung lịch sử video, giọng của tôi, logo, key Gemini đã lưu trong app. Mọi thứ chạy trong trình duyệt.','News → Video shares storage with the Academy (same site).')}</p></div>`;
+ return h}
+function creAppPanel(){const st=panelState,src=st.src||creUrl({});panel.classList.add('wide');
+ if(panel.dataset.cresrc===src&&panel.querySelector('#creFrame'))return;panel.dataset.cresrc=src;
+ panel.innerHTML=head(RM.cre.hex,'🎬','Tin → Video',V('Đang chạy trong Quầy sáng tạo','Running inside the studio'))+`<div class="pb" style="--c:${RM.cre.hex}"><div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="btn sm" data-act="creBack">← ${esc(tr(RM.cre.title))}</button><button class="btn sm" data-act="creTab">${V('Mở tab riêng (màn hình rộng)','Open in a new tab')} ↗</button></div><div class="creframe"><iframe id="creFrame" src="${esc(src)}" allow="microphone; clipboard-read; clipboard-write; autoplay; fullscreen" title="Tin → Video"></iframe></div></div>`}
+function creAct(a,b){if(!a.startsWith('cre'))return false;const C=C0(),id=b.dataset.id,go=p=>openPanel({kind:'cre',view:'app',src:creUrl(p)});
+ if(a==='creApp'){go({});return true}
+ if(a==='creTab'){const fr=$('#creFrame');let u=panelState&&panelState.src||creUrl({});try{if(fr&&fr.contentWindow)u=fr.contentWindow.location.href}catch(e){}window.open(u,'_blank','noopener');return true}
+ if(a==='creBack'){openPanel({kind:'cre'});creLoad().then(()=>{if(panelState&&panelState.kind==='cre'&&panelState.view!=='app')renderPanel();updateTags();drawCreBoard()});return true}
+ if(a==='creNews'){go({url:b.dataset.u,auto:'1'});return true}
+ if(a==='creIdeaAdd'){const v=fval(b,'ci');if(!v)return true;C.ideas.push({id:uid(),t:v.slice(0,200),done:false,at:Date.now()});save();renderPanel();updateTags();return true}
+ if(a==='creIdeaGo'){const i=C.ideas.find(x=>x.id===id);if(i)go({topic:i.t,auto:'1'});return true}
+ if(a==='creIdeaDone'){const i=C.ideas.find(x=>x.id===id);if(i){i.done=true;i.doneAt=Date.now()}save();renderPanel();updateTags();return true}
+ if(a==='creIdeaDel'){C.ideas=C.ideas.filter(x=>x.id!==id);save();renderPanel();updateTags();return true}
+ if(a==='creProj'){go({project:id});return true}
+ return false}
+function drawCreBoard(){const r=RM.cre;if(!r||!r.ccv)return;const c=r.ccv,x=c.getContext('2d'),W=c.width,H=c.height,C=C0(),wk=creWeek().length;
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1b1233');g.addColorStop(1,'#3b1d6e');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#ff2d55';x.beginPath();x.arc(24,26,7,0,7);x.fill();x.fillStyle='#fff';x.font='800 15px "Be Vietnam Pro",sans-serif';x.textAlign='left';x.fillText('REC · STUDIO MINTUN',38,31);
+ x.font='900 54px "Be Vietnam Pro",sans-serif';x.fillText(`${wk}/${C.goal}`,20,98);x.font='600 14px "Be Vietnam Pro",sans-serif';x.fillStyle='#d8c8ff';x.fillText(V('video tuần này · Tin → Video','videos this week'),20,120);
+ x.fillStyle='rgba(255,255,255,.18)';x.fillRect(20,132,W-40,8);x.fillStyle='#8b5cf6';x.fillRect(20,132,(W-40)*Math.min(1,wk/C.goal),8);
+ const last=(creProj||[])[0];x.fillStyle='#fff';x.font='700 13px "Be Vietnam Pro",sans-serif';let t=last?('▶ '+(last.title||'')):V('▶ Chưa có video – bấm vào quầy để làm','▶ No video yet');while(x.measureText(t).width>W-40&&t.length>4)t=t.slice(0,-2);if(t!==(last?('▶ '+(last.title||'')):t))t+='…';x.fillText(t,20,166);
+ const o=C.ideas.filter(i=>!i.done).length;x.fillStyle='#c4b5fd';x.font='600 12px "Be Vietnam Pro",sans-serif';x.fillText(V(`${o} ý tưởng đang chờ`,`${o} ideas waiting`),20,188);
+ if(r.ctex)r.ctex.needsUpdate=true}
+function creKiosk(r){
+ const g=new THREE.Group(),acc=r.hex,wood=LIB?'#5a3622':BEACH?'#c99a63':'#2a2440',top=LIB?'#8a5a3a':BEACH?'#a8774a':'#efeaf7';
+ if(LIB)rug(g,0,.1,3.4,2.8,acc);else box(3.6,.14,2.8,BEACH?'#b98a55':'#d8d2e6',0,.07,0,g);
+ // bàn dựng + laptop
+ box(1.7,.9,.8,wood,-.55,.6,.45,g);box(1.85,.08,.95,top,-.55,1.09,.45,g);box(1.72,.1,.02,acc,-.55,.92,.86,g,{cast:false});
+ const lp=new THREE.Group();lp.position.set(-.45,1.13,.42);lp.rotation.y=.12;g.add(lp);box(.72,.03,.46,'#2b2f36',0,.015,0,lp);
+ const sw=new THREE.Group();sw.position.set(0,.03,-.22);sw.rotation.x=-.22;lp.add(sw);box(.72,.46,.02,'#14161b',0,.23,0,sw);
+ const sc=new THREE.Mesh(new THREE.PlaneGeometry(.66,.4),new THREE.MeshLambertMaterial({color:'#2a1d4a',emissive:acc,emissiveIntensity:.5}));sc.position.set(0,.23,.012);sw.add(sc);
+ for(let k=0;k<4;k++)box(.12+k*.03,.03,.005,['#ff5a7a','#ffd54a','#2ecc71','#7dd3fc'][k],-.18+k*.11,.08+(k%2)*.05,.016,sw,{cast:false});
+ // micro để bàn
+ const mic=new THREE.Group();mic.position.set(-1.12,1.13,.6);g.add(mic);box(.18,.03,.14,'#2b2f36',0,.015,0,mic);const ms=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.3,8),M('#2b2f36'));ms.position.y=.17;mic.add(ms);const mh=new THREE.Mesh(new THREE.CapsuleGeometry(.05,.1,4,8),M('#3a3f48'));mh.position.y=.37;mic.add(mh);
+ mug(g,.1,.72,'#ffffff',1.13);
+ // máy quay trên chân
+ const cam=new THREE.Group();cam.position.set(1.1,0,.6);cam.rotation.y=-.55;g.add(cam);
+ for(let k=0;k<3;k++){const a=k*2.094,leg=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.32,6),M('#1d1b22'));leg.position.set(Math.sin(a)*.2,.64,Math.cos(a)*.2);leg.rotation.set(Math.cos(a)*.28,0,-Math.sin(a)*.28);leg.castShadow=true;cam.add(leg)}
+ box(.36,.25,.22,'#1d1b22',0,1.36,0,cam);const lens=new THREE.Mesh(new THREE.CylinderGeometry(.085,.095,.2,14),M('#2b2f36'));lens.rotation.x=Math.PI/2;lens.position.set(0,1.36,-.2);cam.add(lens);
+ const rec=new THREE.Mesh(new THREE.SphereGeometry(.028,8,8),new THREE.MeshBasicMaterial({color:'#ff2d2d'}));rec.position.set(.13,1.47,-.03);cam.add(rec);r.creRec=rec;
+ // đèn ring light
+ const rl=new THREE.Group();rl.position.set(1.45,0,-.35);g.add(rl);box(.4,.04,.4,'#2b2f36',0,.02,0,rl);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.75,8),M('#2b2f36'));pole.position.y=.88;rl.add(pole);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.32,.05,10,32),new THREE.MeshLambertMaterial({color:'#ffffff',emissive:'#fff3d6',emissiveIntensity:1}));ring.position.y=1.98;ring.rotation.y=-.7;rl.add(ring);
+ // bảng màn hình studio
+ const cv=document.createElement('canvas');cv.width=320;cv.height=200;r.ccv=cv;const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;r.ctex=tex;
+ const sg=new THREE.Group();sg.position.set(-.35,0,-.62);g.add(sg);for(const s of [-1,1])box(.1,2.3,.1,'#2b2f36',s*1.12,1.15,0,sg);box(2.45,1.6,.1,'#141019',0,2.25,0,sg);
+ const pg=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.45),new THREE.MeshLambertMaterial({map:tex,emissive:'#ffffff',emissiveMap:tex,emissiveIntensity:.8}));pg.position.set(0,2.25,.055);sg.add(pg);box(2.5,.16,.14,acc,0,3.1,0,sg);
+ if(!LIB){const roof=new THREE.Mesh(new THREE.ConeGeometry(2.2,.65,BEACH?10:4),M(BEACH?'#d9b46a':'#4c2f8f'));if(!BEACH)roof.rotation.y=Math.PI/4;roof.position.y=3.85;roof.castShadow=true;g.add(roof);for(const s of [-1,1]){const pl=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.5,8),M(BEACH?'#c9a45a':'#2b2f36'));pl.position.set(s*1.4,1.75,.95);g.add(pl)}}
+ place(r,g,3.4,2.4,1.7,LIB?3.6:4.5);setTimeout(drawCreBoard,60);
+}
+setInterval(()=>{const r=RM.cre;if(r&&r.creRec)r.creRec.visible=!r.creRec.visible},800);
+let creSaidKey='';
+function creTick(){const now=new Date(),k='cre'+dkey(now);if(creSaidKey===k||now.getHours()<20)return;const said=(S.health&&S.health.said)||{};if(said[k]){creSaidKey=k;return}
+ creLoad().then(()=>{const made=creMade();const last=made.length?Math.max(...made.map(p=>p.renderedAt)):0;const days=last?(Date.now()-last)/864e5:99;creSaidKey=k;if(days<3)return;
+  S.health=S.health||{};S.health.said=S.health.said||{};S.health.said[k]=1;save();
+  const msg=last?V(`${Math.floor(days)} ngày rồi chưa ra video nào. Ghé ${tr(RM.cre.title)} làm 1 video tin nóng nhé!`,`${Math.floor(days)} days without a video. Drop by the studio!`):V(`Chưa có video nào. Ghé ${tr(RM.cre.title)} thử làm video đầu tiên nhé!`,'No videos yet. Try the studio!');
+  setTimeout(()=>{catSay(msg,12000);meowSound('meow')},2000)})}
+setInterval(creTick,60000);setTimeout(creTick,15000);
+creLoad().then(()=>{updateTags();drawCreBoard()});
+addEventListener('focus',()=>creLoad().then(()=>{updateTags();drawCreBoard()}));
 
 {const q=new URLSearchParams(location.search).get('room');if(q&&RM[q])setTimeout(()=>goRoom(q),900)}
 catInit();setTimeout(()=>{try{if(!NAV.g)navBuild()}catch(e){}},1200);
