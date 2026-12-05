@@ -198,3 +198,18 @@ Xem sheet `Log` trước, hoặc chạy `kiemTra`.
 | `Gemini 429` | Hết hạn mức, kiểm tra billing/credit |
 | `Không có tin mới…` | Chạy `kiemTra`, thêm hoặc sửa nguồn RSS của tuyến |
 | Bài kẹt ở "Đang đăng" | Xem trên page. Bài đã lên thì sửa trạng thái trong `Bai_dang` thành `Đã đăng`, chưa lên thì sửa về `Đã duyệt` |
+
+---
+
+## Cập nhật v3: nhận video từ Tin → Video, đăng Reels
+
+Quy trình: **Bàn duyệt** (bài có link báo) → bấm **🎬 Làm video** → Tin → Video tự đọc báo, viết lời, đọc giọng, dựng → video tự gửi về **Bàn duyệt** kèm caption AI viết → bạn xem, sửa caption, **Duyệt** → đến giờ agent tự đăng.
+
+- Video lưu trong thư mục Drive **Tin → Video · Bàn duyệt** (tự tạo lần đầu, ID lưu ở Script Property `VIDEO_FOLDER_ID`). File được chia sẻ "ai có link thì xem" để xem trước ngay trên thẻ.
+- Video 9:16 và ≤ 90 giây → đăng **Reels**. Video ngang/vuông hoặc dài hơn → đăng video thường. Reels lỗi thì tự chuyển sang video thường.
+- Video gửi lên tối đa khoảng 34 MB. Video nặng hơn: ở Tin → Video chọn chất lượng **Vừa** rồi dựng lại.
+- Bài chữ gốc của tin đó tự chuyển sang **Bỏ** để không đăng trùng.
+- Sheet cũ tự thêm 4 cột `video_id`, `anh_bia_id`, `thoi_luong`, `ti_le` ở cuối bảng `Bai_dang`. Không cần sửa tay.
+- Token Facebook giữ nguyên 3 quyền như cũ, đăng Reels không cần thêm quyền.
+
+Cập nhật code: mở Apps Script → dán đè `Code.gs` → Lưu → **Triển khai** → **Quản lý triển khai** → ✏️ → Phiên bản **Mới** → **Triển khai**. URL web app giữ nguyên.

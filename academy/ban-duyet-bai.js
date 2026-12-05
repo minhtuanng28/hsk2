@@ -9,6 +9,7 @@
  *       container: '#ban-duyet-bai',
  *       onBadge: n => { ... hiện số n trên toà nhà phòng MKT ... },
  *       onMo: () => { ... chuyển nhân vật / màn hình sang phòng MKT ... },
+ *       onLamVideo: (bai, url) => { ... mở Tin → Video (mặc định mở tab mới) ... },
  *     });
  *     BanDuyetBai.kiemTraKhiMo();   // gọi 1 lần khi mở app
  *   </script>
@@ -29,7 +30,10 @@
     { id: 'khac', ten: 'Bỏ / hết hạn', tt: [TT.BO, TT.HET] },
   ];
 
-  const st = { root: null, bai: [], tuyen: [], nhom: 'can', locPage: '', demo: false, onBadge: null, onMo: null, panel: '' };
+  const st = { root: null, bai: [], tuyen: [], nhom: 'can', locPage: '', demo: false, onBadge: null, onMo: null, onLamVideo: null, tinVideo: '/tin-video/', dangLam: {}, panel: '' };
+  /** Chỉ nhúng bản xem trước video từ Google Drive. */
+  const driveXem = u => /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/.test(String(u || '')) ? String(u) : '';
+  const anhAnToan = a => /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(String(a || '')) ? String(a) : '';
 
   /* ---------------- lưu cấu hình trên máy ---------------- */
   const store = {
@@ -139,6 +143,14 @@
 .bdb-toast button{font:inherit;font-size:13px;border:0;border-radius:8px;padding:5px 10px;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
 .bdb-toast button.bdb-pri{background:#fff;color:#1d6fd6}
 .bdb-out{opacity:0;transform:translateY(6px)}
+.bdb-vid{background:#000;display:grid;place-items:center;position:relative}
+.bdb-vid img,.bdb-vid iframe{display:block;width:100%;max-width:320px;aspect-ratio:9/16;border:0;object-fit:cover}
+.bdb-vid.ngang img,.bdb-vid.ngang iframe{max-width:100%;aspect-ratio:16/9}
+.bdb-vid.vuong img,.bdb-vid.vuong iframe{max-width:420px;aspect-ratio:1/1}
+.bdb .bdb-play{position:absolute;inset:auto auto 50% 50%;transform:translate(-50%,50%);border-radius:999px;padding:10px 18px;background:rgba(0,0,0,.65);color:#fff;border-color:rgba(255,255,255,.4);font-weight:600}
+.bdb-vtag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:#f3e8fb;color:#6a2d8f}
+.bdb-vhint{font-size:12px;color:var(--bdb-mute);padding:6px 12px;background:var(--bdb-soft);border-top:1px solid var(--bdb-line)}
+.bdb .bdb-mkv{border-color:#8b5cf6;color:#6a2d8f}
 @media (max-width:480px){.bdb-toasts{left:12px;right:12px;bottom:12px;max-width:none}}
 `;
     document.head.appendChild(s);
@@ -215,9 +227,15 @@
     const nguon = link
       ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(b.tieu_de_nguon || b.ten_nguon)}</a>`
       : esc(b.tieu_de_nguon || b.ten_nguon || '');
-    const media = b.kieu_dang === 'link' && link
+    const laVideo = b.kieu_dang === 'video';
+    const tiLe = b.ti_le === '16:9' ? 'ngang' : b.ti_le === '1:1' ? 'vuong' : '';
+    const media = laVideo
+      ? `<div class="bdb-vid ${tiLe}" data-vid="${esc(driveXem(b.video_xem))}">${anhAnToan(b.anh) ? `<img alt="Ảnh bìa video" src="${esc(anhAnToan(b.anh))}">` : `<div class="bdb-noimg" style="width:100%">Video trong Drive</div>`}
+          ${driveXem(b.video_xem) ? `<button class="bdb-play" data-bdb="xem_video">▶ Xem video</button>` : ''}</div>
+         <div class="bdb-vhint">${b.ti_le === '9:16' && (!b.thoi_luong || +b.thoi_luong <= 90) ? 'Sẽ đăng dạng Reels' : 'Sẽ đăng dạng video thường'}${b.thoi_luong ? ' · ' + esc(b.thoi_luong) + ' giây' : ''}. Video vừa gửi cần Drive xử lý 1–3 phút mới xem được.</div>`
+      : b.kieu_dang === 'link' && link
       ? `<div class="bdb-link"><small>${esc(tenMien(link))}</small><div>${esc(b.tieu_de_nguon)}</div></div>`
-      : (b.anh ? `<div class="bdb-media"><img alt="Ảnh bài đăng" src="${esc(/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(b.anh) ? b.anh : '')}"></div>`
+      : (b.anh ? `<div class="bdb-media"><img alt="Ảnh bài đăng" src="${esc(anhAnToan(b.anh))}"></div>`
         : `<div class="bdb-noimg">${b.co_anh ? 'Ảnh có trong Drive (không tải được bản xem trước)' : 'Chưa có ảnh: bài sẽ đăng dạng chữ. Bấm "Đổi ảnh" để lấy ảnh từ thư mục Drive.'}</div>`);
 
     if (b.trang_thai === TT.LOI && !b.noi_dung) {
@@ -230,7 +248,7 @@
 
     return `<div class="bdb-card" data-id="${esc(b.id)}">
   <div class="bdb-meta">
-    ${tag(b)}
+    ${tag(b)}${laVideo ? '<span class="bdb-vtag">🎬 Video</span>' : ''}
     <span class="bdb-st ${stCls}">${esc(b.trang_thai)}</span>
     <span>${esc(b.ngay)} · ${nguon}</span>
   </div>
@@ -244,11 +262,12 @@
   ${sua ? `
   <div class="bdb-row">
     <label>Giờ đăng <input type="time" name="gio_dang" value="${esc(b.gio_dang)}"></label>
-    <label>Kiểu <select name="kieu_dang">
+    ${laVideo ? `<input type="hidden" name="kieu_dang" value="video">` : `<label>Kiểu <select name="kieu_dang">
       <option value="anh" ${b.kieu_dang !== 'link' ? 'selected' : ''}>Chỉ ảnh</option>
       ${link && !/facebook\.com|fb\.com/i.test(link) ? `<option value="link" ${b.kieu_dang === 'link' ? 'selected' : ''}>Kèm link báo</option>` : ''}
     </select></label>
     <button data-bdb="doi_anh">Đổi ảnh</button>
+    <button class="bdb-mkv" data-bdb="lam_video" title="Tin → Video tự đọc báo, viết lời, đọc giọng, dựng video rồi gửi lại đây chờ duyệt"${st.dangLam[b.id] ? ' disabled' : ''}>${st.dangLam[b.id] ? '⏳ Đang dựng video…' : '🎬 Làm video'}</button>`}
   </div>
   <div class="bdb-row">
     <input name="ghi_chu" style="flex:1;min-width:200px" placeholder="Muốn AI sửa gì? VD: ngắn hơn, mở bài mạnh hơn, nhấn vào lãi suất">
@@ -294,6 +313,19 @@
     if (act === 'mo_panel') { st.panel = st.panel === btn.dataset.panel ? '' : btn.dataset.panel; render(); return; }
     if (act === 'dong_panel') { st.panel = ''; render(); return; }
     if (act === 'lam_moi') { await taiBai(); return; }
+    if (act === 'xem_video') {
+      const v = btn.closest('.bdb-vid'), u = driveXem(v && v.dataset.vid);
+      if (u) v.innerHTML = `<iframe src="${esc(u)}" allow="autoplay; fullscreen" allowfullscreen title="Xem video"></iframe>`;
+      return;
+    }
+    if (act === 'lam_video') {
+      const b = st.bai.find(x => x.id === id); if (!b) return;
+      const url = BanDuyetBai.linkLamVideo(b);
+      st.dangLam[b.id] = Date.now(); render();
+      if (st.onLamVideo) st.onLamVideo(b, url); else window.open(url, '_blank');
+      toast('<b>Đang dựng video</b>Tin → Video tự làm và gửi lại đây. Giữ cửa sổ đó mở tới khi xong (khoảng 1–3 phút).', { ms: 6000 });
+      return;
+    }
     if (act === 'luu_cai_dat') {
       const f = st.root.querySelector('[data-form="cai_dat"]');
       const url = giaTri(f, 'url').trim();
@@ -354,6 +386,8 @@
       st.demo = !!opts.demo;
       st.onBadge = opts.onBadge || null;
       st.onMo = opts.onMo || null;
+      st.onLamVideo = opts.onLamVideo || null;
+      if (opts.tinVideoUrl) st.tinVideo = opts.tinVideoUrl;
       if (opts.apiUrl && !store.get(LS.url)) store.set(LS.url, opts.apiUrl);
       st.root = typeof opts.container === 'string' ? document.querySelector(opts.container) : opts.container;
       if (st.root) {
@@ -411,6 +445,19 @@
 
     lamMoi: () => taiBai(),
 
+    /** Link mở Tin → Video ở chế độ tự động: dựng xong tự gửi video về bàn này, bài chữ cũ tự chuyển sang Bỏ. */
+    linkLamVideo(b) {
+      const u = new URL(st.tinVideo, location.href), link = safeUrl(b.link_nguon);
+      if (link && !/facebook\.com|fb\.com/i.test(link)) u.searchParams.set('url', link);
+      else u.searchParams.set('topic', [b.tieu_de_nguon, b.noi_dung].filter(Boolean).join('\n\n').slice(0, 1500));
+      u.searchParams.set('auto', 'full'); u.searchParams.set('post', b.id); u.searchParams.set('tuyen', b.tuyen_id);
+      u.searchParams.set('from', 'desk');
+      return u.toString();
+    },
+
+    /** Tin → Video báo đã gửi xong (hoặc lỗi) cho bài id. */
+    xongVideo(postId) { if (postId) delete st.dangLam[postId]; return taiBai(); },
+
     /** Cập nhật số bài chờ duyệt (không hiện thông báo). */
     async capNhatSo() {
       try { const t = await api('tom_tat'); if (st.onBadge) st.onBadge(t.cho_duyet); return t; } catch (e) { return null; }
@@ -443,6 +490,11 @@
           id: 'd3', ngay, page_key: 'IDC', ten_page: 'Fanpage chính', tuyen_id: 'MKT', ten_tuyen: 'Marketing', trang_thai: TT.DANG, ten_nguon: 'Nguồn demo', tieu_de_nguon: 'Bài demo đã đăng hôm qua',
           link_nguon: '', kieu_dang: 'anh', gio_dang: '11:30', fb_link: 'https://www.facebook.com/',
           noi_dung: 'Bài demo đã đăng. Bài đã đăng chỉ xem, không sửa.',
+        },
+        {
+          id: 'd4', ngay, page_key: 'IDC', ten_page: 'Fanpage chính', tuyen_id: 'MKT', ten_tuyen: 'Marketing', trang_thai: TT.CHO, ten_nguon: 'Tin → Video', tieu_de_nguon: 'Video demo gửi từ Tin → Video',
+          link_nguon: '', kieu_dang: 'video', co_anh: true, anh: anhDemo, gio_dang: '11:30', so_lan_sua: 0, ti_le: '9:16', thoi_luong: 42,
+          noi_dung: 'Thẻ video demo. Khi chạy thật, đây là video Tin → Video vừa dựng, bấm ▶ để xem ngay trên thẻ.\n\nCaption do AI viết từ lời đọc trong video, bạn sửa rồi Duyệt là agent tự đăng Reels.\n\n#marketing',
         },
       ];
     },

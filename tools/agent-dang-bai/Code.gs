@@ -1,5 +1,5 @@
 /**
- * AGENT ĐĂNG BÀI FANPAGE – v2 (nhiều page, nhiều tuyến bài)
+ * AGENT ĐĂNG BÀI FANPAGE – v3 (nhiều page, nhiều tuyến bài, nhận video từ Tin → Video)
  *
  * Cấu hình nằm trong Google Sheet:
  *   Page       – danh sách fanpage (page_key, tên, fb_page_id)
@@ -33,7 +33,8 @@ const CFG = {
 
 const SHEET = { BAI: 'Bai_dang', PAGE: 'Page', TUYEN: 'Tuyen_bai', RSS: 'Nguon_RSS', TAY: 'Nguon_tay', LOG: 'Log' };
 const COT_BAI = ['id', 'ngay', 'page_key', 'tuyen_id', 'trang_thai', 'tieu_de_nguon', 'link_nguon', 'ten_nguon',
-  'kieu_dang', 'noi_dung', 'anh_id', 'gio_dang', 'ghi_chu_sua', 'so_lan_sua', 'fb_post_id', 'fb_link', 'loi', 'cap_nhat'];
+  'kieu_dang', 'noi_dung', 'anh_id', 'gio_dang', 'ghi_chu_sua', 'so_lan_sua', 'fb_post_id', 'fb_link', 'loi', 'cap_nhat',
+  'video_id', 'anh_bia_id', 'thoi_luong', 'ti_le'];
 const COT_PAGE = ['page_key', 'ten_page', 'fb_page_id', 'tat (x)'];
 const COT_TUYEN = ['tuyen_id', 'page_key', 'ten_tuyen', 'gio_tao (0-23)', 'gio_dang (HH:mm)', 'thu_muc_anh (ID Drive)',
   'huong_dan_chon_tin', 'huong_dan_viet', 'tat (x)'];
@@ -159,6 +160,7 @@ function kiemTra() {
 
 /** Mỗi 15 phút: đăng bài đã duyệt tới giờ, rồi tạo bài cho các tuyến tới giờ tạo. */
 function tick() {
+  damBaoCotBai_();
   chayMotLuot_(batDau => { dangBaiDaDuyet(); taoBaiToiGio_(batDau); });
 }
 
@@ -308,7 +310,7 @@ ${list}
 function vietLai_(b, ghiChu) {
   const ra = goiGemini_(`Viết lại bài Facebook dưới đây theo yêu cầu sửa.
 ${PHONG_CACH}
-Giữ nguyên các con số và thông tin đúng của bài cũ. Không thêm thông tin mới ngoài nguồn.
+${b.kieu_dang === 'video' ? 'Đây là caption đi kèm VIDEO ngắn (Reels): giữ ngắn 50–140 chữ, câu đầu móc người xem xem hết video.\n' : ''}Giữ nguyên các con số và thông tin đúng của bài cũ. Không thêm thông tin mới ngoài nguồn.
 Yêu cầu sửa của người duyệt: ${String(ghiChu).slice(0, 500)}
 
 Tên nguồn: ${b.ten_nguon}
@@ -358,6 +360,7 @@ function dangBaiDaDuyet() {
 
 function dangFb_(b, page) {
   const token = layPageToken_(page);
+  if (b.kieu_dang === 'video' && b.video_id) return dangVideo_(b, page, token);
   let j;
   if (b.kieu_dang === 'anh' && b.anh_id) {
     const blob = DriveApp.getFileById(b.anh_id).getBlob();
@@ -413,6 +416,7 @@ function doPost(e) {
     return json_({ ok: false, loi: 'Sai mã bàn duyệt' });
   }
   try {
+    damBaoCotBai_();
     return json_(Object.assign({ ok: true }, xuLy_(p)));
   } catch (err) {
     return json_({ ok: false, loi: String(err.message || err) });
@@ -438,6 +442,7 @@ function xuLy_(p) {
   switch (p.action) {
     case 'tom_tat': return tomTat_();
     case 'danh_sach': return { bai: danhSach_(), tuyen: thongTinTuyen_() };
+    case 'tuyen': return { tuyen: thongTinTuyen_() };
     case 'them_nguon': {
       timTuyen(p.tuyen_id);
       const link = String(p.link || '').trim(), ghiChu = String(p.ghi_chu || '').trim().slice(0, 5000);
@@ -449,6 +454,10 @@ function xuLy_(p) {
     case 'tao_lai': {
       const b = taoMotBai_(timTuyen(p.tuyen_id), homNay_(), true);
       return { thong_bao: 'Đã tạo bài mới', id: b.id };
+    }
+    case 'them_video': {
+      const b = themVideo_(timTuyen(p.tuyen_id), p);
+      return { thong_bao: 'Đã gửi video sang Bàn duyệt, chờ bạn duyệt', id: b.id };
     }
   }
 
@@ -488,6 +497,7 @@ function xuLy_(p) {
       return { thong_bao: 'AI đã viết lại, kiểm tra rồi duyệt lại nhé' };
     }
     case 'doi_anh': {
+      if (b0.kieu_dang === 'video') throw new Error('Bài video không đổi ảnh');
       const t = timTuyen(b0.tuyen_id);
       const moi = chonAnh_(t, b0.anh_id);
       if (!moi) throw new Error('Tuyến ' + t.tuyen_id + ' chưa có thư mục ảnh hoặc thư mục trống');
@@ -508,6 +518,7 @@ function apDungSua_(x, p, t) {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.gio_dang)) throw new Error('Giờ đăng dạng HH:mm');
     x.gio_dang = p.gio_dang;
   }
+  if (x.kieu_dang === 'video') return;   // bài video giữ nguyên kiểu
   if (p.kieu_dang === 'link' || p.kieu_dang === 'anh') {
     if (p.kieu_dang === 'link' && !laHttp_(x.link_nguon)) throw new Error('Bài này không có link nguồn');
     x.kieu_dang = p.kieu_dang;
@@ -556,10 +567,15 @@ function rutGon_(b, kemAnh) {
   const o = {};
   ['id', 'ngay', 'page_key', 'tuyen_id', 'trang_thai', 'tieu_de_nguon', 'link_nguon', 'ten_nguon', 'kieu_dang',
     'noi_dung', 'gio_dang', 'so_lan_sua', 'fb_link', 'loi'].forEach(k => o[k] = b[k]);
-  o.co_anh = !!b.anh_id;
-  if (kemAnh && b.anh_id) {
+  o.co_anh = !!(b.anh_id || b.anh_bia_id);
+  if (b.video_id) {
+    o.video_xem = 'https://drive.google.com/file/d/' + b.video_id + '/preview';
+    o.thoi_luong = b.thoi_luong; o.ti_le = b.ti_le;
+  }
+  const anhId = b.anh_id || b.anh_bia_id;
+  if (kemAnh && anhId) {
     try {
-      const t = DriveApp.getFileById(b.anh_id).getThumbnail();
+      const t = DriveApp.getFileById(anhId).getThumbnail();
       if (t) o.anh = 'data:' + (t.getContentType() || 'image/png') + ';base64,' + Utilities.base64Encode(t.getBytes());
     } catch (e) { o.anh = ''; }
   }
@@ -692,6 +708,107 @@ function laLinkFacebook_(u) { return /^https?:\/\/([a-z0-9-]+\.)*(facebook\.com|
 function tenMien_(url) {
   const m = String(url).match(/^https?:\/\/(?:www\.)?([^/]+)/i);
   return m ? m[1] : 'Nguồn';
+}
+
+/* ============================ VIDEO (Tin → Video) ============================ */
+
+let _daKiemCot = false;
+/** Sheet cũ (v2) thiếu các cột video ở cuối → tự thêm tiêu đề, dữ liệu cũ giữ nguyên. */
+function damBaoCotBai_() {
+  if (_daKiemCot) return; _daKiemCot = true;
+  const s = sh_(SHEET.BAI), n = Math.max(1, s.getLastColumn());
+  const h = s.getRange(1, 1, 1, n).getValues()[0].map(String);
+  COT_BAI.forEach((c, i) => { if (!h[i]) s.getRange(1, i + 1).setValue(c).setFontWeight('bold'); });
+}
+
+/** Thư mục Drive chứa video gửi từ Tin → Video (tự tạo lần đầu). */
+function thuMucVideo_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('VIDEO_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { } }
+  const f = DriveApp.createFolder('Tin → Video · Bàn duyệt');
+  props.setProperty('VIDEO_FOLDER_ID', f.getId());
+  return f;
+}
+
+function chuanGio_(g) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(g || '')) ? String(g) : ''; }
+
+function themVideo_(t, p) {
+  const b64 = String(p.video_b64 || '');
+  if (b64.length < 1000) throw new Error('Thiếu file video');
+  if (b64.length > 46 * 1024 * 1024) throw new Error('Video quá nặng (>34MB). Ở Tin → Video chọn Chất lượng "Vừa" rồi dựng lại.');
+  const folder = thuMucVideo_();
+  const ten = String(p.ten_file || 'video').replace(/[^\w.-]+/g, '-').replace(/\.mp4$/i, '').slice(0, 60) || 'video';
+  const vf = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'video/mp4', ten + '.mp4'));
+  try { vf.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { log_('Không đặt chia sẻ video: ' + e.message); }
+  let biaId = '';
+  if (p.anh_bia_b64) {
+    try { biaId = folder.createFile(Utilities.newBlob(Utilities.base64Decode(String(p.anh_bia_b64)), 'image/png', ten + '-bia.png')).getId(); }
+    catch (e) { log_('Ảnh bìa video: ' + e.message); }
+  }
+  let noiDung = '';
+  try {
+    const ra = goiGemini_(`${t.huong_dan_viet}\n${PHONG_CACH}\n${AN_TOAN}\n
+Đây là CAPTION đăng kèm một VIDEO ngắn dạng dọc (Reels), không phải bài viết dài. Ghi đè quy tắc độ dài ở trên: viết 50–140 chữ.
+Cấu trúc: 1 câu mở móc vào video (khiến người ta xem hết) → 2–3 ý chính → 1 câu hỏi kéo bình luận.
+Nếu có tên nguồn thì dòng cuối trước hashtag ghi "Nguồn: <tên nguồn>".
+Tên nguồn: ${String(p.ten_nguon || '').slice(0, 100)}
+Tiêu đề video: ${String(p.tieu_de || '').slice(0, 300)}
+NGUỒN (lời đọc trong video và caption gợi ý):
+"""
+${String(p.kich_ban || '').slice(0, 6000)}
+
+${String(p.caption_goi_y || '').slice(0, 800)}
+"""
+Trả về JSON: {"noi_dung": "<caption hoàn chỉnh>"}`);
+    noiDung = lamSachBai_(ra.noi_dung);
+  } catch (e) { log_('Caption video: ' + (e.message || e)); }
+  if (!noiDung) noiDung = lamSachBai_(String(p.caption_goi_y || p.tieu_de || ''));
+  const bai = themBai_({
+    id: taoId_(), ngay: homNay_(), page_key: t.page_key, tuyen_id: t.tuyen_id, trang_thai: TT.CHO,
+    tieu_de_nguon: String(p.tieu_de || '').slice(0, 300), link_nguon: laHttp_(p.link_nguon) ? String(p.link_nguon) : '',
+    ten_nguon: String(p.ten_nguon || 'Tin → Video').slice(0, 100), kieu_dang: 'video', noi_dung: noiDung, anh_id: '',
+    gio_dang: chuanGio_(p.gio_dang) || t.gio_dang || '11:30', so_lan_sua: 0,
+    video_id: vf.getId(), anh_bia_id: biaId, thoi_luong: Math.round(Number(p.thoi_luong) || 0) || '', ti_le: String(p.ti_le || '').slice(0, 8),
+  });
+  // Tin này đã thành video → bỏ bài chữ cũ để không đăng trùng
+  if (p.thay_bai) {
+    try {
+      capNhatBai_(String(p.thay_bai), x => {
+        if (x.trang_thai !== TT.CHO && x.trang_thai !== TT.LOI) return false;
+        x.trang_thai = TT.BO; x.loi = 'Đã chuyển thành video ' + bai.id;
+      });
+    } catch (e) { log_('Thay bài ' + p.thay_bai + ': ' + e.message); }
+  }
+  return bai;
+}
+
+/** Đăng video: 9:16 và ≤ 90 giây → Reels; còn lại (hoặc Reels lỗi) → video thường. */
+function dangVideo_(b, page, token) {
+  const file = DriveApp.getFileById(b.video_id), blob = file.getBlob(), size = file.getSize();
+  const reels = String(b.ti_le) === '9:16' && (!b.thoi_luong || Number(b.thoi_luong) <= 90);
+  if (reels) {
+    try {
+      const st = graph_('POST', `/${page.fb_page_id}/video_reels`, token, { upload_phase: 'start' });
+      if (!st.video_id) throw new Error('Không lấy được video_id');
+      const up = UrlFetchApp.fetch(st.upload_url || `https://rupload.facebook.com/video-upload/${CFG.GRAPH_VERSION}/${st.video_id}`, {
+        method: 'post', muteHttpExceptions: true, contentType: 'application/octet-stream', payload: blob.getBytes(),
+        headers: { Authorization: 'OAuth ' + token, offset: '0', file_size: String(size) },
+      });
+      let uj = {}; try { uj = JSON.parse(up.getContentText()); } catch (e) { }
+      if (!uj.success) throw new Error('Tải video lên lỗi: ' + up.getContentText().slice(0, 200));
+      const fin = graph_('POST', `/${page.fb_page_id}/video_reels`, token, { upload_phase: 'finish', video_id: st.video_id, video_state: 'PUBLISHED', description: b.noi_dung });
+      if (!fin.success) throw new Error('Facebook chưa nhận Reels');
+      return 'reel/' + st.video_id;
+    } catch (e) { log_(`Reels ${b.id} lỗi, chuyển sang đăng video thường: ${e.message || e}`); }
+  }
+  const res = UrlFetchApp.fetch(`https://graph-video.facebook.com/${CFG.GRAPH_VERSION}/${page.fb_page_id}/videos`, {
+    method: 'post', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + token }, payload: { source: blob, description: b.noi_dung },
+  });
+  let j = {}; try { j = JSON.parse(res.getContentText()); } catch (e) { }
+  if (j.error) throw new Error(`Facebook: ${j.error.message} (code ${j.error.code})`);
+  if (!j.id) throw new Error('Facebook HTTP ' + res.getResponseCode());
+  return j.id;
 }
 
 /* ============================ SHEET ============================ */

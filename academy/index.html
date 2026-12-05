@@ -88,6 +88,7 @@ body.popen #hud-tr{right:min(450px,calc(100vw - 60px))}
 #ytbox .x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;color:inherit}
 #panel.wide{width:min(1040px,calc(100vw - 24px))}
 .crehero{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;padding:12px;background:var(--panel)}.crehero b{font-size:26px}.crehero .bar{margin-top:6px;width:170px;height:7px;border-radius:9px;background:var(--line);overflow:hidden}.crehero .bar i{display:block;height:100%;background:var(--c)}.creact{display:flex;gap:6px;flex-wrap:wrap}
+.cresent{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px;padding:8px 12px;border-radius:12px;background:#16a34a22;border:1px solid #16a34a66;font-size:13px}.crn>.btn+.btn{margin-left:-4px}
 .crenews,.creideas{display:flex;flex-direction:column;gap:8px}.crn,.cri{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel)}.crn{border-left:4px solid var(--k)}.crn p,.cri p{flex:1;margin:0;font-size:13px;line-height:1.4}.cri p small{display:block;color:var(--mute);font-size:11px;margin-top:2px}.cri>div{display:flex;gap:4px}.crn .ck{font-size:10.5px;font-weight:700;color:var(--k);white-space:nowrap}
 .creframe{height:calc(100vh - 160px);min-height:460px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b0b0d}.creframe iframe{width:100%;height:100%;border:0}
 .crmframe{height:min(70vh,760px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;margin-top:10px}.crmframe iframe{width:100%;height:100%;border:0}
@@ -388,7 +389,7 @@ body.eco #hud-tl,body.eco #pomo,body.eco .ib,body.eco #dockbtn,body.eco #dockgri
 .dinput{display:flex;gap:6px;align-items:flex-end}.dinput textarea{flex:1;resize:none;border-radius:14px;padding:9px 12px;font:inherit;font-size:13px;border:1px solid var(--line);background:light-dark(#fff,rgba(255,255,255,.06));color:inherit}.dinput .btn{height:40px;min-width:44px;border-radius:14px}
 .hp2 details.note div{margin-top:3px}
 </style>
-<script src="ban-duyet-bai.js"></script>
+<script src="ban-duyet-bai.js?v=3"></script>
 <script src="../finance/engine.js"></script>
 <style>
 #bdbHost .bdb{--bdb-bg:var(--solid);--bdb-soft:light-dark(#f3f0e8,#1f2431);--bdb-line:light-dark(#e3dfd4,#2c3242);--bdb-text:var(--ink);--bdb-mute:var(--mute);font-family:inherit;max-width:none}
@@ -2473,7 +2474,7 @@ function findResults(){
 }
 function renderPanel(){
  if(!panelState)return;const k=panelState.kind;const y=panel.scrollTop;
- if(k==='duyet'){panel.classList.add('wide');if(!panel.querySelector('#bdbHost')){panel.innerHTML=head(RM.work.hex,'MKT',V('Bàn duyệt bài','Post review desk'),V('Bài agent viết sẵn, chỉ đăng khi bạn duyệt','Agent drafts, posted only after you approve'))+`<div class="pb" style="--c:${RM.work.hex}"><div id="bdbHost"></div></div>`;if(window.BanDuyetBai)BanDuyetBai.init({container:panel.querySelector('#bdbHost'),onBadge:setBdbN});else panel.querySelector('#bdbHost').innerHTML='<div class="empty">Chưa tải được ban-duyet-bai.js</div>'}return}
+ if(k==='duyet'){panel.classList.add('wide');if(!panel.querySelector('#bdbHost')){panel.innerHTML=head(RM.work.hex,'MKT',V('Bàn duyệt bài','Post review desk'),V('Bài agent viết sẵn, chỉ đăng khi bạn duyệt','Agent drafts, posted only after you approve'))+`<div class="pb" style="--c:${RM.work.hex}"><div id="bdbHost"></div></div>`;if(window.BanDuyetBai)BanDuyetBai.init({container:panel.querySelector('#bdbHost'),onBadge:setBdbN,tinVideoUrl:CRE_APP,onLamVideo:(b,u)=>{const x=new URL(u);x.searchParams.set('from','academy');openPanel({kind:'cre',view:'app',src:x.toString()})}});else panel.querySelector('#bdbHost').innerHTML='<div class="empty">Chưa tải được ban-duyet-bai.js</div>'}return}
  if(k==='cre'&&panelState.view==='app'){creAppPanel();return}
  delete panel.dataset.cresrc;
  panel.innerHTML=k==='cre'?crePanel():k==='class'||k==='zh'?classPanel():k==='work'?workPanel():k==='health'?healthPanel():k==='news'?newsPanel():k==='fin'?finPanel():k==='bank'?bankPanel():k==='plan'?planPanel():k==='crm'?crmPanel():k==='board'?boardPanel():k==='pomo'?pomoPanel():k==='certs'?certsPanel():k==='acct'?acctPanel():k==='find'?findPanel():settingsPanel();
@@ -3390,8 +3391,8 @@ function creUrl(p){const u=new URL(CRE_APP);u.searchParams.set('from','academy')
 function crePanel(){const r=RM.cre,C=C0(),wk=creWeek().length,pct=Math.min(100,Math.round(wk/C.goal*100));
  let h=head(r.hex,'🎬',tr(r.title),V('Tin → Video · kho ý tưởng · giọng của tôi','News → Video · idea bank · my voice'))+`<div class="pb" style="--c:${r.hex}">`;
  h+=`<div class="crehero"><div><b>${wk}/${C.goal}</b> ${V('video tuần này','videos this week')}<div class="bar"><i style="width:${pct}%"></i></div></div><div class="creact"><button class="btn pri" data-act="creApp">🎬 ${V('Mở Tin → Video trong quầy','Open News → Video here')}</button><button class="btn" data-act="creTab">${V('Mở tab riêng','New tab')} ↗</button></div></div>`;
- const n=N0();h+=`<div class="sec"><h3>${V('Tin sáng nay → làm video 1 chạm','This morning\'s news → one-tap video')}</h3>`;
- if(n&&n.items&&n.items.length){h+=`<div class="crenews">${n.items.slice(0,8).map(i=>{const u=safeUrl(i.url),k=NCAT[i.cat]||[i.cat,'#888'];return `<div class="crn" style="--k:${k[1]}"><span class="ck">${esc(L==='vi'?k[0]:(NCAT_EN[i.cat]||i.cat))}</span><p>${esc(i.t)}</p>${u?`<button class="btn sm pri" data-act="creNews" data-u="${esc(u)}" title="${V('Đọc bài + viết kịch bản tự động','Read + script automatically')}">🎬</button>`:''}</div>`}).join('')}</div>`}
+ const n=N0();h+=`<div class="sec"><h3>${V('Tin sáng nay → làm video 1 chạm','This morning\'s news → one-tap video')}</h3><p class="note" style="margin:0 0 8px">${V('🎬 viết kịch bản để bạn chỉnh · ⚡ dựng nhanh: tự làm video và gửi sang Bàn duyệt MKT, bạn chỉ duyệt caption.','🎬 script only · ⚡ full auto to the review desk')}</p>`;
+ if(n&&n.items&&n.items.length){h+=`<div class="crenews">${n.items.slice(0,8).map(i=>{const u=safeUrl(i.url),k=NCAT[i.cat]||[i.cat,'#888'];return `<div class="crn" style="--k:${k[1]}"><span class="ck">${esc(L==='vi'?k[0]:(NCAT_EN[i.cat]||i.cat))}</span><p>${esc(i.t)}</p>${u?`<button class="btn sm" data-act="creNews" data-u="${esc(u)}" title="${V('Đọc bài + viết kịch bản, bạn chỉnh rồi tự dựng','Read + script, you edit and render')}">🎬</button><button class="btn sm pri" data-act="creFull" data-u="${esc(u)}" title="${V('Dựng nhanh: đọc bài → kịch bản → giọng → video → gửi Bàn duyệt','Quick build: script → voice → video → review desk')}">⚡</button>`:''}</div>`}).join('')}</div>`}
  else h+=`<div class="empty">${V('Chưa có bản tin sáng. Mở app để dán link báo hoặc chọn “Tin nóng hôm nay”.','No morning brief yet. Open the app to paste a link.')}</div>`;
  h+=`</div>`;
  const open=C.ideas.filter(i=>!i.done),doneI=C.ideas.filter(i=>i.done);
@@ -3412,6 +3413,8 @@ function creAct(a,b){if(!a.startsWith('cre'))return false;const C=C0(),id=b.data
  if(a==='creTab'){const fr=$('#creFrame');let u=panelState&&panelState.src||creUrl({});try{if(fr&&fr.contentWindow)u=fr.contentWindow.location.href}catch(e){}window.open(u,'_blank','noopener');return true}
  if(a==='creBack'){openPanel({kind:'cre'});creLoad().then(()=>{if(panelState&&panelState.kind==='cre'&&panelState.view!=='app')renderPanel();updateTags();drawCreBoard()});return true}
  if(a==='creNews'){go({url:b.dataset.u,auto:'1'});return true}
+ if(a==='creFull'){go({url:b.dataset.u,auto:'full'});return true}
+ if(a==='creDesk'){openPanel({kind:'duyet'});return true}
  if(a==='creIdeaAdd'){const v=fval(b,'ci');if(!v)return true;C.ideas.push({id:uid(),t:v.slice(0,200),done:false,at:Date.now()});save();renderPanel();updateTags();return true}
  if(a==='creIdeaGo'){const i=C.ideas.find(x=>x.id===id);if(i)go({topic:i.t,auto:'1'});return true}
  if(a==='creIdeaDone'){const i=C.ideas.find(x=>x.id===id);if(i){i.done=true;i.doneAt=Date.now()}save();renderPanel();updateTags();return true}
@@ -3462,6 +3465,12 @@ function creTick(){const now=new Date(),k='cre'+dkey(now);if(creSaidKey===k||now
   setTimeout(()=>{catSay(msg,12000);meowSound('meow')},2000)})}
 setInterval(creTick,60000);setTimeout(creTick,15000);
 creLoad().then(()=>{updateTags();drawCreBoard()});
+/* Tin → Video (iframe hoặc tab riêng) báo đã gửi video sang Bàn duyệt */
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||typeof e.data!=='object')return;const d=e.data;
+ if(d.type==='tv-sent'){try{window.BanDuyetBai&&BanDuyetBai.xongVideo(d.post)}catch(_){}try{window.BanDuyetBai&&BanDuyetBai.capNhatSo()}catch(_){}creLoad().then(()=>{updateTags();drawCreBoard()});
+  try{notify(V('Video đã vào Bàn duyệt','Video sent to review desk'),V('✓ Video đã vào Bàn duyệt: ','✓ Sent to review desk: ')+String(d.title||'').slice(0,100))}catch(_){}
+  const pb=panel&&panel.querySelector('.creframe');if(pb&&!panel.querySelector('.cresent')){const x=document.createElement('div');x.className='cresent';x.innerHTML=`<span>✓ ${V('Video đã gửi sang Bàn duyệt MKT, chờ bạn duyệt caption.','Video sent to the MKT review desk.')}</span><button class="btn sm pri" data-act="creDesk">${V('Mở Bàn duyệt','Open desk')} →</button>`;pb.before(x)}}
+ if(d.type==='tv-fail'){try{window.BanDuyetBai&&BanDuyetBai.xongVideo(d.post)}catch(_){}try{notify(V('Dựng video chưa xong','Video build stopped'),String(d.msg||'').slice(0,160))}catch(_){}}});
 addEventListener('focus',()=>creLoad().then(()=>{updateTags();drawCreBoard()}));
 
 {const q=new URLSearchParams(location.search).get('room');if(q&&RM[q])setTimeout(()=>goRoom(q),900)}
