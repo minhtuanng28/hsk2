@@ -3421,7 +3421,8 @@ function studioAI() {
     ${rows.map(([name,u])=>`<p class="note">${esc(name)} · ${fmt(u.n)} lượt · ${fmt(u.i+u.o)} token</p>`).join('')}
     <p class="note">Đã nhập khóa · ${services.filter(([,ok])=>ok).map(([name])=>name).join(', ') || 'Chưa có'}</p>
     ${err.at ? `<p class="note">Lỗi gần nhất · ${esc(err.model)} · HTTP ${esc(err.code)} · ${new Date(err.at).toLocaleString('vi-VN')}</p>` : ''}
-    <div class="creact"><button class="btn sm" data-act="creAI">Cài đặt API và model</button>
+    <div class="creact"><button class="btn sm" data-act="creOwn">Chia cảnh từ lời tự viết</button>
+    <button class="btn sm" data-act="creAI">Cài đặt API và model</button>
     <a class="btn sm" target="_blank" rel="noopener" href="https://aistudio.google.com/rate-limit">Hạn mức Google ↗</a></div></div>`;
 }
 function draftPreview(p) {
@@ -3439,7 +3440,7 @@ function draftPreview(p) {
     }
     scene.image = ids.get(scene.image);
   }
-  return {id:crypto.randomUUID(), time:Date.now(), title:p.title, article:p.article, aspect:p.aspect, mix:p.mix, images, script};
+  return {id:crypto.randomUUID(), time:Date.now(), sourceId:p.id, sourceTime:p.time, title:p.title, article:p.article, aspect:p.aspect, mix:p.mix, images, script};
 }
 function readDrafts(doc) {
   const drafts = JSON.parse(doc?.videoDrafts || '[]');
@@ -3493,6 +3494,8 @@ async function studioCloud(button) {
       drafts = await fs.runTransaction(fb.D, async tx=>{
         const snap = await tx.get(ref);
         const old = readDrafts(snap.data());
+        if (draft?.sourceId && Number.isFinite(draft.sourceTime) &&
+            old.some(copy=>copy.sourceId===draft.sourceId && copy.sourceTime===draft.sourceTime)) return old;
         const next = draft ? [draft,...old] : old.filter(x=>x.id!==id);
         const json = JSON.stringify(next);
         if (new Blob([json]).size > 180000) throw new Error('Kho bản sao vượt 180 KB. Hãy xóa bớt phiên bản cũ hoặc rút ngắn bài.');
@@ -3529,7 +3532,7 @@ function crePanel(){const r=RM.cre,C=C0(),wk=creWeek().length,pct=Math.min(100,M
  if(panelState.view==='control'){
   h+=studioAI();
   h+=`<div class="sec" id="cloudDrafts"><h3>Bản sao trên Học viện</h3>
-   <p class="note">Mỗi lần lưu tạo một bản mới gồm bài nguồn, kịch bản, đồ họa và liên kết ảnh, clip trên web. Tệp riêng và giọng thu chỉ ở máy gốc.</p>
+   <p class="note">Mỗi phiên bản lưu một bản sao gồm bài nguồn, kịch bản, đồ họa và liên kết ảnh, clip trên web. Tệp riêng và giọng thu chỉ ở máy gốc.</p>
    <button class="btn sm" data-act="creList">${fb?.user?'Tải danh sách từ tài khoản':'Đăng nhập Học viện'}</button>
    <output role="status">${esc(fb?.user?.email || '')}</output><div class="creideas cloudList"></div>
    <h3>Dự án trên máy</h3>
@@ -3561,6 +3564,7 @@ function creAct(a,b){if(!a.startsWith('cre'))return false;const C=C0(),id=b.data
   return true
  }
  if(a==='creAI'){go({settings:'ai'});return true}
+ if(a==='creOwn'){go({mode:'own'});return true}
  if(['creUpload','creRemove','creList','creDownload'].includes(a)){studioCloud(b);return true}
  if(a==='creApp'){go({});return true}
  if(a==='creTab'){const fr=$('#creFrame');let u=panelState&&panelState.src||creUrl({});try{if(fr&&fr.contentWindow){
