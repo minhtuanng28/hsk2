@@ -471,7 +471,7 @@ function extMerge(list){
 }
 
 window.addEventListener('message', e => {
-  if (e.source !== window || !e.data || e.data.source !== 'hsk-ext') return;
+  if (e.source !== window || e.origin !== location.origin || !e.data || e.data.source !== 'hsk-ext') return;
   if (!EXT.on){ EXT.on = true; if (route() === 'so' || route() === 'ket-noi') render(); }
   if (e.data.type === 'linked'){ EXT.linked = e.data.uid || ''; EXT.err = e.data.err || ''; if (route() === 'ket-noi') render(); return; }
   if (e.data.type !== 'words' || !Array.isArray(e.data.words)) return;
@@ -830,7 +830,7 @@ function viewConnect(){
   if (!EXT.on) return header() + `<h1>Kết nối tiện ích</h1><div class="card">Không thấy tiện ích <b>Sổ từ HSK·EN</b> trên trình duyệt này. Cài tiện ích trên Chrome máy tính rồi mở lại trang này.</div>`;
   if (!u) return header() + `<h1>Kết nối tiện ích</h1><p class="sub">Đăng nhập trước, rồi cho phép tiện ích dùng tài khoản này để lưu từ thẳng lên tài khoản.</p><div class="card">${loginForm()}</div>`;
   return header() + `<h1>Kết nối tiện ích</h1><div class="card"><p>Cho phép tiện ích <b>Sổ từ HSK·EN</b> lưu từ thẳng vào tài khoản <b>${esc(u.email || u.displayName || '')}</b>?</p>
-    <p class="note">Tiện ích chỉ ghi vào hộp nhận từ của Sổ từ. Ngắt kết nối bất cứ lúc nào trong cửa sổ tiện ích.</p>
+    <p class="note">Kết nối sẽ chia sẻ phiên đăng nhập Firebase với tiện ích để đồng bộ Sổ từ. Ngắt kết nối bất cứ lúc nào trong cửa sổ tiện ích.</p>
     ${EXT.linked === u.uid ? '<p style="color:var(--good);font-weight:700">✓ Tiện ích đã kết nối với tài khoản này.</p>' : `<button class="btn block" data-extlink>Kết nối</button>${EXT.err ? `<p style="color:var(--bad);font-size:14px">Chưa kết nối được: ${esc(EXT.err)}</p>` : ''}`}</div>`;
 }
 
@@ -876,7 +876,10 @@ document.addEventListener('click', e => {
   if (d.fbin !== undefined || d.fbup !== undefined){ const em = ($('#fbe').value || '').trim(), pw = $('#fbp').value || ''; (d.fbup !== undefined ? fbA.createUserWithEmailAndPassword(fbAuth, em, pw) : fbA.signInWithEmailAndPassword(fbAuth, em, pw)).then(() => { acctMsg = ''; }).catch(err => { acctMsg = fbErr(err); render(); }); return; }
   if (d.fbout !== undefined){ fbA.signOut(fbAuth); return; }
   if (d.fbsync !== undefined){ fbPull(); return; }
-  if (d.extlink !== undefined && FB.user){ const u = FB.user; window.postMessage({source: 'hsk-app', type: 'session', uid: u.uid, email: u.email || u.displayName || '', rt: u.refreshToken, key: FBCFG.apiKey, project: FBCFG.projectId}, location.origin === 'null' ? '*' : location.origin); return; }
+  if (d.extlink !== undefined && FB.user){
+    if (!e.isTrusted || !EXT.on || location.protocol !== 'https:') return;
+    if (!confirm('Cho phép tiện ích đồng bộ bằng phiên đăng nhập Firebase của bạn? Chỉ kết nối tiện ích bạn tin cậy.')) return;
+    const u = FB.user; window.postMessage({source: 'hsk-app', type: 'session', uid: u.uid, email: u.email || u.displayName || '', rt: u.refreshToken, key: FBCFG.apiKey, project: FBCFG.projectId}, location.origin); return; }
   if (d.zh !== undefined){ S.zh = +d.zh; save(); return render(); }
   if (d.utab){ uTab = d.utab; return render(); }
   if (d.flip !== undefined && F && !F.flip){ F.flip = true; render(); const w = getW(F.q[F.i]); if (w) speak(w.en); return; }

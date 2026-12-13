@@ -743,7 +743,11 @@ function themVideo_(t, p) {
   try { vf.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { log_('Không đặt chia sẻ video: ' + e.message); }
   let biaId = '';
   if (p.anh_bia_b64) {
-    try { biaId = folder.createFile(Utilities.newBlob(Utilities.base64Decode(String(p.anh_bia_b64)), 'image/png', ten + '-bia.png')).getId(); }
+    try {
+      const jpeg = String(p.anh_bia_b64).startsWith('/9j/');
+      const bytes = Utilities.base64Decode(String(p.anh_bia_b64));
+      biaId = folder.createFile(Utilities.newBlob(bytes, jpeg ? 'image/jpeg' : 'image/png', ten + (jpeg ? '-bia.jpg' : '-bia.png'))).getId();
+    }
     catch (e) { log_('Ảnh bìa video: ' + e.message); }
   }
   let noiDung = '';
@@ -776,6 +780,7 @@ Trả về JSON: {"noi_dung": "<caption hoàn chỉnh>"}`);
     try {
       capNhatBai_(String(p.thay_bai), x => {
         if (x.trang_thai !== TT.CHO && x.trang_thai !== TT.LOI) return false;
+        if (String(x.tuyen_id) !== String(t.tuyen_id)) return false;
         x.trang_thai = TT.BO; x.loi = 'Đã chuyển thành video ' + bai.id;
       });
     } catch (e) { log_('Thay bài ' + p.thay_bai + ': ' + e.message); }

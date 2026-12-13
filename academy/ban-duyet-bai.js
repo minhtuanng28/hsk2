@@ -322,7 +322,12 @@
       const b = st.bai.find(x => x.id === id); if (!b) return;
       const url = BanDuyetBai.linkLamVideo(b);
       st.dangLam[b.id] = Date.now(); render();
-      if (st.onLamVideo) st.onLamVideo(b, url); else window.open(url, '_blank');
+      if (st.onLamVideo) st.onLamVideo(b, url);
+      else if (!window.open(url, '_blank')) {
+        delete st.dangLam[b.id];
+        render();
+        toast('Hãy cho phép mở tab mới để dựng video.', { loai: 'loi' });
+      }
       toast('<b>Đang dựng video</b>Tin → Video tự làm và gửi lại đây. Giữ cửa sổ đó mở tới khi xong (khoảng 1–3 phút).', { ms: 6000 });
       return;
     }
@@ -455,6 +460,7 @@
       return u.toString();
     },
 
+    huyDungVideo(postId) { delete st.dangLam[postId]; },
     /** Tin → Video báo đã gửi xong (hoặc lỗi) cho bài id. */
     xongVideo(postId) { if (postId) delete st.dangLam[postId]; return taiBai(); },
 
