@@ -1,4 +1,4 @@
-const C='academy-v31';
+const C='academy-v32';
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(cache=>cache.addAll(['./','./ban-duyet-bai.js?v=4'])).then(()=>self.skipWaiting()));
 });
