@@ -1,4 +1,4 @@
-const C='academy-v33';
+const C='academy-v34';
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(cache=>cache.addAll(['./','./ban-duyet-bai.js?v=5','./mkt-room.mjs?v=1','./mkt-room.css?v=1'])).then(()=>self.skipWaiting()));
 });

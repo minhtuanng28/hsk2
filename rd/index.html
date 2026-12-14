@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>R&D · Học viện</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header><span>✳ &nbsp; HỌC VIỆN &nbsp; / &nbsp; R&D</span><a href="https://github.com/minhtuanng28/hsk2/tree/main/rd#readme" target="_blank" rel="noopener">Cài kết nối ↗</a></header>
+<h1>Bàn thử nghiệm</h1>
+<nav aria-label="Công cụ"></nav>
+<section>
+<form>
+<h2 id="title"></h2>
+<p id="hint"></p>
+<label id="prompt" for="q"></label>
+<input id="q" maxlength="500" required>
+<select id="target" aria-label="Ứng dụng cần kiểm thử" hidden>
+<option value="academy">Học viện</option><option value="video">Tin Video</option><option value="lab">R&D trên máy</option>
+</select>
+<p id="status"></p>
+<div class="row"><button id="run">Chạy thử →</button><a id="web" target="_blank" rel="noopener" hidden>Tìm trên Perplexity ↗</a></div>
+</form>
+<p role="status" id="message"></p>
+<div id="output" hidden>
+<h2 id="name"></h2>
+<pre></pre>
+<div id="links"></div>
+<label for="note">Nhận xét & bước tiếp theo</label>
+<textarea id="note" rows="3"></textarea>
+<div class="row"><button id="save">Lưu vào sổ</button><button class="light" id="download">Tải .md ↓</button><a id="video" target="_blank" rel="noopener" hidden>Tạo Tin Video ↗</a></div>
+</div>
+</section>
+<h2>Sổ thử nghiệm</h2>
+<p>Chỉ lưu trong trình duyệt này, tối đa 20 bản. Tránh lưu thông tin riêng tư trên máy dùng chung.</p>
+<div id="history"></div>
+</main>
+<script type="module" src="app.js"></script>
+</html>

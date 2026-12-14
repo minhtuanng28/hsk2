@@ -571,14 +571,17 @@ const ROOMS=[
  {id:'fin',kind:'fin',pos:[-7.2,4.8],rot:.5,size:[3.2,2.2],hex:'#1f9e6a',short:'₫',title:{vi:'Quầy tài chính',en:'Finance desk'},dates:{vi:'Lộ trình 30 ngày · quỹ & ngân hàng',en:'30-day path · funds & banking'}},
  {id:'bank',kind:'bank',pos:[-7.5,-2],rot:1.27,size:[3.4,2.6],hex:'#c9930e',short:'Bank',title:{vi:'Ngân hàng Mintun',en:'Mintun Bank'},dates:{vi:'Thu chi · mục tiêu · Bắp khuyên',en:'Cash flow · goals · tips'}},
  {id:'cre',kind:'cre',pos:[13,-6],rot:.5,size:[3.4,2.4],hex:'#8b5cf6',short:'🎬',title:{vi:'Quầy sáng tạo',en:'Creative studio'},dates:{vi:'Tin → Video · ý tưởng · giọng của tôi',en:'News → Video · ideas · my voice'}}];
+ROOMS.push({id:'rd',kind:'rd',pos:[-1.5,5],rot:0,size:[2.8,1.9],hex:'#0d9488',short:'🧪',title:{vi:'Phòng R&D',en:'R&D Lab'},dates:{vi:'Nghiên cứu · Thử nghiệm AI',en:'Research · AI experiments'}});
 const RM=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
 const AI_CLASSES=['me1','me2','me3','me4'];
 const CAMPUS_GROUPS=[
- [['Làm việc & sáng tạo','Work & create'],['work','plan','cre','news','crm']],
+ [['Làm việc & sáng tạo','Work & create'],['work','plan','cre','news','crm','rd']],
  [['Học tập','Learning'],['aiHub','zh','cert','board','tower']],
  [['Cá nhân','Personal'],['health','fin','bank']]
 ];
 const THEME0=(()=>{try{const th=(JSON.parse(localStorage.getItem('tuan-academy-v1')||'{}').settings||{}).theme;return th==='beach'||th==='library'||th==='museum'?th:'campus'}catch(e){return 'campus'}})(),BEACH=THEME0==='beach',MUS=THEME0==='museum',LIB=THEME0==='library'||MUS;
+if(LIB){RM.rd.pos=[-10.6,5.6];RM.rd.rot=1.25}
+else if(BEACH)RM.rd.pos=[-3.5,5];
 if(BEACH){RM.tower.title={vi:'Đồng hồ trung tâm',en:'Central clock'};RM.tower.dates={vi:'Giờ thực · Pomodoro',en:'Real time · Pomodoro'};RM.tower.short='⏱';for(const id of ['me1','me2','me3','me4'])RM[id].dates2={vi:'Quầy nước',en:'Drinks bar'}}
 if(LIB){const P0={me1:[[-11,-9.2],.55],me2:[[-5.8,-10.4],0],me3:[[3.6,-9.8],-.12],me4:[[9,-10.6],.1],work:[[-10.6,9.2],1.35],plan:[[9.6,-2.6],-.3],zh:[[-4.2,9.8],.25],crm:[[5.6,8.4],.3],cert:[[13.2,-8.8],-.45],tower:[[-1.8,-12.05],0],board:[[-6.2,-4.6],.35],health:[[10.6,8.4],.55],news:[[-7.2,3.0],.6],fin:[[-3.4,5.8],.2],bank:[[8,3],-1.21],cre:[[-12.6,-1.6],1.45]};
  for(const k in P0){RM[k].pos=P0[k][0];RM[k].rot=P0[k][1]}
@@ -1287,7 +1290,22 @@ function cabana(r){
  place(r,g,W+.6,D+.6,D/2+1.15,4.4);
 }
 const lampLights=[];
+function rdKiosk(r){
+ const g=new THREE.Group();
+ box(2.8,.15,1.9,'#163341',0,.09,0,g);
+ box(2.3,.85,1.25,r.hex,0,.59,0,g);
+ box(2.65,.14,1.55,'#e2fff5',0,1.08,0,g);
+ for(let i=0;i<5;i++)box(.22,.12,.04,'#91ffde',-.72+i*.36,.65,.64,g);
+ const core=new THREE.Mesh(new THREE.SphereGeometry(.28,20,16),M('#ffba55'));
+ core.position.y=2.1;g.add(core);
+ for(const a of [0,Math.PI/3,-Math.PI/3]){
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.95,.045,8,48),M('#28d9bd'));
+  ring.scale.y=.43;ring.rotation.z=a;ring.position.y=2.1;g.add(ring);
+ }
+ place(r,g,2.8,1.9,1.65,3.6);
+}
 for(const r of ROOMS){
+ if(r.kind==='rd'){rdKiosk(r);continue}
  if(LIB){const k=r.kind;if(k==='class')studyDesk(r,+r.id.slice(2)-1);else if(k==='work')workDesk(r);else if(k==='plan')planTable(r);else if(k==='zh')zhNook(r);else if(k==='crm')crmDesk(r);else if(k==='cert')certCabinet(r);else if(k==='pomo')grandClock(r);else if(k==='board')chalkBoard(r);else if(k==='health')healthKiosk(r);else if(k==='news')newsKiosk(r);else if(k==='fin')finKiosk(r);else if(k==='bank')bankKiosk(r);else if(k==='cre')creKiosk(r)}
  else if(BEACH){const k=r.kind;if(k==='class')tikiBar(r,+r.id.slice(2)-1);else if(k==='work')villa(r,'#2f5fd0');else if(k==='plan')surfShack(r);else if(k==='zh')teaPagoda(r);else if(k==='crm')kiosk(r);else if(k==='cert')cabana(r);else if(k==='pomo')lighthouse(r);else if(k==='board')surfBoard(r);else if(k==='health')healthKiosk(r);else if(k==='news')newsKiosk(r);else if(k==='fin')finKiosk(r);else if(k==='bank')bankKiosk(r);else if(k==='cre')creKiosk(r)}
  else{const k=r.kind;if(k==='class')cottage(r,+r.id.slice(2)-1);else if(k==='work')brickOffice(r);else if(k==='plan')greenhouse(r);else if(k==='zh')teaPagoda(r);else if(k==='crm')shopFront(r);else if(k==='cert')museum(r);else if(k==='pomo')clockTower(r);else if(k==='board')noticeBoard(r);else if(k==='health')healthKiosk(r);else if(k==='news')newsKiosk(r);else if(k==='fin')finKiosk(r);else if(k==='bank')bankKiosk(r);else if(k==='cre')creKiosk(r)}
@@ -2650,6 +2668,12 @@ function renderPanel(){
   panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','mkt-title');
  }else{
   panel.removeAttribute('role');panel.removeAttribute('aria-modal');panel.removeAttribute('aria-labelledby');
+ }
+ if(k==='rd'){
+  panel.classList.add('wide');
+  if(!panel.querySelector('#rdFrame'))panel.innerHTML=head(RM.rd.hex,'🧪',tr(RM.rd.title),tr(RM.rd.dates))+
+   '<div style="padding:8px 12px"><a href="../rd/" target="_blank" rel="noopener">'+V('Mở R&D trong tab mới ↗','Open R&D in new tab ↗')+'</a></div><iframe id="rdFrame" title="R&amp;D" src="../rd/" style="display:block;border:0;width:100%;height:70dvh"></iframe>';
+  return;
  }
  if(k==='duyet'){panel.classList.add('wide');if(panel.dataset.bdbFocus!==(panelState.focusId||'')||!panel.querySelector('#bdbHost')){panel.dataset.bdbFocus=panelState.focusId||'';panel.innerHTML=head(RM.work.hex,'MKT',V('Bàn duyệt bài','Post review desk'),V('Bài agent viết sẵn, chỉ đăng khi bạn duyệt','Agent drafts, posted only after you approve'))+`<div class="pb" style="--c:${RM.work.hex}">${panelState.mkt?mktBackButton():''}<div id="bdbHost"></div></div>`;if(window.BanDuyetBai)BanDuyetBai.init({container:panel.querySelector('#bdbHost'),onBadge:setBdbN,focusId:panelState.focusId,tinVideoUrl:CRE_APP,onLamVideo:(b,u)=>{const x=new URL(u);x.searchParams.set('from','academy');openPanel({kind:'cre',view:'app',src:x.toString()})}});else panel.querySelector('#bdbHost').innerHTML='<div class="empty">Chưa tải được ban-duyet-bai.js</div>'}return}
  if(k==='cre'&&panelState.view==='app'){creAppPanel();return}
