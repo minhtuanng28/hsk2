@@ -1,6 +1,10 @@
 #panel.mkt-room{inset:0;width:100%;max-width:none;height:100%;height:100dvh;border:0;border-radius:0;padding:0;transition:none;background:#211818;color:#f7ead8;overscroll-behavior:contain}
-#panel.mkt-room .btn{color:inherit}
-#panel.mkt-room button:focus-visible{outline:2px solid #f2ca83;outline-offset:3px}
+#panel.mkt-room .btn{color:#fff6e9;background:#49332b;border-color:#ac856c;font-size:14px;min-height:36px}
+#panel.mkt-room .btn:hover{background:#644638;border-color:#ffdcaa}
+#panel.mkt-room .btn:is(.pri,[aria-pressed=true]){color:#2a1911;background:#f2ca83;border-color:#ffdfa5}
+#panel.mkt-room .btn:is(.pri,[aria-pressed=true]):hover{background:#ffdfa5}
+#panel.mkt-room .mkt-field :is(input,textarea)::placeholder{color:#cebba8;opacity:1}
+#panel.mkt-room :is(button,a):focus-visible{outline:2px solid #f2ca83;outline-offset:3px}
 .mkt-interior{max-width:1140px;min-height:100%;margin:auto;padding:calc(20px + var(--st)) max(16px,var(--sr)) calc(32px + var(--sb)) max(16px,var(--sl));--mkt-muted:#cebba8;--mkt-line:#604737}
 .mkt-header,.mkt-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .mkt-header{margin-bottom:16px}
