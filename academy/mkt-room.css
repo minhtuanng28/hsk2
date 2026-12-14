@@ -1,0 +1,59 @@
+#panel.mkt-room{inset:0;width:100%;max-width:none;height:100%;height:100dvh;border:0;border-radius:0;padding:0;transition:none;background:#211818;color:#f7ead8;overscroll-behavior:contain}
+#panel.mkt-room .btn{color:inherit}
+#panel.mkt-room button:focus-visible{outline:2px solid #f2ca83;outline-offset:3px}
+.mkt-interior{max-width:1140px;min-height:100%;margin:auto;padding:calc(20px + var(--st)) max(16px,var(--sr)) calc(32px + var(--sb)) max(16px,var(--sl));--mkt-muted:#cebba8;--mkt-line:#604737}
+.mkt-header,.mkt-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mkt-header{margin-bottom:16px}
+.mkt-header h2{font:normal clamp(36px,6vw,60px)/1.1 Georgia,serif;color:#f7ead8}
+.mkt-header p,.mkt-current,.mkt-receipt{color:var(--mkt-muted);margin:4px 0 0}
+.mkt-office{position:relative;isolation:isolate;overflow:hidden;border:1px solid #765342;border-radius:18px;padding:clamp(12px,3vw,32px);background:repeating-linear-gradient(112deg,transparent 0 38px,#21140f40 39px 42px),linear-gradient(#32252b 0 43%,#593928 43% 100%);box-shadow:0 14px 34px #160e0b66}
+.mkt-lower{display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,2.25fr);gap:14px;margin-top:15px}
+.mkt-campaigns,.mkt-editor{background:#302321;border:1px solid var(--mkt-line);border-radius:14px;padding:clamp(12px,2.5vw,22px)}
+.mkt-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:7px}
+.mkt-projects{display:grid;gap:6px;margin:12px 0;max-height:260px;overflow:auto}
+.mkt-projects button{justify-content:flex-start;text-align:left;overflow-wrap:anywhere}
+.mkt-projects button[aria-pressed=true]{border-color:#f2ca83}
+.mkt-field{display:grid;gap:5px;margin-top:12px;font-weight:650}
+.mkt-field input,.mkt-field textarea{width:100%;min-width:0;background:#211819;color:#f7ead8;border:1px solid #745749;border-radius:8px;padding:10px;font:inherit;font-weight:400}
+.mkt-field textarea{resize:vertical}
+.mkt-brief{margin-top:8px}
+.mkt-brief p{white-space:pre-wrap;overflow-wrap:anywhere}
+#mkt-status{color:#f2ca83;margin-top:8px}
+#dockgrid .campus-group{grid-column:1/-1;padding:5px 3px 1px;color:var(--mute);font-size:.82rem}
+.ai-lab-list{display:grid;gap:8px}
+.ai-lab-list .btn{justify-content:space-between;text-align:left;white-space:normal}
+
+.mkt-window{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:-1;width:34%;height:90px;border:5px solid #50352c;border-radius:9px;background:linear-gradient(125deg,#4c6265,#303f49);box-shadow:0 0 32px #e6aa5539}
+.mkt-window:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 48%,#50352c 48% 52%,transparent 52%),linear-gradient(0deg,transparent 48%,#50352c 48% 52%,transparent 52%)}
+.mkt-desks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,20px);margin-top:45px}
+.mkt-desk{display:grid;justify-items:center;align-content:start;min-width:0;background:#251b19de;border:1px solid #8a695558;border-radius:14px;padding:14px 6px 12px;transition:border-color .18s,transform .18s,background .18s}
+.mkt-desk:hover{transform:translateY(-3px);border-color:var(--desk)}
+.mkt-desk[aria-pressed=true]{border-color:var(--desk);background:#392c29;box-shadow:inset 0 -3px var(--desk)}
+.mkt-desk-name{font-weight:750;margin-top:12px;text-align:center}
+.mkt-furniture{position:relative;display:block;height:84px;width:min(100%,128px)}
+.mkt-table{display:block;position:absolute;left:5%;right:5%;height:12px;bottom:20px;background:#ae7950;border-radius:8px 8px 3px 3px;box-shadow:inset 0 -4px #784932,0 3px 3px #160e0a6b}
+.mkt-table:before,.mkt-table:after{position:absolute;content:"";top:9px;height:19px;width:6px;background:#835239;border-radius:0 0 3px 3px}
+.mkt-table:before{left:10%}.mkt-table:after{right:10%}
+.mkt-monitor{display:grid;place-items:center;position:absolute;bottom:32px;left:25%;width:51%;height:37px;color:var(--desk);background:#221c28;border:3px solid #6e5050;border-radius:5px;box-shadow:0 0 14px color-mix(in srgb,var(--desk) 25%,transparent);font-size:19px;line-height:1}
+.mkt-monitor:after{content:"";position:absolute;bottom:-7px;left:45%;width:10%;height:5px;background:#6e5050}
+.mkt-lamp{position:absolute;right:8%;bottom:31px;width:3px;height:22px;background:#bd905f}
+.mkt-lamp:after{content:"";position:absolute;width:13px;height:8px;top:-2px;right:-3px;background:var(--desk);border-radius:6px 5px 2px 2px;box-shadow:0 0 12px var(--desk)}
+.mkt-door{position:fixed;inset:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;visibility:hidden}
+.mkt-door i{display:block;background:repeating-linear-gradient(90deg,#4e3125 0 19px,#684634 20px 22px,#583929 23px 40px);border:5px solid #6e4f3f;box-shadow:inset 0 0 0 12px #23181738}
+.mkt-enter .mkt-door{visibility:visible}
+.mkt-enter .mkt-door i:first-child{animation:mkt-left-door .58s cubic-bezier(.32,.02,.18,1) both}
+.mkt-enter .mkt-door i:last-child{animation:mkt-right-door .58s cubic-bezier(.32,.02,.18,1) both}
+.mkt-enter .mkt-desk{animation:mkt-desk-in .38s ease-out both;animation-delay:calc(.15s + var(--order)*.055s)}
+@keyframes mkt-left-door{to{transform:translateX(-104%)}}
+@keyframes mkt-right-door{to{transform:translateX(104%)}}
+@keyframes mkt-desk-in{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+
+@media(max-width:640px){.mkt-lower{grid-template-columns:1fr}.mkt-office{padding:13px}.mkt-desks{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px}.mkt-window{height:56px}}
+@media(prefers-reduced-motion:reduce){.mkt-enter .mkt-door{visibility:hidden}.mkt-enter .mkt-door i,.mkt-enter .mkt-desk{animation:none}.mkt-desk{transition:none}.mkt-desk:hover{transform:none}}
+#panel.mkt-room .mkt-desk{color:inherit;font:inherit}
+.mkt-review-target{outline:2px solid var(--c);outline-offset:3px}
+
+.mkt-flow{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;padding:0;margin:17px 0 0;list-style:none}
+.mkt-flow li{display:flex;align-items:center;gap:9px}
+.mkt-flow li:not(:last-child):after{content:"→";color:var(--mkt-muted)}
+.mkt-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}

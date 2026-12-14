@@ -30,7 +30,7 @@
     { id: 'khac', ten: 'Bỏ / hết hạn', tt: [TT.BO, TT.HET] },
   ];
 
-  const st = { root: null, bai: [], tuyen: [], nhom: 'can', locPage: '', demo: false, onBadge: null, onMo: null, onLamVideo: null, tinVideo: '/tin-video/', dangLam: {}, panel: '' };
+  const st = { root: null, bai: [], tuyen: [], nhom: 'can', locPage: '', focusId: '', demo: false, onBadge: null, onMo: null, onLamVideo: null, tinVideo: '/tin-video/', dangLam: {}, panel: '' };
   /** Chỉ nhúng bản xem trước video từ Google Drive. */
   const driveXem = u => /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/.test(String(u || '')) ? String(u) : '';
   const anhAnToan = a => /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(String(a || '')) ? String(a) : '';
@@ -284,17 +284,31 @@
 
   /* ---------------- hành động ---------------- */
   async function taiBai() {
+    const root = st.root;
+    const focusId = st.focusId;
     try {
       const j = await api('danh_sach');
+      if (root !== st.root) return;
       st.bai = j.bai || [];
       st.tuyen = j.tuyen || [];
       if (st.onBadge) st.onBadge(st.bai.filter(b => b.trang_thai === TT.CHO).length);
     } catch (e) {
+      if (root !== st.root) return;
       st.bai = [];
       toast(`<b>Không tải được bài</b>${esc(e.message)}`, { loai: 'loi', ms: 6000 });
       if (!st.demo && (!store.get(LS.url) || !store.get(LS.key))) st.panel = 'cai_dat';
     }
+    const match = focusId && st.bai.find(b => String(b.id) === focusId);
+    if (match) {
+      const group = NHOM.find(n => n.tt.includes(match.trang_thai));
+      if (group) { st.nhom = group.id; st.locPage = ''; st.focusId = ''; }
+    }
     render();
+    if (match) {
+      const card = Array.from(root.querySelectorAll('.bdb-card')).find(el => el.dataset.id === focusId);
+      card?.classList.add('mkt-review-target');
+      card?.scrollIntoView({block: 'nearest'});
+    }
   }
 
   function giaTri(card, name) {
@@ -390,6 +404,8 @@
       injectCss();
       st.demo = !!opts.demo;
       st.onBadge = opts.onBadge || null;
+      st.focusId = opts.focusId || '';
+      if (st.focusId) { st.nhom = 'can'; st.locPage = ''; }
       st.onMo = opts.onMo || null;
       st.onLamVideo = opts.onLamVideo || null;
       if (opts.tinVideoUrl) st.tinVideo = opts.tinVideoUrl;
