@@ -176,6 +176,14 @@ function chayMotLuot_(fn) {
   try { fn(Date.now()); } finally { props.deleteProperty('TICK_DANG_CHAY'); }
 }
 
+/**
+ * Bài chữ agent đã tạo trong hôm nay (id bắt đầu bằng yyMMdd). Không dựa vào ngày đăng, vì bài có thể dời sang ngày khác
+ * và video lên lịch sẵn không được làm mất bài chữ của ngày đó.
+ */
+function laBaiTuTaoHomNay_(b, tuyenId) {
+  return b.tuyen_id === tuyenId && b.kieu_dang !== 'video' && String(b.id).indexOf(Utilities.formatDate(new Date(), CFG.TZ, 'yyMMdd')) === 0;
+}
+
 function taoBaiToiGio_(batDau, boQuaGio) {
   // Thiếu cấu hình thì bỏ qua, không ghi dòng Lỗi (tránh tốn lượt thử trong ngày).
   if (!P_('GEMINI_API_KEY', true)) { log_('Chưa có GEMINI_API_KEY, bỏ qua lượt tạo bài'); return; }
@@ -188,7 +196,7 @@ function taoBaiToiGio_(batDau, boQuaGio) {
     const gioTao = (t.gio_tao === '' || t.gio_tao == null || isNaN(Number(t.gio_tao))) ? 7 : Number(t.gio_tao);
     if (!boQuaGio && gio < gioTao) continue;
     if (gio >= CFG.GIO_HET_HAN && !boQuaGio) continue;
-    const homNayCuaTuyen = docBai_().filter(b => b.ngay === ngay && b.tuyen_id === t.tuyen_id);
+    const homNayCuaTuyen = docBai_().filter(b => laBaiTuTaoHomNay_(b, t.tuyen_id));
     if (homNayCuaTuyen.some(b => b.trang_thai !== TT.LOI)) continue;
     if (homNayCuaTuyen.length >= CFG.SO_LAN_THU_TAO) continue;
     const loiCuoi = homNayCuaTuyen.reduce((m, b) => Math.max(m, +new Date(b.cap_nhat || 0) || 0), 0);
@@ -239,7 +247,7 @@ ${vanBan}
     tieu_de_nguon: chon.tieu_de, link_nguon: chon.link || '', ten_nguon: chon.ten_nguon,
     kieu_dang: kieu, noi_dung: noiDung, anh_id: kieu === 'anh' ? chonAnh_(t, '') : '',
     gio_dang: t.gio_dang || '11:30', so_lan_sua: 0,
-  }, batBuoc ? null : () => !docBai_().some(b => b.ngay === ngay && b.tuyen_id === t.tuyen_id && b.trang_thai !== TT.LOI));
+  }, batBuoc ? null : () => !docBai_().some(b => laBaiTuTaoHomNay_(b, t.tuyen_id) && b.trang_thai !== TT.LOI));
   if (!bai) { log_(`${t.tuyen_id}: đã có bài hôm nay, bỏ bài vừa viết`); return null; }
   if (chon._tayRow) sh_(SHEET.TAY).getRange(chon._tayRow, 5).setValue('x');
   // Tạo được rồi thì dọn các thẻ "Lỗi" cùng ngày của tuyến này cho Bàn duyệt gọn
@@ -478,8 +486,8 @@ function xuLy_(p) {
 
   switch (p.action) {
     case 'tom_tat': return tomTat_();
-    case 'danh_sach': return { bai: danhSach_(), tuyen: thongTinTuyen_() };
-    case 'tuyen': return { tuyen: thongTinTuyen_() };
+    case 'danh_sach': return { bai: danhSach_(), tuyen: thongTinTuyen_(), co_ngay: true };
+    case 'tuyen': return { tuyen: thongTinTuyen_(), co_ngay: true };
     case 'them_nguon': {
       timTuyen(p.tuyen_id);
       const link = String(p.link || '').trim(), ghiChu = String(p.ghi_chu || '').trim().slice(0, 5000);
@@ -493,6 +501,7 @@ function xuLy_(p) {
       return { thong_bao: 'Đã tạo bài mới', id: b.id };
     }
     case 'them_video': {
+      if (p.ngay_dang) kiemNgay_(p.ngay_dang);
       const b = themVideo_(timTuyen(p.tuyen_id), p);
       return { thong_bao: 'Đã gửi video sang Bàn duyệt, chờ bạn duyệt', id: b.id };
     }
@@ -507,9 +516,12 @@ function xuLy_(p) {
       const b = capNhatBai_(p.id, x => {
         if (!SUA_DUOC.includes(x.trang_thai)) throw new Error('Bài đã ' + x.trang_thai);
         apDungSua_(x, p, timTuyen(x.tuyen_id));
-        if (p.action === 'duyet') { x.trang_thai = TT.DUYET; x.loi = ''; }
+        if (p.action === 'duyet') {
+          if (x.ngay < homNay_()) throw new Error('Ngày đăng đã qua, hãy chọn ngày khác');
+          x.trang_thai = TT.DUYET; x.loi = '';
+        }
       });
-      return { thong_bao: p.action === 'duyet' ? `Đã duyệt, đăng lúc ${b.gio_dang} ngày ${b.ngay}` : 'Đã lưu' };
+      return { thong_bao: p.action === 'duyet' ? `Đã duyệt, đăng lúc ${b.gio_dang} ngày ${String(b.ngay).split("-").reverse().join("/")}` : 'Đã lưu' };
     }
     case 'huy_duyet':
       capNhatBai_(p.id, x => { if (x.trang_thai !== TT.DUYET) throw new Error('Bài không ở trạng thái Đã duyệt'); x.trang_thai = TT.CHO; });
@@ -549,12 +561,22 @@ function xuLy_(p) {
   }
 }
 
+/** Ngày đăng yyyy-MM-dd, từ hôm nay tới 60 ngày sau. */
+function kiemNgay_(s) {
+  const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/), d = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (!d || d.toISOString().slice(0, 10) !== s) throw new Error('Ngày đăng không hợp lệ');
+  if (s < homNay_()) throw new Error('Ngày đăng đã qua, hãy chọn ngày khác');
+  if (s > Utilities.formatDate(new Date(Date.now() + 60 * 864e5), CFG.TZ, 'yyyy-MM-dd')) throw new Error('Chỉ lên lịch trước tối đa 60 ngày');
+  return s;
+}
+
 function apDungSua_(x, p, t) {
   if (typeof p.noi_dung === 'string' && p.noi_dung.trim()) x.noi_dung = p.noi_dung.trim().slice(0, 3000);
   if (p.gio_dang) {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.gio_dang)) throw new Error('Giờ đăng dạng HH:mm');
     x.gio_dang = p.gio_dang;
   }
+  if (p.ngay && p.ngay !== x.ngay) x.ngay = kiemNgay_(p.ngay);
   if (x.kieu_dang === 'video') return;   // bài video giữ nguyên kiểu
   if (p.kieu_dang === 'link' || p.kieu_dang === 'anh') {
     if (p.kieu_dang === 'link' && !laHttp_(x.link_nguon)) throw new Error('Bài này không có link nguồn');
@@ -792,8 +814,9 @@ function themVideo_(t, p) {
     }
     catch (e) { log_('Ảnh bìa video: ' + e.message); }
   }
-  let noiDung = '';
-  try {
+  // Caption viết sẵn (vd do Claude viết) thì giữ nguyên, không gọi Gemini.
+  let noiDung = p.giu_caption ? lamSachBai_(p.caption_goi_y) : '';
+  if (!noiDung) try {
     const ra = goiGemini_(`${t.huong_dan_viet}\n${PHONG_CACH}\n${AN_TOAN}\n
 Đây là CAPTION đăng kèm một VIDEO ngắn dạng dọc (Reels), không phải bài viết dài. Ghi đè quy tắc độ dài ở trên: viết 50–140 chữ.
 Cấu trúc: 1 câu mở móc vào video (khiến người ta xem hết) → 2–3 ý chính → 1 câu hỏi kéo bình luận.
@@ -811,7 +834,7 @@ Trả về JSON: {"noi_dung": "<caption hoàn chỉnh>"}`);
   } catch (e) { log_('Caption video: ' + (e.message || e)); }
   if (!noiDung) noiDung = lamSachBai_(String(p.caption_goi_y || p.tieu_de || ''));
   const bai = themBai_({
-    id: taoId_(), ngay: homNay_(), page_key: t.page_key, tuyen_id: t.tuyen_id, trang_thai: TT.CHO,
+    id: taoId_(), ngay: p.ngay_dang ? kiemNgay_(p.ngay_dang) : homNay_(), page_key: t.page_key, tuyen_id: t.tuyen_id, trang_thai: TT.CHO,
     tieu_de_nguon: String(p.tieu_de || '').slice(0, 300), link_nguon: laHttp_(p.link_nguon) ? String(p.link_nguon) : '',
     ten_nguon: String(p.ten_nguon || 'Tin → Video').slice(0, 100), kieu_dang: 'video', noi_dung: noiDung, anh_id: '',
     gio_dang: chuanGio_(p.gio_dang) || t.gio_dang || '11:30', so_lan_sua: 0,
