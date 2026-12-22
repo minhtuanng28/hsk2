@@ -25,13 +25,13 @@
   const TT = { CHO: 'Chờ duyệt', DUYET: 'Đã duyệt', DANG_DANG: 'Đang đăng', DANG: 'Đã đăng', BO: 'Bỏ', HET: 'Hết hạn', LOI: 'Lỗi' };
   const NHOM = [
     { id: 'can', ten: 'Cần duyệt', tt: [TT.CHO, TT.LOI] },
-    { id: 'lich', ten: 'Lịch tuần', tt: [TT.CHO, TT.DUYET, TT.DANG_DANG] },
+    { id: 'lich', ten: 'Lịch đăng', tt: [TT.CHO, TT.DUYET, TT.DANG_DANG] },
     { id: 'cho_dang', ten: 'Chờ đăng', tt: [TT.DUYET, TT.DANG_DANG] },
     { id: 'da_dang', ten: 'Đã đăng', tt: [TT.DANG] },
     { id: 'khac', ten: 'Bỏ / hết hạn', tt: [TT.BO, TT.HET] },
   ];
 
-  const st = { root: null, bai: [], tuyen: [], nhom: 'can', locPage: '', focusId: '', demo: false, onBadge: null, onMo: null, onLamVideo: null, tinVideo: '/tin-video/', dangLam: {}, panel: '', coNgay: false, tuan: 0 };
+  const st = { root: null, bai: [], tuyen: [], nhom: 'can', locPage: '', focusId: '', demo: false, onBadge: null, onMo: null, onLamVideo: null, tinVideo: '/tin-video/', dangLam: {}, panel: '', coNgay: false, ky: 0, kieuLich: 'tuan', loaiLich: '', chonLich: '', nhomDau: '' };
   /** Chỉ nhúng bản xem trước video từ Google Drive. */
   const driveXem = u => /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/.test(String(u || '')) ? String(u) : '';
   const anhAnToan = a => /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(String(a || '')) ? String(a) : '';
@@ -158,14 +158,27 @@
 .bdb-vtag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:#f3e8fb;color:#6a2d8f}
 .bdb-vhint{font-size:12px;color:var(--bdb-mute);padding:6px 12px;background:var(--bdb-soft);border-top:1px solid var(--bdb-line)}
 .bdb .bdb-mkv{border-color:#8b5cf6;color:#6a2d8f}
-.bdb-tuan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.bdb-ngay{background:var(--bdb-soft);border:1px solid var(--bdb-line);border-radius:12px;padding:8px;display:grid;gap:6px;align-content:start;min-height:96px}
-.bdb-ngay>b{font-size:13px}.bdb-ngay>i{color:var(--bdb-mute);font-size:13px}.bdb-ngay.nay{border-color:var(--bdb-acc)}.bdb-ngay.qua{opacity:.65}
-.bdb .bdb-lich{text-align:left;font-size:13px;line-height:1.35;padding:7px 8px;border-left:4px solid var(--bdb-ok);overflow-wrap:anywhere}
-.bdb .bdb-lich.cho{border-style:dashed;border-left:4px dashed var(--bdb-warn)}.bdb .bdb-lich.xong{opacity:.7;border-left-color:var(--bdb-mute)}
-.bdb-lich span{display:block;font-weight:600}.bdb-lich small{display:block;color:var(--bdb-mute);margin-top:3px}
-.bdb-chu{font-size:13px;color:var(--bdb-mute);margin-top:8px}
-@media (max-width:480px){.bdb-tuan{grid-template-columns:1fr}.bdb-ngay{min-height:0}}
+.bdb.rong-lich{max-width:none}
+.bdb-bang{display:grid;gap:10px}.bdb-loc{gap:10px 14px}.bdb-loc select{width:auto}
+.bdb-seg{display:flex;border:1px solid var(--bdb-line);border-radius:8px;overflow:hidden}.bdb .bdb-seg button{border:0;border-radius:0;padding:6px 12px;color:var(--bdb-mute)}.bdb .bdb-seg button[aria-pressed=true]{background:var(--bdb-text);color:var(--bdb-bg)}
+.bdb-ky{display:flex;align-items:center;gap:8px;margin-left:auto}.bdb-ky b{min-width:132px;text-align:center;font-variant-numeric:tabular-nums}
+.bdb-so{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--bdb-mute);font-size:13px}.bdb-so b{color:var(--bdb-text);font-size:16px;font-variant-numeric:tabular-nums}.bdb-so .bdb-canh b{color:inherit}
+.bdb-tuan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.bdb-thu{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;font-size:12px;color:var(--bdb-mute);padding:0 8px;margin-bottom:-6px}
+.bdb-ngay{background:var(--bdb-soft);border:1px solid var(--bdb-line);border-radius:10px;padding:8px;display:grid;gap:6px;align-content:start;min-height:220px;min-width:0}
+.bdb-tuan.thang .bdb-ngay{min-height:104px;gap:4px}
+.bdb-ngay>b{font-size:13px}.bdb-ngay>i{color:var(--bdb-mute);font-size:13px;font-style:normal}.bdb-ngay.nay{border-color:var(--bdb-acc);box-shadow:inset 0 2px 0 var(--bdb-acc)}.bdb-ngay.qua{opacity:.72}.bdb-ngay.ngoai{opacity:.45}.bdb-ngay.tha{outline:2px dashed var(--bdb-acc);outline-offset:-2px}
+.bdb .bdb-lich{display:block;width:100%;text-align:left;font-size:12.5px;line-height:1.35;padding:6px 8px;border-left:4px solid var(--bdb-ok);overflow-wrap:anywhere}
+.bdb .bdb-lich[draggable]{cursor:grab}.bdb .bdb-lich.keo{opacity:.4}
+.bdb .bdb-lich.cho{border-style:dashed;border-left:4px dashed var(--bdb-warn)}.bdb .bdb-lich.xong{opacity:.75;border-left-color:var(--bdb-mute)}.bdb .bdb-lich.loi{border-left-color:var(--bdb-bad)}
+.bdb-lich img{display:block;width:100%;height:92px;object-fit:cover;object-position:50% 22%;border-radius:6px;margin-bottom:6px}
+.bdb-lich span{display:block}.bdb-lt{color:var(--bdb-mute)}.bdb-lt b{color:var(--bdb-text);font-variant-numeric:tabular-nums}.bdb-lt2{font-weight:600;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.bdb-lich small{display:block;color:var(--bdb-mute);margin-top:2px}
+.bdb-tuan.thang .bdb-lich{padding:3px 6px;font-size:12px}.bdb-tuan.thang .bdb-lt2{-webkit-line-clamp:1;font-weight:400}.bdb-tuan.thang .bdb-lich small:not(.bdb-canh){display:none}
+.bdb .bdb-canh{color:var(--bdb-bad);font-size:13px}.bdb .bdb-lich .bdb-canh{font-size:12px;color:var(--bdb-bad)}
+.bdb-nen{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:99990;padding:16px}
+.bdb-hop{background:var(--bdb-bg);border-radius:14px;padding:16px;width:min(520px,100%);max-height:90vh;overflow:auto;display:grid;gap:14px}.bdb-hop img{width:84px;aspect-ratio:9/16;object-fit:cover;border-radius:8px}.bdb-ht{font-size:16px;overflow-wrap:anywhere}
+.bdb-chu{font-size:13px;color:var(--bdb-mute)}
+@media (max-width:760px){.bdb-tuan,.bdb-tuan.thang{grid-template-columns:1fr}.bdb-thu{display:none}.bdb-ngay,.bdb-tuan.thang .bdb-ngay{min-height:0}.bdb-tuan.thang .bdb-ngay.rong,.bdb-tuan.thang .bdb-ngay.ngoai{display:none}.bdb-ky{margin-left:0;width:100%;justify-content:space-between}.bdb-tuan .bdb-lich{display:grid;grid-template-columns:54px 1fr;column-gap:10px;align-content:start}.bdb-tuan .bdb-lich>*{grid-column:2}.bdb-tuan .bdb-lich img{grid-column:1;grid-row:1/6;width:54px;height:80px;margin:0}.bdb-tuan .bdb-lich:not(:has(img)){display:block}.bdb-row input[type=date],.bdb-row input[type=time]{font-size:16px}}
 @media (max-width:480px){.bdb-toasts{left:12px;right:12px;bottom:12px;max-width:none}}
 `;
     document.head.appendChild(s);
@@ -187,9 +200,9 @@
     const homNay = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' });
 
     st.root.innerHTML = `
-<div class="bdb">
+<div class="bdb${st.nhom === 'lich' ? ' rong-lich' : ''}">
   <div class="bdb-head">
-    <h2>Bàn duyệt bài<small>${esc(homNay)}${st.demo ? ' · chế độ demo' : ''}</small></h2>
+    <h2>${st.nhom === 'lich' ? 'Lịch đăng' : 'Bàn duyệt bài'}<small>${esc(homNay)}${st.demo ? ' · chế độ demo' : ''}</small></h2>
     <button data-bdb="lam_moi">Làm mới</button>
     <button data-bdb="mo_panel" data-panel="nguon">+ Thêm nguồn</button>
     <button data-bdb="mo_panel" data-panel="cai_dat">Cài đặt</button>
@@ -197,26 +210,82 @@
   ${st.panel === 'nguon' ? panelNguon() : ''}
   ${st.panel === 'cai_dat' ? panelCaiDat() : ''}
   <div class="bdb-chips">
-    ${pages.length > 1 ? `<select class="bdb-locpage" style="width:auto"><option value="">Tất cả page</option>${pages.map(([k, t]) => `<option value="${esc(k)}" ${k === st.locPage ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}
+    ${pages.length > 1 && st.nhom !== 'lich' ? `<select class="bdb-locpage" style="width:auto"><option value="">Tất cả page</option>${pages.map(([k, t]) => `<option value="${esc(k)}" ${k === st.locPage ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}
     ${NHOM.filter(n => n.id !== 'lich' || st.coNgay).map(n => `<button class="bdb-chip ${n.id === st.nhom ? 'on' : ''}" data-bdb="nhom" data-nhom="${n.id}">${n.ten}${n.id === 'lich' ? '' : ` (${demNhom(n.id)})`}</button>`).join('')}
   </div>
   ${st.nhom === 'lich' ? lichTuan() : ds.length ? ds.map(the).join('') : rong()}
 </div>`;
   }
 
-  /** Lịch 7 ngày, tuần bắt đầu từ thứ Hai. Bấm vào bài để mở thẻ và đổi ngày, giờ. */
+  /* ---------------- bảng lịch đăng ---------------- */
+  const DANG_CHO = [TT.CHO, TT.DUYET];                 // còn dời lịch được
+  const TREN_LICH = [TT.CHO, TT.DUYET, TT.DANG_DANG, TT.DANG, TT.LOI];
+  const cong = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const ngan = s => String(s).slice(8, 10) + '/' + String(s).slice(5, 7);
+  const ten = b => String(b.tieu_de_nguon || b.noi_dung || 'Bài chưa có tiêu đề');
+  /** Các ngày đang hiện: tuần từ thứ Hai, hoặc trọn các tuần của tháng. */
+  function khoang() {
+    const h = new Date(); h.setHours(12, 0, 0, 0);
+    if (st.kieuLich === 'thang') {
+      const d1 = new Date(h.getFullYear(), h.getMonth() + st.ky, 1, 12), cuoi = new Date(h.getFullYear(), h.getMonth() + st.ky + 1, 0, 12), dau = cong(d1, -((d1.getDay() + 6) % 7)), so = Math.ceil((((d1.getDay() + 6) % 7) + cuoi.getDate()) / 7) * 7;
+      return { ngay: Array.from({ length: so }, (_, k) => isoNgay(cong(dau, k))), nhan: 'Tháng ' + (d1.getMonth() + 1) + '/' + d1.getFullYear(), thang: isoNgay(d1).slice(0, 7) };
+    }
+    const dau = cong(h, -((h.getDay() + 6) % 7) + st.ky * 7), ngay = Array.from({ length: 7 }, (_, k) => isoNgay(cong(dau, k)));
+    return { ngay, nhan: ngan(ngay[0]) + ' đến ' + ngan(ngay[6]), thang: '' };
+  }
+  /** Trùng giờ trên cùng page, hoặc cùng một nội dung còn chờ đăng hai lần. */
+  function canhBao(b) {
+    if (!DANG_CHO.includes(b.trang_thai)) return [];
+    const kia = st.bai.filter(x => x !== b && DANG_CHO.includes(x.trang_thai) && x.page_key === b.page_key), o = [];
+    if (kia.some(x => x.ngay === b.ngay && x.gio_dang === b.gio_dang)) o.push('trùng giờ');
+    if (b.tieu_de_nguon && kia.some(x => x.tieu_de_nguon === b.tieu_de_nguon)) o.push('trùng nội dung');
+    return o;
+  }
+  const loaiLich = b => st.loaiLich === 'video' ? b.kieu_dang === 'video' : st.loaiLich === 'bai' ? b.kieu_dang !== 'video' : true;
+  const lopLich = b => ({ [TT.CHO]: 'cho', [TT.DANG]: 'xong', [TT.LOI]: 'loi', [TT.DANG_DANG]: 'xong' })[b.trang_thai] || 'duyet';
+
   function lichTuan() {
-    const dau = new Date(); dau.setDate(dau.getDate() - (dau.getDay() + 6) % 7 + st.tuan * 7);
-    const ngay = Array.from({ length: 7 }, (_, i) => { const d = new Date(dau); d.setDate(dau.getDate() + i); return isoNgay(d); });
-    const bai = baiDangLoc().filter(b => [TT.CHO, TT.DUYET, TT.DANG_DANG, TT.DANG].includes(b.trang_thai));
-    const cot = ngay.map(n => {
+    const { ngay, nhan, thang } = khoang(), nay = homNayIso(), tuan = st.kieuLich !== 'thang';
+    const bai = baiDangLoc().filter(b => TREN_LICH.includes(b.trang_thai) && loaiLich(b)), ky = bai.filter(b => ngay.includes(b.ngay) && (!thang || b.ngay.startsWith(thang)));
+    const dem = s => ky.filter(b => b.trang_thai === s).length, xungDot = ky.filter(b => canhBao(b).length).length, trong = ngay.filter(n => n >= nay && (!thang || n.startsWith(thang)) && !ky.some(b => b.ngay === n)).length;
+    const pages = [...new Map(st.tuyen.map(x => [x.page_key, x.ten_page])).entries()], nut = (ds, dang, act, nhanNhom) => `<div class="bdb-seg" role="group" aria-label="${nhanNhom}">${ds.map(([k, x]) => `<button data-bdb="${act}" data-v="${esc(k)}" aria-pressed="${k === dang}">${esc(x)}</button>`).join('')}</div>`;
+    const the1 = b => {
+      const w = canhBao(b), keo = DANG_CHO.includes(b.trang_thai), anh = tuan && anhAnToan(b.anh);
+      return `<button class="bdb-lich ${lopLich(b)}" data-bdb="xem_lich" data-id="${esc(b.id)}"${keo ? ' draggable="true"' : ''} title="${esc(ten(b))}">${anh ? `<img alt="" src="${esc(anh)}" draggable="false">` : ''}<span class="bdb-lt"><b>${esc(b.gio_dang)}</b> ${b.kieu_dang === 'video' ? 'Video' : 'Bài'} · ${esc(b.ten_tuyen || b.tuyen_id)}</span><span class="bdb-lt2">${esc(ten(b))}</span><small>${esc(b.trang_thai)}${!st.locPage && pages.length > 1 ? ' · ' + esc(b.ten_page) : ''}</small>${w.length ? `<small class="bdb-canh">⚠ ${esc(w.join(', '))}</small>` : ''}</button>`;
+    };
+    const o = ngay.map(n => {
       const ds = bai.filter(b => b.ngay === n).sort((a, b) => String(a.gio_dang).localeCompare(String(b.gio_dang)));
-      return `<div class="bdb-ngay${n === homNayIso() ? ' nay' : ''}${n < homNayIso() ? ' qua' : ''}"><b>${esc(docNgay(n))}${n === homNayIso() ? ' · hôm nay' : ''}</b>
-        ${ds.map(b => { const trung = b.trang_thai !== TT.DANG && ds.some(x => x !== b && x.trang_thai !== TT.DANG && x.page_key === b.page_key && x.gio_dang === b.gio_dang);
-          return `<button class="bdb-lich ${b.trang_thai === TT.CHO ? 'cho' : b.trang_thai === TT.DANG ? 'xong' : 'duyet'}" data-bdb="mo_bai" data-id="${esc(b.id)}"><span>${esc(b.gio_dang)} · ${b.kieu_dang === 'video' ? '🎬 ' : ''}${esc(b.ten_tuyen || b.tuyen_id)}</span>${esc(b.tieu_de_nguon || b.noi_dung || '')}<small>${esc(b.trang_thai)}${trung ? ' · ⚠ trùng giờ' : ''}</small></button>`; }).join('') || '<i>Trống</i>'}</div>`;
+      return `<div class="bdb-ngay${n === nay ? ' nay' : ''}${n < nay ? ' qua' : ''}${thang && !n.startsWith(thang) ? ' ngoai' : ''}${ds.length ? '' : ' rong'}" data-ngay="${n}"><b>${esc(tuan ? docNgay(n) : ngan(n))}${n === nay ? ' · hôm nay' : ''}</b>${ds.map(the1).join('') || (n >= nay ? '<i>Trống</i>' : '')}</div>`;
     }).join('');
-    return `<div class="bdb-row" style="justify-content:space-between;margin-bottom:8px"><button data-bdb="tuan" data-t="-1">‹ Tuần trước</button><b>${esc(docNgay(ngay[0], { day: '2-digit', month: '2-digit' }))} – ${esc(docNgay(ngay[6], { day: '2-digit', month: '2-digit' }))}</b><button data-bdb="tuan" data-t="1">Tuần sau ›</button></div>
-      <div class="bdb-tuan">${cot}</div><div class="bdb-chu">Viền đứt: chờ duyệt, chưa duyệt thì tới ngày sẽ không đăng. Bấm vào bài để đổi ngày, giờ hoặc duyệt.</div>`;
+    return `<div class="bdb-bang">
+      <div class="bdb-row bdb-loc"><label>Page <select class="bdb-locpage"><option value="">Tất cả page</option>${pages.map(([k, x]) => `<option value="${esc(k)}" ${k === st.locPage ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+        ${nut([['', 'Tất cả'], ['video', 'Video'], ['bai', 'Bài viết']], st.loaiLich, 'loai_lich', 'Loại nội dung')}${nut([['tuan', 'Tuần'], ['thang', 'Tháng']], st.kieuLich, 'kieu_lich', 'Kiểu xem')}
+        <div class="bdb-ky"><button data-bdb="ky" data-t="-1" aria-label="Kỳ trước">‹</button><b>${esc(nhan)}</b><button data-bdb="ky" data-t="1" aria-label="Kỳ sau">›</button>${st.ky ? '<button data-bdb="ky" data-t="0">Hôm nay</button>' : ''}</div></div>
+      <div class="bdb-so"><span><b>${dem(TT.CHO)}</b> chờ duyệt</span><span><b>${dem(TT.DUYET)}</b> đã duyệt</span><span><b>${dem(TT.DANG)}</b> đã đăng</span><span><b>${trong}</b> ngày trống</span>${xungDot ? `<span class="bdb-canh"><b>${xungDot}</b> bài bị trùng</span>` : ''}</div>
+      ${tuan ? '' : `<div class="bdb-thu">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<span>${x}</span>`).join('')}</div>`}
+      <div class="bdb-tuan ${tuan ? '' : 'thang'}">${o}</div>
+      <div class="bdb-chu">Kéo thẻ sang ngày khác để dời lịch, giờ đăng giữ nguyên. Bấm vào thẻ để đổi giờ. Viền đứt là bài chờ duyệt: chưa duyệt thì tới ngày sẽ không đăng. Bài đã đăng chỉ hiện trong 7 ngày gần nhất.</div>
+      ${st.chonLich ? hopLich(st.bai.find(b => String(b.id) === st.chonLich)) : ''}</div>`;
+  }
+
+  function hopLich(b) {
+    if (!b) return '';
+    const sua = DANG_CHO.includes(b.trang_thai), w = canhBao(b), xem = driveXem(b.video_xem), fb = safeUrl(b.fb_link);
+    return `<div class="bdb-nen" data-bdb="dong_lich"><div class="bdb-hop" role="dialog" aria-modal="true" aria-label="Lịch đăng của bài" data-id="${esc(b.id)}">
+      <div class="bdb-row" style="flex-wrap:nowrap;align-items:flex-start">${anhAnToan(b.anh) ? `<img alt="" src="${esc(anhAnToan(b.anh))}">` : ''}<div style="flex:1;min-width:0"><b class="bdb-ht">${esc(ten(b))}</b><div class="bdb-chu" style="margin:4px 0 0">${esc(b.ten_page)} · ${esc(b.ten_tuyen)} · ${esc(b.trang_thai)}${b.thoi_luong ? ' · ' + esc(b.thoi_luong) + ' giây' : ''}</div>${w.length ? `<div class="bdb-canh">⚠ Bị ${esc(w.join(' và '))} với bài khác trên page này</div>` : ''}${b.loi ? `<div class="bdb-err">${esc(b.loi)}</div>` : ''}</div></div>
+      ${sua ? `<div class="bdb-row"><label>Ngày đăng <input type="date" name="ngay" min="${homNayIso()}" value="${esc(b.ngay)}"></label><label>Giờ đăng <input type="time" name="gio_dang" value="${esc(b.gio_dang)}"></label><button class="bdb-pri" data-bdb="luu_lich">Lưu lịch</button></div>` : `<div class="bdb-chu">${esc(docNgay(b.ngay))} lúc ${esc(b.gio_dang)}</div>`}
+      <div class="bdb-row">${b.trang_thai !== TT.DANG ? `<button data-bdb="mo_bai" data-id="${esc(b.id)}">${b.trang_thai === TT.CHO ? 'Mở để xem và duyệt' : 'Mở bài'}</button>` : ''}${xem ? `<a href="${esc(xem)}" target="_blank" rel="noopener noreferrer">Xem video</a>` : ''}${fb ? `<a href="${esc(fb)}" target="_blank" rel="noopener noreferrer">Xem trên Facebook</a>` : ''}${sua ? '<button class="bdb-danger" data-bdb="bo_lich">Bỏ bài</button>' : ''}<button data-bdb="dong_lich" style="margin-left:auto">Đóng</button></div></div></div>`;
+  }
+
+  /** Dời lịch: hiện ngay trên bảng, máy chủ báo lỗi thì trả về chỗ cũ. */
+  async function doiLich(b, ngay, gio) {
+    if (!b || !DANG_CHO.includes(b.trang_thai) || (ngay === b.ngay && gio === b.gio_dang)) return false;
+    if (!ngay || !gio) { toast('Chọn đủ ngày và giờ', { loai: 'loi' }); return false; }
+    if (ngay < homNayIso()) { toast('Không dời về ngày đã qua được', { loai: 'loi' }); return false; }
+    if (b.trang_thai === TT.DUYET && quaGio(ngay, gio) && !window.confirm('Bài này đã duyệt và giờ đăng mới đã qua, nên sẽ lên page trong khoảng 15 phút. Tiếp tục?')) return false;
+    const cu = [b.ngay, b.gio_dang]; b.ngay = ngay; b.gio_dang = gio; b._luu = (b._luu || 0) + 1; const lan = b._luu; render();
+    try { await api('luu', { id: b.id, ngay, gio_dang: gio }); const w = canhBao(b); toast(`Đã dời sang ${esc(docNgay(ngay))} lúc ${esc(gio)}${w.length ? '<br>⚠ ' + esc(w.join(', ')) : ''}`); return true; }
+    catch (e) { if (b._luu === lan) { [b.ngay, b.gio_dang] = cu; render(); } toast(`<b>Chưa dời được</b>${esc(e.message)}`, { loai: 'loi', ms: 6000 }); return false; }
   }
 
   function rong() {
@@ -325,6 +394,8 @@
       st.tuyen = j.tuyen || [];
       st.coNgay = !!j.co_ngay;   // Apps Script bản cũ chưa nhận ngày → ẩn, tránh chọn ngày mà không có tác dụng
       if (!st.coNgay && st.nhom === 'lich') st.nhom = 'can';
+      if (st.nhomDau === 'lich') { if (st.coNgay) st.nhom = 'lich'; else toast('Apps Script chưa cập nhật nên chưa xem được lịch', { loai: 'loi' }); }
+      st.nhomDau = '';
       if (st.onBadge) st.onBadge(st.bai.filter(b => b.trang_thai === TT.CHO).length);
     } catch (e) {
       if (root !== st.root) return;
@@ -358,8 +429,19 @@
     const id = card && card.dataset.id;
 
     if (act === 'nhom') { st.nhom = btn.dataset.nhom; render(); return; }
-    if (act === 'tuan') { st.tuan += Number(btn.dataset.t); render(); return; }
+    if (act === 'ky') { const d = Number(btn.dataset.t); st.ky = d ? st.ky + d : 0; render(); return; }
+    if (act === 'kieu_lich') { st.kieuLich = btn.dataset.v; st.ky = 0; render(); return; }
+    if (act === 'loai_lich') { st.loaiLich = btn.dataset.v; render(); return; }
+    if (act === 'xem_lich') { st.chonLich = btn.dataset.id; render(); const f = st.root.querySelector('.bdb-hop input, .bdb-hop button'); if (f) f.focus(); return; }
+    if (act === 'dong_lich') { if (btn.classList.contains('bdb-nen') && ev.target !== btn) return; st.chonLich = ''; render(); return; }
+    if (act === 'luu_lich') { const h = btn.closest('.bdb-hop'), b = st.bai.find(x => String(x.id) === h.dataset.id), n = giaTri(h, 'ngay'), g = giaTri(h, 'gio_dang'); if (b && n === b.ngay && g === b.gio_dang) { st.chonLich = ''; render(); return; } st.chonLich = ''; if (!await doiLich(b, n, g)) render(); return; }
+    if (act === 'bo_lich') {
+      const b = st.bai.find(x => String(x.id) === btn.closest('.bdb-hop').dataset.id); if (!b || !window.confirm('Bỏ bài “' + ten(b).slice(0, 80) + '” lịch ' + b.gio_dang + ' ngày ' + docNgay(b.ngay) + '? Bài sẽ không đăng nữa.')) return;
+      btn.disabled = true; try { await api('bo', { id: b.id }); b.trang_thai = TT.BO; st.chonLich = ''; render(); toast('Đã bỏ bài'); if (st.onBadge) st.onBadge(st.bai.filter(x => x.trang_thai === TT.CHO).length); } catch (e) { btn.disabled = false; toast(`<b>Chưa bỏ được</b>${esc(e.message)}`, { loai: 'loi', ms: 6000 }); }
+      return;
+    }
     if (act === 'mo_bai') {
+      st.chonLich = '';
       const b = st.bai.find(x => String(x.id) === btn.dataset.id); if (!b) return;
       st.nhom = NHOM.find(n => n.id !== 'lich' && n.tt.includes(b.trang_thai)).id; render();
       const el = Array.from(st.root.querySelectorAll('.bdb-card')).find(c => c.dataset.id === String(b.id));
@@ -453,6 +535,7 @@
       st.onBadge = opts.onBadge || null;
       st.focusId = opts.focusId || '';
       if (st.focusId) { st.nhom = 'can'; st.locPage = ''; }
+      st.chonLich = ''; if (opts.nhom) { st.nhom = opts.nhom === 'lich' ? 'can' : opts.nhom; st.nhomDau = opts.nhom; }
       st.onMo = opts.onMo || null;
       st.onLamVideo = opts.onLamVideo || null;
       if (opts.tinVideoUrl) st.tinVideo = opts.tinVideoUrl;
@@ -460,6 +543,15 @@
       st.root = typeof opts.container === 'string' ? document.querySelector(opts.container) : opts.container;
       if (st.root) {
         st.root.addEventListener('click', onClick);
+        // kéo thả trên máy tính; điện thoại thì bấm vào thẻ để chọn ngày
+        let keoId = '';
+        const oNgay = ev => ev.target.closest && ev.target.closest('.bdb-ngay');
+        const boDanhDau = () => st.root.querySelectorAll('.tha').forEach(x => x.classList.remove('tha'));
+        st.root.addEventListener('dragstart', ev => { const c = ev.target.closest('.bdb-lich[draggable]'); if (!c) return; keoId = c.dataset.id; ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', keoId); c.classList.add('keo'); });
+        st.root.addEventListener('dragover', ev => { const o = keoId && oNgay(ev); if (!o || o.dataset.ngay < homNayIso()) return; ev.preventDefault(); if (!o.classList.contains('tha')) { boDanhDau(); o.classList.add('tha'); } });
+        st.root.addEventListener('drop', ev => { const o = keoId && oNgay(ev); if (!o) return; ev.preventDefault(); const b = st.bai.find(x => String(x.id) === keoId); keoId = ''; boDanhDau(); if (b) doiLich(b, o.dataset.ngay, b.gio_dang); });
+        st.root.addEventListener('dragend', () => { keoId = ''; boDanhDau(); st.root.querySelectorAll('.keo').forEach(x => x.classList.remove('keo')); });
+        st.root.addEventListener('keydown', ev => { if (ev.key === 'Escape' && st.chonLich) { ev.stopPropagation(); st.chonLich = ''; render(); } });
         st.root.addEventListener('change', ev => {
           if (ev.target.classList.contains('bdb-locpage')) { st.locPage = ev.target.value; render(); }
         });

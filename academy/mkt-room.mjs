@@ -96,7 +96,7 @@ export function renderMarketingRoom({ pages, state, esc, V, reviewCount, adsUrl 
   } else if (desk === 'review') {
     content = `<p>${V('Kiểm tra số liệu, tên riêng, nguồn và CTA trước khi duyệt.', 'Check facts, names, sources and the CTA before approving.')}</p>
       ${reviewed ? `<p class="mkt-receipt">${V('Bản gửi gần nhất', 'Latest submission')} · ${esc(reviewed.reviewId)}</p>` : `<p>${V('Dựng video và bấm Gửi duyệt trong Tin → Video để đưa bản dựng tới bàn này.', 'Render and use Send for review in News → Video.')}</p>`}
-      <div class="mkt-actions">${action('mktReview', V('Mở Bàn duyệt bài', 'Open review desk'), 'btn pri')}</div>`;
+      <div class="mkt-actions">${action('mktReview', V('Mở Bàn duyệt bài', 'Open review desk'), 'btn pri')}${action('openLich', V('Lịch đăng', 'Posting calendar'), 'btn')}</div>`;
   } else {
     content = `<p>${V('Đối chiếu chi tiêu, CPL và tỷ lệ lead đủ điều kiện trước khi lên brief tiếp theo.', 'Compare spend, CPL and qualified leads before planning the next brief.')}</p>
       <div class="mkt-actions">${`<a class="btn sm" href="${adsUrl}" target="_blank" rel="noopener">Ads Command Center ↗</a>`}${action('mktCrm',V('Mở Phòng CRM','Open CRM'))}${action('mktPlan',V('Mở Bàn kế hoạch','Open Planning'))}</div>`;
@@ -114,7 +114,7 @@ export function renderMarketingRoom({ pages, state, esc, V, reviewCount, adsUrl 
   <div class="mkt-lower"><section class="mkt-campaigns" aria-label="${V('Chiến dịch','Campaigns')}">
     <div class="mkt-section-head"><h3>${V('Chiến dịch','Campaigns')}</h3>${action('mktNew',V('Tạo mới','New'))}</div>
     <div class="mkt-projects">${campaigns.slice().sort((a,b)=>b.at-a.at).map(item => `<button type="button" class="btn" data-act="mktSelect" data-id="${esc(item.id)}" aria-pressed="${page?.id===item.id}">${esc(item.t || V('Chưa đặt tên','Untitled'))}</button>`).join('')}</div>
-    <div class="mkt-actions">${action('mktChecklist',V('Checklist MKT','Marketing checklist'))}${reviewCount == null ? '' : `<span>${reviewCount} ${V('bài chờ duyệt','waiting for review')}</span>`}</div>
+    <div class="mkt-actions">${action('openLich',V('📅 Lịch đăng','📅 Posting calendar'))}${action('mktChecklist',V('Checklist MKT','Marketing checklist'))}${reviewCount == null ? '' : `<span>${reviewCount} ${V('bài chờ duyệt','waiting for review')}</span>`}</div>
   </section><section class="mkt-editor" aria-labelledby="mkt-desk-title">
      <h3 id="mkt-desk-title" tabindex="-1">${V(selected[1],selected[2])}</h3>
      ${desk !== 'strategy' && fields.title ? `<p class="mkt-current">${esc(fields.title)}</p>` : ''}

@@ -213,7 +213,7 @@ Quy trình: **Bàn duyệt** (bài có link báo) → bấm **🎬 Làm video** 
 - Đăng Reels không cần thêm quyền. Riêng việc **tự bình luận link repo** cần tạo lại token có thêm quyền `pages_manage_engagement` (Bước 2 mục 5), và System User phải được bật quyền quản lý bình luận trên page. Thiếu quyền thì bài vẫn đăng, thẻ bài báo rõ là chưa bình luận được.
 - Sheet tự thêm cột `binh_luan`: link = chờ gửi, `✓` = đã bình luận, `✗` = dừng vì thiếu quyền. Muốn gửi lại thì xoá dấu ở đầu ô.
 
-- **Lên lịch:** mỗi thẻ chọn được ngày và giờ đăng (tối đa 60 ngày tới), mục **Lịch tuần** xem cả tuần. Bài chưa duyệt tới hết ngày đăng thì chuyển sang Hết hạn.
+- **Lên lịch:** mỗi thẻ chọn được ngày và giờ đăng (tối đa 60 ngày tới), mục **Lịch đăng** chọn page, xem tuần hoặc tháng, kéo thả để dời lịch. Bài chưa duyệt tới hết ngày đăng thì chuyển sang Hết hạn.
 - Agent vẫn tự viết bài chữ mỗi ngày kể cả ngày đó đã có video lên lịch.
 
 Cập nhật code: mở Apps Script → dán đè `Code.gs` → Lưu → **Triển khai** → **Quản lý triển khai** → ✏️ → Phiên bản **Mới** → **Triển khai**. URL web app giữ nguyên.
