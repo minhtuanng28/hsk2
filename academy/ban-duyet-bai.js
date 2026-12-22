@@ -217,7 +217,7 @@
   ${st.nhom === 'lich' ? lichTuan() : st.nhom === 'nhom' ? '<div class="bdb-csn"></div>' : ds.length ? ds.map(the).join('') : rong()}
 </div>`;
     const csn = st.root.querySelector('.bdb-csn');
-    if (csn && window.ChiaSeNhom) ChiaSeNhom.gan(csn, { bai: baiDangLoc(), toast, anh: anhAnToan, ngay: docNgay });
+    if (csn && window.ChiaSeNhom) ChiaSeNhom.gan(csn, { bai: baiDangLoc(), dangTai: !st.tuyen.length, toast, anh: anhAnToan, ngay: docNgay });
   }
 
   /* ---------------- bảng lịch đăng ---------------- */
