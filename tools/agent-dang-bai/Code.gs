@@ -719,7 +719,12 @@ function damBaoCotBai_() {
   const s = sh_(SHEET.BAI), n = Math.max(1, s.getLastColumn());
   const h = s.getRange(1, 1, 1, n).getValues()[0].map(String);
   COT_BAI.forEach((c, i) => { if (!h[i]) s.getRange(1, i + 1).setValue(c).setFontWeight('bold'); });
+  // "9:16" phải là chữ, nếu không Google Sheet đổi thành giờ và video dọc không được đăng dạng Reels.
+  s.getRange(1, COT_BAI.indexOf('ti_le') + 1, s.getMaxRows(), 1).setNumberFormat('@');
 }
+
+/** "9:16:00" hoặc "09:16" → "9:16"; "16:09" → "16:9". */
+function chuanTiLe_(s) { const m = String(s || '').match(/^(\d{1,2}):(\d{1,2})/); return m ? `${+m[1]}:${+m[2]}` : ''; }
 
 /** Thư mục Drive chứa video gửi từ Tin → Video (tự tạo lần đầu). */
 function thuMucVideo_() {
@@ -825,6 +830,7 @@ function docBang_(ten) {
     const o = { _row: i + 2 };
     h.forEach((k, j) => {
       let val = r[j];
+      if (k === 'ti_le' && val instanceof Date) val = chuanTiLe_(sh_(ten).getRange(i + 2, j + 1).getDisplayValue()); // dòng cũ đã bị đổi thành giờ
       if (val instanceof Date && k !== 'cap_nhat' && k !== 'ngay_them') {
         val = Utilities.formatDate(val, CFG.TZ, /^gio_dang$/.test(k) ? 'HH:mm' : 'yyyy-MM-dd');
       }
