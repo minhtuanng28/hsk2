@@ -28,6 +28,7 @@
     { id: 'lich', ten: 'Lịch đăng', tt: [TT.CHO, TT.DUYET, TT.DANG_DANG] },
     { id: 'cho_dang', ten: 'Chờ đăng', tt: [TT.DUYET, TT.DANG_DANG] },
     { id: 'da_dang', ten: 'Đã đăng', tt: [TT.DANG] },
+    { id: 'nhom', ten: 'Chia sẻ nhóm', tt: [] },
     { id: 'khac', ten: 'Bỏ / hết hạn', tt: [TT.BO, TT.HET] },
   ];
 
@@ -202,7 +203,7 @@
     st.root.innerHTML = `
 <div class="bdb${st.nhom === 'lich' ? ' rong-lich' : ''}">
   <div class="bdb-head">
-    <h2>${st.nhom === 'lich' ? 'Lịch đăng' : 'Bàn duyệt bài'}<small>${esc(homNay)}${st.demo ? ' · chế độ demo' : ''}</small></h2>
+    <h2>${st.nhom === 'lich' ? 'Lịch đăng' : st.nhom === 'nhom' ? 'Chia sẻ nhóm' : 'Bàn duyệt bài'}<small>${esc(homNay)}${st.demo ? ' · chế độ demo' : ''}</small></h2>
     <button data-bdb="lam_moi">Làm mới</button>
     <button data-bdb="mo_panel" data-panel="nguon">+ Thêm nguồn</button>
     <button data-bdb="mo_panel" data-panel="cai_dat">Cài đặt</button>
@@ -211,10 +212,12 @@
   ${st.panel === 'cai_dat' ? panelCaiDat() : ''}
   <div class="bdb-chips">
     ${pages.length > 1 && st.nhom !== 'lich' ? `<select class="bdb-locpage" style="width:auto"><option value="">Tất cả page</option>${pages.map(([k, t]) => `<option value="${esc(k)}" ${k === st.locPage ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}
-    ${NHOM.filter(n => n.id !== 'lich' || st.coNgay).map(n => `<button class="bdb-chip ${n.id === st.nhom ? 'on' : ''}" data-bdb="nhom" data-nhom="${n.id}">${n.ten}${n.id === 'lich' ? '' : ` (${demNhom(n.id)})`}</button>`).join('')}
+    ${NHOM.filter(n => n.id === 'lich' ? st.coNgay : n.id !== 'nhom' || window.ChiaSeNhom).map(n => `<button class="bdb-chip ${n.id === st.nhom ? 'on' : ''}" data-bdb="nhom" data-nhom="${n.id}">${n.ten}${['lich', 'nhom'].includes(n.id) ? '' : ` (${demNhom(n.id)})`}</button>`).join('')}
   </div>
-  ${st.nhom === 'lich' ? lichTuan() : ds.length ? ds.map(the).join('') : rong()}
+  ${st.nhom === 'lich' ? lichTuan() : st.nhom === 'nhom' ? '<div class="bdb-csn"></div>' : ds.length ? ds.map(the).join('') : rong()}
 </div>`;
+    const csn = st.root.querySelector('.bdb-csn');
+    if (csn && window.ChiaSeNhom) ChiaSeNhom.gan(csn, { bai: baiDangLoc(), toast, anh: anhAnToan, ngay: docNgay });
   }
 
   /* ---------------- bảng lịch đăng ---------------- */
