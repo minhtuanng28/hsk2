@@ -34,7 +34,7 @@ const CFG = {
 const SHEET = { BAI: 'Bai_dang', PAGE: 'Page', TUYEN: 'Tuyen_bai', RSS: 'Nguon_RSS', TAY: 'Nguon_tay', LOG: 'Log' };
 const COT_BAI = ['id', 'ngay', 'page_key', 'tuyen_id', 'trang_thai', 'tieu_de_nguon', 'link_nguon', 'ten_nguon',
   'kieu_dang', 'noi_dung', 'anh_id', 'gio_dang', 'ghi_chu_sua', 'so_lan_sua', 'fb_post_id', 'fb_link', 'loi', 'cap_nhat',
-  'video_id', 'anh_bia_id', 'thoi_luong', 'ti_le'];
+  'video_id', 'anh_bia_id', 'thoi_luong', 'ti_le', 'binh_luan'];
 const COT_PAGE = ['page_key', 'ten_page', 'fb_page_id', 'tat (x)'];
 const COT_TUYEN = ['tuyen_id', 'page_key', 'ten_tuyen', 'gio_tao (0-23)', 'gio_dang (HH:mm)', 'thu_muc_anh (ID Drive)',
   'huong_dan_chon_tin', 'huong_dan_viet', 'tat (x)'];
@@ -161,7 +161,7 @@ function kiemTra() {
 /** Mỗi 15 phút: đăng bài đã duyệt tới giờ, rồi tạo bài cho các tuyến tới giờ tạo. */
 function tick() {
   damBaoCotBai_();
-  chayMotLuot_(batDau => { dangBaiDaDuyet(); taoBaiToiGio_(batDau); });
+  chayMotLuot_(batDau => { dangBaiDaDuyet(); try { binhLuanNguon_(); } catch (e) { log_('Bình luận: ' + (e.message || e)); } taoBaiToiGio_(batDau); });
 }
 
 /** Chạy tay để tạo bài ngay cho mọi tuyến chưa có bài hôm nay. */
@@ -354,6 +354,43 @@ function dangBaiDaDuyet() {
     } catch (e) {
       capNhatBai_(b.id, x => { x.trang_thai = TT.LOI; x.loi = 'Đăng lỗi: ' + (e.message || e); });
       log_(`Đăng ${b.id} lỗi: ${e.message || e}`);
+    }
+  });
+}
+
+/** Chỉ nhận link repo GitHub (tối đa 5), để không ai chèn link lạ vào bình luận của page. */
+function linkRepo_(s) {
+  const l = String(s || '').match(/https:\/\/github\.com\/[\w-]+\/[\w.-]+/g) || [];
+  return l.filter((x, i) => l.indexOf(x) === i).slice(0, 5).join('\n');
+}
+
+/**
+ * Bình luận link repo dưới bài đã đăng. Chạy sau mỗi lượt đăng, bài nào chưa được thì lượt sau thử lại (trong 1 ngày).
+ * Cột binh_luan: link = chờ gửi · "…" = đang gửi · "✓" = đã gửi · "✗" = dừng, xem cột loi.
+ */
+function binhLuanNguon_() {
+  const homQua = Utilities.formatDate(new Date(Date.now() - 864e5), CFG.TZ, 'yyyy-MM-dd');
+  const cho = docBai_().filter(b => b.trang_thai === TT.DANG && b.fb_post_id && b.ngay >= homQua && /^https:/.test(String(b.binh_luan || '')));
+  if (!cho.length) return;
+  const pages = {};
+  docPage_().forEach(p => pages[p.page_key] = p);
+  cho.forEach(b0 => {
+    const link = String(b0.binh_luan);
+    // Đánh dấu trước khi gọi Facebook → script chết giữa chừng cũng không bình luận trùng.
+    const b = capNhatBai_(b0.id, x => { if (String(x.binh_luan) !== link) return false; x.binh_luan = '… ' + link; });
+    if (!b) return;
+    try {
+      const page = pages[b.page_key];
+      if (!page) throw new Error('Page đang tắt');
+      graph_('POST', `/${String(b.fb_post_id).replace(/^reel\//, '')}/comments`, layPageToken_(page), { message: 'Link repo trên GitHub:\n' + link });
+      capNhatBai_(b.id, x => { x.binh_luan = '✓ ' + link; });
+    } catch (e) {
+      const msg = String(e.message || e), thieuQuyen = /\(code (10|190|200|283)\)|permission/i.test(msg);
+      capNhatBai_(b.id, x => {
+        x.binh_luan = thieuQuyen ? '✗ ' + link : link;
+        if (thieuQuyen) x.loi = 'Bài đã đăng nhưng chưa bình luận được link repo: token thiếu quyền pages_manage_engagement.';
+      });
+      log_(`Bình luận ${b.id}: ${msg}`);
     }
   });
 }
@@ -566,7 +603,7 @@ function danhSach_() {
 function rutGon_(b, kemAnh) {
   const o = {};
   ['id', 'ngay', 'page_key', 'tuyen_id', 'trang_thai', 'tieu_de_nguon', 'link_nguon', 'ten_nguon', 'kieu_dang',
-    'noi_dung', 'gio_dang', 'so_lan_sua', 'fb_link', 'loi'].forEach(k => o[k] = b[k]);
+    'noi_dung', 'gio_dang', 'so_lan_sua', 'fb_link', 'loi', 'binh_luan'].forEach(k => o[k] = b[k]);
   o.co_anh = !!(b.anh_id || b.anh_bia_id);
   if (b.video_id) {
     o.video_xem = 'https://drive.google.com/file/d/' + b.video_id + '/preview';
@@ -779,6 +816,7 @@ Trả về JSON: {"noi_dung": "<caption hoàn chỉnh>"}`);
     ten_nguon: String(p.ten_nguon || 'Tin → Video').slice(0, 100), kieu_dang: 'video', noi_dung: noiDung, anh_id: '',
     gio_dang: chuanGio_(p.gio_dang) || t.gio_dang || '11:30', so_lan_sua: 0,
     video_id: vf.getId(), anh_bia_id: biaId, thoi_luong: Math.round(Number(p.thoi_luong) || 0) || '', ti_le: String(p.ti_le || '').slice(0, 8),
+    binh_luan: linkRepo_(p.binh_luan) || linkRepo_(p.link_nguon),
   });
   // Tin này đã thành video → bỏ bài chữ cũ để không đăng trùng
   if (p.thay_bai) {

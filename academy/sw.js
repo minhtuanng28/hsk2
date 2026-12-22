@@ -1,6 +1,6 @@
-const C='academy-v37';
+const C='academy-v38';
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(C).then(cache=>cache.addAll(['./','./ban-duyet-bai.js?v=5','./mkt-room.mjs?v=1','./mkt-room.css?v=2'])).then(()=>self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(cache=>cache.addAll(['./','./ban-duyet-bai.js?v=6','./mkt-room.mjs?v=1','./mkt-room.css?v=2'])).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('academy-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
