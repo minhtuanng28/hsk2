@@ -87,6 +87,7 @@ body.popen #hud-tr{right:min(450px,calc(100vw - 60px))}
 #ytbox.on{display:block}#ytbox .ytf{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}#ytbox iframe{width:100%;height:100%;border:0}
 #ytbox .x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;color:inherit}
 #panel.wide{width:min(1040px,calc(100vw - 24px))}
+#panel.wide.xwide{width:min(1360px,calc(100vw - 24px))}
 .aiStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .aiStats div{border-radius:12px;background:#252345;color:#e4dfff;padding:12px;font-size:11px;overflow-wrap:anywhere}
 .aiStats b{display:block;color:#90f6e0;font-size:18px;margin-bottom:4px}
@@ -394,7 +395,7 @@ body.eco #hud-tl,body.eco #pomo,body.eco .ib,body.eco #dockbtn,body.eco #dockgri
 .hp2 details.note div{margin-top:3px}
 </style>
 <link rel="stylesheet" href="mkt-room.css?v=2">
-<script src="ban-duyet-bai.js?v=7"></script>
+<script src="ban-duyet-bai.js?v=8"></script>
 <script src="../finance/engine.js"></script>
 <style>
 #bdbHost .bdb{--bdb-bg:var(--solid);--bdb-soft:light-dark(#f3f0e8,#1f2431);--bdb-line:light-dark(#e3dfd4,#2c3242);--bdb-text:var(--ink);--bdb-mute:var(--mute);font-family:inherit;max-width:none}
@@ -465,7 +466,7 @@ body.eco #hud-tl,body.eco #pomo,body.eco .ib,body.eco #dockbtn,body.eco #dockgri
 var BDB_N=null;
 function setBdbN(n){BDB_N=(typeof n==='number')?n:null;try{window.__bdbTags&&window.__bdbTags()}catch(e){}const el=document.getElementById('bdbN');if(el)el.textContent=BDB_N==null?'–':BDB_N}
 import * as THREE from 'three';
-import {MKT_FIELDS, campaignFields, makeVideoProject, campaignRevision, ensureVideoProject, renderMarketingRoom, reviewReceipt} from './mkt-room.mjs?v=1';
+import {MKT_FIELDS, campaignFields, makeVideoProject, campaignRevision, ensureVideoProject, renderMarketingRoom, reviewReceipt} from './mkt-room.mjs?v=2';
 {
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2349,7 +2350,7 @@ function openPanel(st){
 function closePanel(){
  if(!panelState)return;
  if(panelState.kind==='work'&&mktHasEdits(panelState)&&!confirm(V('Rời Phòng MKT và bỏ các chỉnh sửa chưa lưu?','Leave the Marketing Studio and discard unsaved edits?')))return;
- clearTimeout(mktEntranceTimer);panel.classList.remove('wide','mkt-room','mkt-enter','open');
+ clearTimeout(mktEntranceTimer);panel.classList.remove('wide','xwide','mkt-room','mkt-enter','open');
  panel.removeAttribute('role');panel.removeAttribute('aria-modal');panel.removeAttribute('aria-labelledby');
  panelState=null;document.body.classList.remove('popen');near=null;canvas.focus({preventScroll:true})
 }
@@ -2401,7 +2402,7 @@ function mktBackButton(){return `<button class="btn sm" data-act="mktBack">← $
 function workPanel(){
  const r=RM.work,w=S.work,today=dkey(new Date()),ck=w.checks[today]||{},done=SLOTS.filter(s=>ck[s.id]).length;
  let h=head(r.hex,r.short,tr(r.title),`${t('workHours')} · ${t('checked',{a:done,b:SLOTS.length})}`);
- h+=`<div class="pb" style="--c:${r.hex}">${panelState.mkt?mktBackButton():''}<div class="sec" style="margin-top:0"><h3>${V('Bàn duyệt bài','Post review desk')}</h3><div class="bdbbox"><b id="bdbN">${BDB_N==null?'–':BDB_N}</b><span>${V('bài agent viết đang chờ bạn duyệt','agent drafts waiting for review')}</span><button class="btn sm pri" data-act="openDuyet">${V('Mở bàn duyệt','Open review desk')}</button></div></div><div class="sec"><h3>${V('Ads Command Center','Ads Command Center')}</h3><div class="bdbbox"><b>Meta</b><span>${V('Dashboard chi tiêu, tin nhắn, cảnh báo 20 TKQC – BM Manage account Mintun','Spend, messages and alerts for 20 ad accounts – BM Manage account Mintun')}</span><a class="btn sm pri" href="${MKT_ADS_URL}" target="_blank" rel="noopener">${V('Mở dashboard ↗','Open dashboard ↗')}</a></div></div><div class="sec"><h3>${V('Việc hôm nay','Today')}</h3><div class="todaybox">${todayHTML(true)}</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="stickyShow">${V('Hiện tờ note trên màn hình','Show the sticky note')}</button><button class="btn sm" data-act="stickyPip">${V('⧉ Ghim nổi ngoài app','⧉ Float outside the app')}</button></div></div><div class="pbar"><i style="width:${done/SLOTS.length*100}%"></i></div>
+ h+=`<div class="pb" style="--c:${r.hex}">${panelState.mkt?mktBackButton():''}<div class="sec" style="margin-top:0"><h3>${V('Bàn duyệt bài','Post review desk')}</h3><div class="bdbbox"><b id="bdbN">${BDB_N==null?'–':BDB_N}</b><span>${V('bài agent viết đang chờ bạn duyệt','agent drafts waiting for review')}</span><button class="btn sm pri" data-act="openDuyet">${V('Mở bàn duyệt','Open review desk')}</button></div><div class="bdbbox" style="margin-top:8px"><b>📅</b><span>${V('Lịch đăng: chọn page, xem video nằm ngày nào, kéo thả để sắp lại','Posting calendar: pick a page and drag to reschedule')}</span><button class="btn sm pri" data-act="openLich">${V('Mở lịch đăng','Open calendar')}</button></div></div><div class="sec"><h3>${V('Ads Command Center','Ads Command Center')}</h3><div class="bdbbox"><b>Meta</b><span>${V('Dashboard chi tiêu, tin nhắn, cảnh báo 20 TKQC – BM Manage account Mintun','Spend, messages and alerts for 20 ad accounts – BM Manage account Mintun')}</span><a class="btn sm pri" href="${MKT_ADS_URL}" target="_blank" rel="noopener">${V('Mở dashboard ↗','Open dashboard ↗')}</a></div></div><div class="sec"><h3>${V('Việc hôm nay','Today')}</h3><div class="todaybox">${todayHTML(true)}</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="stickyShow">${V('Hiện tờ note trên màn hình','Show the sticky note')}</button><button class="btn sm" data-act="stickyPip">${V('⧉ Ghim nổi ngoài app','⧉ Float outside the app')}</button></div></div><div class="pbar"><i style="width:${done/SLOTS.length*100}%"></i></div>
  <div class="sec"><h3>${t('workChecks')}</h3><ul class="list">${SLOTS.map(s=>`<li class="${ck[s.id]?'done':''}"><input type="checkbox" data-act="wc" data-id="${s.id}" ${ck[s.id]?'checked':''} aria-label="${esc(tr(s.t))}"><div class="lt"><b>${s.time}</b> · ${esc(tr(s.t))}</div></li>`).join('')}</ul></div>
  <div class="sec"><h3>${t('tasks')}</h3><ul class="list">${w.tasks.map(k=>`<li class="${k.done?'done':''}"><input type="checkbox" data-act="td" data-id="${k.id}" ${k.done?'checked':''} aria-label="${esc(tr(k.t))}"><div class="lt">${esc(tr(k.t))}</div><button class="del" data-act="delT" data-id="${k.id}" aria-label="${t('del')}">×</button></li>`).join('')}</ul>
  <div class="add"><div class="row"><input name="t" placeholder="${t('addTask')}"><button class="btn sm pri" data-act="addT">${t('add')}</button></div></div></div>
@@ -2651,7 +2652,8 @@ function renderPanel(){
  }else{
   panel.removeAttribute('role');panel.removeAttribute('aria-modal');panel.removeAttribute('aria-labelledby');
  }
- if(k==='duyet'){panel.classList.add('wide');if(panel.dataset.bdbFocus!==(panelState.focusId||'')||!panel.querySelector('#bdbHost')){panel.dataset.bdbFocus=panelState.focusId||'';panel.innerHTML=head(RM.work.hex,'MKT',V('Bàn duyệt bài','Post review desk'),V('Bài agent viết sẵn, chỉ đăng khi bạn duyệt','Agent drafts, posted only after you approve'))+`<div class="pb" style="--c:${RM.work.hex}">${panelState.mkt?mktBackButton():''}<div id="bdbHost"></div></div>`;if(window.BanDuyetBai)BanDuyetBai.init({container:panel.querySelector('#bdbHost'),onBadge:setBdbN,focusId:panelState.focusId,tinVideoUrl:CRE_APP,onLamVideo:(b,u)=>{const x=new URL(u);x.searchParams.set('from','academy');openPanel({kind:'cre',view:'app',src:x.toString()})}});else panel.querySelector('#bdbHost').innerHTML='<div class="empty">Chưa tải được ban-duyet-bai.js</div>'}return}
+ const lich=k==='duyet'&&panelState.nhom==='lich';panel.classList.toggle('xwide',lich);
+ if(k==='duyet'){panel.classList.add('wide');const bdbKey=(panelState.focusId||'')+(lich?'|lich':'');if(panel.dataset.bdbFocus!==bdbKey||!panel.querySelector('#bdbHost')){panel.dataset.bdbFocus=bdbKey;panel.innerHTML=head(RM.work.hex,'MKT',lich?V('Lịch đăng','Posting calendar'):V('Bàn duyệt bài','Post review desk'),lich?V('Chọn page, xem và kéo thả để sắp lịch','Pick a page, then drag posts to reschedule'):V('Bài agent viết sẵn, chỉ đăng khi bạn duyệt','Agent drafts, posted only after you approve'))+`<div class="pb" style="--c:${RM.work.hex}">${panelState.mkt?mktBackButton():''}<div id="bdbHost"></div></div>`;if(window.BanDuyetBai)BanDuyetBai.init({container:panel.querySelector('#bdbHost'),onBadge:setBdbN,focusId:panelState.focusId,nhom:lich?'lich':'',tinVideoUrl:CRE_APP,onLamVideo:(b,u)=>{const x=new URL(u);x.searchParams.set('from','academy');openPanel({kind:'cre',view:'app',src:x.toString()})}});else panel.querySelector('#bdbHost').innerHTML='<div class="empty">Chưa tải được ban-duyet-bai.js</div>'}return}
  if(k==='cre'&&panelState.view==='app'){creAppPanel();return}
  delete panel.dataset.cresrc;
  panel.innerHTML=k==='cre'?crePanel():k==='class'||k==='zh'?classPanel():k==='work'?renderMarketingRoom({pages:S.plan.pages,state:panelState,esc,V,reviewCount:BDB_N,adsUrl:MKT_ADS_URL}):k==='workTools'?workPanel():k==='aiHub'?aiHubPanel():k==='health'?healthPanel():k==='news'?newsPanel():k==='fin'?finPanel():k==='bank'?bankPanel():k==='plan'?planPanel():k==='crm'?crmPanel():k==='board'?boardPanel():k==='pomo'?pomoPanel():k==='certs'?certsPanel():k==='acct'?acctPanel():k==='find'?findPanel():settingsPanel();
@@ -2663,6 +2665,7 @@ panel.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA'||b.tagName==='SELECT')return;
  const a=b.dataset.act,st=panelState,c=st&&st.id&&S.classes[st.id],id=b.dataset.id;
  const done=()=>{save();renderPanel();updateTags()};
+ if(a==='openLich'){openPanel({kind:'duyet',nhom:'lich',mkt:st.mkt||(st.kind==='work'?{id:st.campaign,desk:st.desk,edits:st.edits}:undefined)});return}
  if(a==='openDuyet'){openPanel({kind:'duyet',mkt:st.mkt});return}
  if(a.startsWith('mkt')){mktAction(a,b);return}
  if(healthAct(a,b))return;if(newsAct(a,b))return;if(finAct(a,b))return;if(creAct(a,b))return;
