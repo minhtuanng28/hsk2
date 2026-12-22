@@ -325,7 +325,7 @@ Trả về JSON: {"noi_dung": "<bài đã sửa>"}`);
 
 /** Bỏ link lạ AI có thể chèn vào, giới hạn độ dài. */
 function lamSachBai_(s) {
-  return String(s || '').replace(/https?:\/\/\S+/gi, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 3000);
+  return String(s || '').replace(/[ \t]*[–—-]?[ \t]*https?:\/\/\S+/gi, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 3000);
 }
 
 /* ============================ ĐĂNG BÀI ============================ */
