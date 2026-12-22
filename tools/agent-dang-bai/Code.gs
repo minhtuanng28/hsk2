@@ -34,7 +34,7 @@ const CFG = {
 const SHEET = { BAI: 'Bai_dang', PAGE: 'Page', TUYEN: 'Tuyen_bai', RSS: 'Nguon_RSS', TAY: 'Nguon_tay', LOG: 'Log' };
 const COT_BAI = ['id', 'ngay', 'page_key', 'tuyen_id', 'trang_thai', 'tieu_de_nguon', 'link_nguon', 'ten_nguon',
   'kieu_dang', 'noi_dung', 'anh_id', 'gio_dang', 'ghi_chu_sua', 'so_lan_sua', 'fb_post_id', 'fb_link', 'loi', 'cap_nhat',
-  'video_id', 'anh_bia_id', 'thoi_luong', 'ti_le', 'binh_luan'];
+  'video_id', 'anh_bia_id', 'thoi_luong', 'ti_le', 'binh_luan', 'che_do'];
 const COT_PAGE = ['page_key', 'ten_page', 'fb_page_id', 'tat (x)'];
 const COT_TUYEN = ['tuyen_id', 'page_key', 'ten_tuyen', 'gio_tao (0-23)', 'gio_dang (HH:mm)', 'thu_muc_anh (ID Drive)',
   'huong_dan_chon_tin', 'huong_dan_viet', 'tat (x)'];
@@ -44,6 +44,11 @@ const SUA_DUOC = [TT.CHO, TT.DUYET, TT.LOI];
 /* ============================ MẶC ĐỊNH KHI SETUP ============================ */
 
 const PAGE_MAC_DINH = [['IDC', 'Fanpage chính', '227814593759577', '']];
+
+/** Kênh YouTube: cột fb_page_id ghi "yt:<ID kênh>". Script "Repo Crush - YouTube" bên tài khoản chủ kênh lo phần đăng, xem tools/youtube-repo-crush. */
+const KENH_YT = { page: ['RC', 'Repo Crush · YouTube', 'yt:UCXnU1vx4mx7myzJNAF1H8lg', ''], tuyen: ['RC', 'RC', 'Repo tiếng Anh', '', '20:00', '', '', '', ''] };
+const CHE_DO = ['public', 'unlisted', 'private'];
+const laYt_ = p => /^yt:/.test(String((p && p.fb_page_id) || ''));
 
 const TUYEN_MAC_DINH = [
   ['MKT', 'IDC', 'Marketing', 7, '11:30', '',
@@ -131,7 +136,7 @@ function setup() {
 function kiemTra() {
   const out = [];
   out.push('Gemini key: ' + (P_('GEMINI_API_KEY', true) ? 'có' : 'THIẾU'));
-  docPage_().forEach(p => {
+  docPage_().filter(p => !laYt_(p)).forEach(p => {
     try {
       const tok = layPageToken_(p);
       const r = graph_('GET', `/${p.fb_page_id}?fields=name`, tok);
@@ -189,7 +194,7 @@ function taoBaiToiGio_(batDau, boQuaGio) {
   if (!P_('GEMINI_API_KEY', true)) { log_('Chưa có GEMINI_API_KEY, bỏ qua lượt tạo bài'); return; }
   const ngay = homNay_();
   const gio = Number(Utilities.formatDate(new Date(), CFG.TZ, 'H'));
-  const pages = new Set(docPage_().map(p => p.page_key));
+  const pages = new Set(docPage_().filter(p => !laYt_(p)).map(p => p.page_key));   // kênh YouTube chỉ nhận video
   for (const t of docTuyen_()) {
     if (Date.now() - batDau > CFG.NGAN_SACH_MS) { log_('Hết thời gian lượt này, tuyến còn lại sẽ tạo ở lượt sau'); return; }
     if (!pages.has(t.page_key)) continue;
@@ -340,7 +345,8 @@ function lamSachBai_(s) {
 
 function dangBaiDaDuyet() {
   const ngay = homNay_(), gio = Utilities.formatDate(new Date(), CFG.TZ, 'HH:mm');
-  const toiGio = docBai_().filter(b => b.trang_thai === TT.DUYET &&
+  const yt = new Set(docPage_(true).filter(laYt_).map(p => p.page_key));   // phần của script YouTube
+  const toiGio = docBai_().filter(b => b.trang_thai === TT.DUYET && !yt.has(b.page_key) &&
     (b.ngay < ngay || (b.ngay === ngay && String(b.gio_dang) <= gio)));
   const pages = {};
   docPage_().forEach(p => pages[p.page_key] = p);
@@ -378,7 +384,7 @@ function linkRepo_(s) {
  */
 function binhLuanNguon_() {
   const homQua = Utilities.formatDate(new Date(Date.now() - 864e5), CFG.TZ, 'yyyy-MM-dd');
-  const cho = docBai_().filter(b => b.trang_thai === TT.DANG && b.fb_post_id && b.ngay >= homQua && /^https:/.test(String(b.binh_luan || '')));
+  const cho = docBai_().filter(b => b.trang_thai === TT.DANG && b.fb_post_id && !/^yt:/.test(String(b.fb_post_id)) && b.ngay >= homQua && /^https:/.test(String(b.binh_luan || '')));
   if (!cho.length) return;
   const pages = {};
   docPage_().forEach(p => pages[p.page_key] = p);
@@ -497,7 +503,9 @@ function xuLy_(p) {
       return { thong_bao: 'Đã thêm nguồn, agent sẽ ưu tiên dùng ở lần tạo bài tới' };
     }
     case 'tao_lai': {
-      const b = taoMotBai_(timTuyen(p.tuyen_id), homNay_(), true);
+      const t = timTuyen(p.tuyen_id);
+      if (docPage_(true).some(x => x.page_key === t.page_key && laYt_(x))) throw new Error('Kênh YouTube chỉ nhận video gửi từ Tin → Video');
+      const b = taoMotBai_(t, homNay_(), true);
       return { thong_bao: 'Đã tạo bài mới', id: b.id };
     }
     case 'them_video': {
@@ -572,6 +580,8 @@ function kiemNgay_(s) {
 
 function apDungSua_(x, p, t) {
   if (typeof p.noi_dung === 'string' && p.noi_dung.trim()) x.noi_dung = p.noi_dung.trim().slice(0, 3000);
+  if (x.kieu_dang === 'video' && typeof p.tieu_de === 'string' && p.tieu_de.trim()) x.tieu_de_nguon = p.tieu_de.trim().slice(0, 100);
+  if (CHE_DO.includes(p.che_do)) x.che_do = p.che_do;
   if (p.gio_dang) {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.gio_dang)) throw new Error('Giờ đăng dạng HH:mm');
     x.gio_dang = p.gio_dang;
@@ -600,16 +610,17 @@ function tomTat_() {
 function thongTinTuyen_() {
   const pages = {};
   docPage_().forEach(p => pages[p.page_key] = p.ten_page);
+  const yt = new Set(docPage_().filter(laYt_).map(p => p.page_key));
   return docTuyen_().filter(t => pages[t.page_key]).map(t => ({
-    tuyen_id: t.tuyen_id, ten_tuyen: t.ten_tuyen, page_key: t.page_key, ten_page: pages[t.page_key],
+    tuyen_id: t.tuyen_id, ten_tuyen: t.ten_tuyen, page_key: t.page_key, ten_page: pages[t.page_key], kenh: yt.has(t.page_key) ? 'youtube' : 'facebook',
   }));
 }
 
 function danhSach_() {
   const tuan = Utilities.formatDate(new Date(Date.now() - 7 * 864e5), CFG.TZ, 'yyyy-MM-dd');
-  const tenTuyen = {}, tenPage = {};
+  const tenTuyen = {}, tenPage = {}, yt = {};
   docTuyen_(true).forEach(t => tenTuyen[t.tuyen_id] = t.ten_tuyen);
-  docPage_(true).forEach(p => tenPage[p.page_key] = p.ten_page);
+  docPage_(true).forEach(p => { tenPage[p.page_key] = p.ten_page; yt[p.page_key] = laYt_(p); });
   return docBai_()
     .filter(b => [TT.CHO, TT.DUYET, TT.LOI, TT.DANG_DANG].includes(b.trang_thai) || b.ngay >= tuan)
     .reverse()
@@ -618,6 +629,7 @@ function danhSach_() {
       const o = rutGon_(b, [TT.CHO, TT.DUYET].includes(b.trang_thai));
       o.ten_tuyen = tenTuyen[b.tuyen_id] || b.tuyen_id;
       o.ten_page = tenPage[b.page_key] || b.page_key;
+      o.kenh = yt[b.page_key] ? 'youtube' : 'facebook';
       return o;
     });
 }
@@ -625,7 +637,7 @@ function danhSach_() {
 function rutGon_(b, kemAnh) {
   const o = {};
   ['id', 'ngay', 'page_key', 'tuyen_id', 'trang_thai', 'tieu_de_nguon', 'link_nguon', 'ten_nguon', 'kieu_dang',
-    'noi_dung', 'gio_dang', 'so_lan_sua', 'fb_link', 'loi', 'binh_luan'].forEach(k => o[k] = b[k]);
+    'noi_dung', 'gio_dang', 'so_lan_sua', 'fb_link', 'loi', 'binh_luan', 'che_do'].forEach(k => o[k] = b[k]);
   o.co_anh = !!(b.anh_id || b.anh_bia_id);
   if (b.video_id) {
     o.video_xem = 'https://drive.google.com/file/d/' + b.video_id + '/preview';
@@ -780,6 +792,22 @@ function damBaoCotBai_() {
   COT_BAI.forEach((c, i) => { if (!h[i]) s.getRange(1, i + 1).setValue(c).setFontWeight('bold'); });
   // "9:16" phải là chữ, nếu không Google Sheet đổi thành giờ và video dọc không được đăng dạng Reels.
   s.getRange(1, COT_BAI.indexOf('ti_le') + 1, s.getMaxRows(), 1).setNumberFormat('@');
+  themKenhYt_();
+}
+
+/** Thêm kênh Repo Crush vào sheet Page và Tuyen_bai đúng một lần; sau đó bạn sửa, tắt hoặc xoá tuỳ ý. */
+function themKenhYt_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('DA_THEM_RC')) return;
+  withLock_(() => {
+    if (props.getProperty('DA_THEM_RC')) return;
+    if (!docPage_(true).some(p => p.page_key === KENH_YT.page[0])) sh_(SHEET.PAGE).appendRow(KENH_YT.page);
+    if (!docTuyen_(true).some(t => t.tuyen_id === KENH_YT.tuyen[0])) {
+      const s = sh_(SHEET.TUYEN), n = s.getLastRow() + 1;
+      s.getRange(n, 5, 1, 2).setNumberFormat('@'); s.getRange(n, 1, 1, KENH_YT.tuyen.length).setValues([KENH_YT.tuyen]);
+    }
+    props.setProperty('DA_THEM_RC', '1');
+  });
 }
 
 /** "9:16:00" hoặc "09:16" → "9:16"; "16:09" → "16:9". */
@@ -815,7 +843,8 @@ function themVideo_(t, p) {
     catch (e) { log_('Ảnh bìa video: ' + e.message); }
   }
   // Caption viết sẵn (vd do Claude viết) thì giữ nguyên, không gọi Gemini.
-  let noiDung = p.giu_caption ? lamSachBai_(p.caption_goi_y) : '';
+  const yt = docPage_(true).some(x => x.page_key === t.page_key && laYt_(x));
+  let noiDung = p.giu_caption || yt ? lamSachBai_(p.caption_goi_y || p.tieu_de) : '';
   if (!noiDung) try {
     const ra = goiGemini_(`${t.huong_dan_viet}\n${PHONG_CACH}\n${AN_TOAN}\n
 Đây là CAPTION đăng kèm một VIDEO ngắn dạng dọc (Reels), không phải bài viết dài. Ghi đè quy tắc độ dài ở trên: viết 50–140 chữ.
@@ -839,7 +868,7 @@ Trả về JSON: {"noi_dung": "<caption hoàn chỉnh>"}`);
     ten_nguon: String(p.ten_nguon || 'Tin → Video').slice(0, 100), kieu_dang: 'video', noi_dung: noiDung, anh_id: '',
     gio_dang: chuanGio_(p.gio_dang) || t.gio_dang || '11:30', so_lan_sua: 0,
     video_id: vf.getId(), anh_bia_id: biaId, thoi_luong: Math.round(Number(p.thoi_luong) || 0) || '', ti_le: String(p.ti_le || '').slice(0, 8),
-    binh_luan: linkRepo_(p.binh_luan) || linkRepo_(p.link_nguon),
+    binh_luan: linkRepo_(p.binh_luan) || linkRepo_(p.link_nguon), che_do: yt ? (CHE_DO.includes(p.che_do) ? p.che_do : 'public') : '',
   });
   // Tin này đã thành video → bỏ bài chữ cũ để không đăng trùng
   if (p.thay_bai) {

@@ -217,7 +217,7 @@
   ${st.nhom === 'lich' ? lichTuan() : st.nhom === 'nhom' ? '<div class="bdb-csn"></div>' : ds.length ? ds.map(the).join('') : rong()}
 </div>`;
     const csn = st.root.querySelector('.bdb-csn');
-    if (csn && window.ChiaSeNhom) ChiaSeNhom.gan(csn, { bai: baiDangLoc(), dangTai: !st.tuyen.length, toast, anh: anhAnToan, ngay: docNgay });
+    if (csn && window.ChiaSeNhom) ChiaSeNhom.gan(csn, { bai: baiDangLoc().filter(b => b.kenh !== 'youtube'), dangTai: !st.tuyen.length, toast, anh: anhAnToan, ngay: docNgay });
   }
 
   /* ---------------- bảng lịch đăng ---------------- */
@@ -277,7 +277,7 @@
     return `<div class="bdb-nen" data-bdb="dong_lich"><div class="bdb-hop" role="dialog" aria-modal="true" aria-label="Lịch đăng của bài" data-id="${esc(b.id)}">
       <div class="bdb-row" style="flex-wrap:nowrap;align-items:flex-start">${anhAnToan(b.anh) ? `<img alt="" src="${esc(anhAnToan(b.anh))}">` : ''}<div style="flex:1;min-width:0"><b class="bdb-ht">${esc(ten(b))}</b><div class="bdb-chu" style="margin:4px 0 0">${esc(b.ten_page)} · ${esc(b.ten_tuyen)} · ${esc(b.trang_thai)}${b.thoi_luong ? ' · ' + esc(b.thoi_luong) + ' giây' : ''}</div>${w.length ? `<div class="bdb-canh">⚠ Bị ${esc(w.join(' và '))} với bài khác trên page này</div>` : ''}${b.loi ? `<div class="bdb-err">${esc(b.loi)}</div>` : ''}</div></div>
       ${sua ? `<div class="bdb-row"><label>Ngày đăng <input type="date" name="ngay" min="${homNayIso()}" value="${esc(b.ngay)}"></label><label>Giờ đăng <input type="time" name="gio_dang" value="${esc(b.gio_dang)}"></label><button class="bdb-pri" data-bdb="luu_lich">Lưu lịch</button></div>` : `<div class="bdb-chu">${esc(docNgay(b.ngay))} lúc ${esc(b.gio_dang)}</div>`}
-      <div class="bdb-row">${b.trang_thai !== TT.DANG ? `<button data-bdb="mo_bai" data-id="${esc(b.id)}">${b.trang_thai === TT.CHO ? 'Mở để xem và duyệt' : 'Mở bài'}</button>` : ''}${xem ? `<a href="${esc(xem)}" target="_blank" rel="noopener noreferrer">Xem video</a>` : ''}${fb ? `<a href="${esc(fb)}" target="_blank" rel="noopener noreferrer">Xem trên Facebook</a>` : ''}${sua ? '<button class="bdb-danger" data-bdb="bo_lich">Bỏ bài</button>' : ''}<button data-bdb="dong_lich" style="margin-left:auto">Đóng</button></div></div></div>`;
+      <div class="bdb-row">${b.trang_thai !== TT.DANG ? `<button data-bdb="mo_bai" data-id="${esc(b.id)}">${b.trang_thai === TT.CHO ? 'Mở để xem và duyệt' : 'Mở bài'}</button>` : ''}${xem ? `<a href="${esc(xem)}" target="_blank" rel="noopener noreferrer">Xem video</a>` : ''}${fb ? `<a href="${esc(fb)}" target="_blank" rel="noopener noreferrer">Xem trên ${b.kenh === 'youtube' ? 'YouTube' : 'Facebook'}</a>` : ''}${sua ? '<button class="bdb-danger" data-bdb="bo_lich">Bỏ bài</button>' : ''}<button data-bdb="dong_lich" style="margin-left:auto">Đóng</button></div></div></div>`;
   }
 
   /** Dời lịch: hiện ngay trên bảng, máy chủ báo lỗi thì trả về chỗ cũ. */
@@ -293,7 +293,7 @@
 
   function rong() {
     if (st.nhom !== 'can') return `<div class="bdb-empty">Không có bài nào ở mục này.</div>`;
-    const ts = st.tuyen.filter(t => !st.locPage || t.page_key === st.locPage);
+    const ts = st.tuyen.filter(t => t.kenh !== 'youtube').filter(t => !st.locPage || t.page_key === st.locPage);
     return `<div class="bdb-empty">Không có bài nào cần duyệt.<br><br>
       <div class="bdb-row" style="justify-content:center">
         ${ts.map(t => `<button data-bdb="tao_lai" data-tuyen="${esc(t.tuyen_id)}">Tạo bài ${esc(t.ten_tuyen)}${nhieuPage() ? ' · ' + esc(t.ten_page) : ''}</button>`).join('')}
@@ -304,7 +304,7 @@
     return `<div class="bdb-panel" data-form="nguon">
   <b>Thêm nguồn cho agent</b>
   <div class="bdb-row">
-    <label>Tuyến bài <select name="tuyen_id">${st.tuyen.map(t => `<option value="${esc(t.tuyen_id)}">${esc(t.ten_tuyen)}${nhieuPage() ? ' · ' + esc(t.ten_page) : ''}</option>`).join('')}</select></label>
+    <label>Tuyến bài <select name="tuyen_id">${st.tuyen.filter(t => t.kenh !== 'youtube').map(t => `<option value="${esc(t.tuyen_id)}">${esc(t.ten_tuyen)}${nhieuPage() ? ' · ' + esc(t.ten_page) : ''}</option>`).join('')}</select></label>
   </div>
   <input name="link" placeholder="Link bài báo hoặc bài cộng đồng (có thể bỏ trống)">
   <textarea name="ghi_chu" rows="3" placeholder="Bài cộng đồng Facebook: dán nội dung bài vào đây (Facebook chặn đọc tự động). Link báo: có thể ghi chú góc viết mong muốn."></textarea>
@@ -329,12 +329,12 @@
     const nguon = link
       ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(b.tieu_de_nguon || b.ten_nguon)}</a>`
       : esc(b.tieu_de_nguon || b.ten_nguon || '');
-    const laVideo = b.kieu_dang === 'video';
+    const laVideo = b.kieu_dang === 'video', yt = b.kenh === 'youtube';
     const tiLe = b.ti_le === '16:9' ? 'ngang' : b.ti_le === '1:1' ? 'vuong' : '';
     const media = laVideo
       ? `<div class="bdb-vid ${tiLe}" data-vid="${esc(driveXem(b.video_xem))}">${anhAnToan(b.anh) ? `<img alt="Ảnh bìa video" src="${esc(anhAnToan(b.anh))}">` : `<div class="bdb-noimg" style="width:100%">Video trong Drive</div>`}
           ${driveXem(b.video_xem) ? `<button class="bdb-play" data-bdb="xem_video">▶ Xem video</button>` : ''}</div>
-         <div class="bdb-vhint">${b.ti_le === '9:16' && (!b.thoi_luong || +b.thoi_luong <= 90) ? 'Sẽ đăng dạng Reels' : 'Sẽ đăng dạng video thường'}${b.thoi_luong ? ' · ' + esc(b.thoi_luong) + ' giây' : ''}. Video vừa gửi cần Drive xử lý 1–3 phút mới xem được.</div>`
+         <div class="bdb-vhint">${yt ? 'Sẽ đăng lên YouTube' + (b.ti_le === '9:16' && +b.thoi_luong <= 180 ? ' Shorts' : '') : b.ti_le === '9:16' && (!b.thoi_luong || +b.thoi_luong <= 90) ? 'Sẽ đăng dạng Reels' : 'Sẽ đăng dạng video thường'}${b.thoi_luong ? ' · ' + esc(b.thoi_luong) + ' giây' : ''}. Video vừa gửi cần Drive xử lý 1–3 phút mới xem được.</div>`
       : b.kieu_dang === 'link' && link
       ? `<div class="bdb-link"><small>${esc(tenMien(link))}</small><div>${esc(b.tieu_de_nguon)}</div></div>`
       : (b.anh ? `<div class="bdb-media"><img alt="Ảnh bài đăng" src="${esc(anhAnToan(b.anh))}"></div>`
@@ -355,10 +355,11 @@
     <span>${esc(b.ngay)} · ${nguon}</span>
   </div>
   ${b.loi ? `<div class="bdb-err">${esc(b.loi)}</div>` : ''}
-  ${b.trang_thai === TT.DANG_DANG ? `<div class="bdb-warn">Đang gửi lên Facebook. Nếu trạng thái này kéo dài quá 15 phút, hãy kiểm tra trên page xem bài đã lên chưa rồi xử lý trong sheet Bai_dang. Hệ thống không tự đăng lại để tránh đăng trùng.</div>` : ''}
+  ${b.trang_thai === TT.DANG_DANG ? `<div class="bdb-warn">Đang gửi lên ${yt ? 'YouTube' : 'Facebook'}. Nếu trạng thái này kéo dài quá 15 phút, hãy kiểm tra trên ${yt ? 'kênh' : 'page'} xem bài đã lên chưa rồi xử lý trong sheet Bai_dang. Hệ thống không tự đăng lại để tránh đăng trùng.</div>` : ''}
   <div class="bdb-fb">
     <div class="bdb-fb-head"><div class="bdb-av">${esc(String(b.ten_page || 'P').trim().charAt(0).toUpperCase())}</div><div><b>${esc(b.ten_page || 'Fanpage')}</b><small>${b.trang_thai === TT.DANG ? 'Đã đăng' : 'Đăng lúc ' + esc(b.gio_dang) + ' · ' + esc(docNgay(b.ngay))}</small></div></div>
-    ${b.binh_luan ? `<div class="bdb-vhint">💬 ${/^✓/.test(b.binh_luan) ? 'Đã bình luận' : /^✗/.test(b.binh_luan) ? 'Chưa bình luận được' : 'Đăng xong sẽ tự bình luận'}: ${esc(String(b.binh_luan).replace(/^[✓✗…]\s*/, '').replace(/https:\/\//g, '').replace(/\n/g, ' · '))}</div>` : ''}
+    ${b.binh_luan && yt ? `<div class="bdb-vhint">🔗 Link repo sẽ nằm trong mô tả video</div>` : b.binh_luan ? `<div class="bdb-vhint">💬 ${/^✓/.test(b.binh_luan) ? 'Đã bình luận' : /^✗/.test(b.binh_luan) ? 'Chưa bình luận được' : 'Đăng xong sẽ tự bình luận'}: ${esc(String(b.binh_luan).replace(/^[✓✗…]\s*/, '').replace(/https:\/\//g, '').replace(/\n/g, ' · '))}</div>` : ''}
+    ${yt && sua ? `<div style="padding:8px 12px 0"><input name="tieu_de" maxlength="100" aria-label="Tiêu đề trên YouTube" placeholder="Tiêu đề trên YouTube" value="${esc(b.tieu_de_nguon)}"></div>` : ''}
     ${sua ? `<textarea name="noi_dung">${esc(b.noi_dung)}</textarea>` : `<div class="bdb-fb-text">${esc(b.noi_dung)}</div>`}
     ${media}
   </div>
@@ -366,6 +367,7 @@
   <div class="bdb-row">
     ${st.coNgay ? `<label>Ngày đăng <input type="date" name="ngay" min="${homNayIso()}" value="${esc(b.ngay)}"></label>` : ''}
     <label>Giờ đăng <input type="time" name="gio_dang" value="${esc(b.gio_dang)}"></label>
+    ${yt ? `<label>Chế độ <select name="che_do">${[['public', 'Công khai'], ['unlisted', 'Ai có link mới xem'], ['private', 'Riêng tư']].map(([k, x]) => `<option value="${k}" ${k === (b.che_do || 'private') ? 'selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
     ${laVideo ? `<input type="hidden" name="kieu_dang" value="video">` : `<label>Kiểu <select name="kieu_dang">
       <option value="anh" ${b.kieu_dang !== 'link' ? 'selected' : ''}>Chỉ ảnh</option>
       ${link && !/facebook\.com|fb\.com/i.test(link) ? `<option value="link" ${b.kieu_dang === 'link' ? 'selected' : ''}>Kèm link báo</option>` : ''}
@@ -373,16 +375,16 @@
     <button data-bdb="doi_anh">Đổi ảnh</button>
     <button class="bdb-mkv" data-bdb="lam_video" title="Tin → Video tự đọc báo, viết lời, đọc giọng, dựng video rồi gửi lại đây chờ duyệt"${st.dangLam[b.id] ? ' disabled' : ''}>${st.dangLam[b.id] ? '⏳ Đang dựng video…' : '🎬 Làm video'}</button>`}
   </div>
-  <div class="bdb-row">
+  ${yt ? '' : `<div class="bdb-row">
     <input name="ghi_chu" style="flex:1;min-width:200px" placeholder="Muốn AI sửa gì? VD: ngắn hơn, mở bài mạnh hơn, nhấn vào lãi suất">
     <button data-bdb="sua_ai">AI viết lại${b.so_lan_sua ? ' (' + esc(b.so_lan_sua) + ')' : ''}</button>
-  </div>
+  </div>`}
   <div class="bdb-row">
     ${b.trang_thai === TT.DUYET
         ? `<button data-bdb="luu">Lưu thay đổi</button><button data-bdb="huy_duyet">Huỷ duyệt</button>`
         : `<button class="bdb-pri" data-bdb="duyet">Duyệt</button><button data-bdb="luu">Lưu nháp</button>`}
     <button class="bdb-danger" data-bdb="bo">Bỏ bài</button>
-  </div>` : (safeUrl(b.fb_link) ? `<div class="bdb-row"><a href="${esc(safeUrl(b.fb_link))}" target="_blank" rel="noopener noreferrer">Xem bài trên Facebook</a></div>` : '')}
+  </div>` : (safeUrl(b.fb_link) ? `<div class="bdb-row"><a href="${esc(safeUrl(b.fb_link))}" target="_blank" rel="noopener noreferrer">${yt ? 'Xem trên YouTube' : 'Xem bài trên Facebook'}</a></div>` : '')}
 </div>`;
   }
 
@@ -500,6 +502,7 @@
         data.noi_dung = giaTri(card, 'noi_dung');
         data.gio_dang = giaTri(card, 'gio_dang');
         data.kieu_dang = giaTri(card, 'kieu_dang');
+        if (card.querySelector('[name=che_do]')) { data.che_do = giaTri(card, 'che_do'); data.tieu_de = giaTri(card, 'tieu_de').trim(); if (act === 'duyet' && !data.tieu_de) { toast('Video YouTube cần tiêu đề', { loai: 'loi' }); return; } }
         if (st.coNgay && act !== 'sua_ai') {
           data.ngay = giaTri(card, 'ngay');
           if (!data.ngay) { toast('Chọn ngày đăng trước đã', { loai: 'loi' }); return; }
@@ -510,7 +513,7 @@
         if (!data.ghi_chu) { toast('Gõ yêu cầu sửa vào ô bên cạnh trước đã', { loai: 'loi' }); return; }
       }
       if (act === 'duyet' && !(data.noi_dung || '').trim()) { toast('Nội dung đang trống', { loai: 'loi' }); return; }
-      if (act === 'duyet' && quaGio(data.ngay || (st.bai.find(x => x.id === id) || {}).ngay, data.gio_dang) && !window.confirm('Giờ đăng này đã qua. Duyệt thì bài sẽ lên page trong khoảng 15 phút. Tiếp tục?')) return;
+      if (act === 'duyet' && quaGio(data.ngay || (st.bai.find(x => x.id === id) || {}).ngay, data.gio_dang) && !window.confirm('Giờ đăng này đã qua. Duyệt thì bài sẽ được đăng trong khoảng 15 phút. Tiếp tục?')) return;
     }
 
     const vung = card || st.root.querySelector('.bdb');
