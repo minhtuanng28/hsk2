@@ -11,12 +11,20 @@ function doPost(e) {
     const r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_WEB_KEY, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: String(req.idToken || '') }), muteHttpExceptions: true });
     const u = r.getResponseCode() === 200 ? (JSON.parse(r.getContentText()).users || [])[0] : null;
     if (!u || u.localId !== uid_()) return json_({ error: 'auth', msg: 'Phiên đăng nhập không hợp lệ hoặc không phải chủ tài khoản.' });
+    if (req.action === 'pull') return json_(pullNow_());
     const c = CacheService.getScriptCache(), hk = 'doc' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHH'), n = +(c.get(hk) || 0);
     if (n >= 60) return json_({ error: 'rate', msg: 'Đã hỏi nhiều trong giờ này, thử lại sau ít phút nhé.' });
     c.put(hk, String(n + 1), 3700);
     if (req.action === 'chat') return json_(doctorChat_(req.messages || []));
     return json_({ error: 'action' });
   } catch (err) { return json_({ error: 'server', msg: String(err.message || err).slice(0, 200) }); }
+}
+/* App Sức khoẻ gọi khi mở app hoặc bấm giờ đồng bộ: kéo ngay 3 ngày gần nhất. */
+function pullNow_() {
+  if (sincePull_() > 60e3) pull(3);
+  const H = readAcad_().health || { days: {} }, k = key_(new Date()), ok = hasNight_((H.days || {})[k]);
+  if (ok) PropertiesService.getScriptProperties().deleteProperty('AM_WAIT');
+  return { ok: true, night: ok, auto: H.auto || {} };
 }
 const DOCTOR_SYS = [
   'Bạn là "Bác sĩ AI" trong app sức khoẻ cá nhân của Tuấn (nam, sống ở TP.HCM, làm marketing, hay bơi và chạy bộ sau giờ làm).',

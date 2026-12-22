@@ -115,7 +115,9 @@ function briefPm_(H) {
 function am() {
   try { pull(); } catch (e) { console.log(e.message); }
   const a = readAcad_(), H = a.health || { days: {} };
-  let msg = briefAm_(H);
+  const k = dk_(new Date()), ok = hasNight_(H.days && H.days[k]), sp = PropertiesService.getScriptProperties();
+  if (ok) sp.deleteProperty('AM_WAIT'); else sp.setProperty('AM_WAIT', k);
+  let msg = ok ? briefAm_(H) : (H.auto || {}).err ? 'Chưa kéo được số: ' + H.auto.err : 'Đồng hồ chưa đẩy số đêm qua lên Google. Mở app Google Health (Fitbit) cho đồng bộ xong, số sẽ tự về đây.';
   if (measDue(H, new Date(), dk_)) msg += ' 📏 Hôm nay đo cân & vòng eo nhé (Cơ thể → Đo hàng tháng).';
   push_('🌅 Sức khoẻ sáng nay', msg, 'health', a);
 }

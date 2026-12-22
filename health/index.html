@@ -101,7 +101,7 @@ const ago=i=>{const x=new Date();x.setDate(x.getDate()-i);return x};
 const hm=m=>m==null?'–':Math.floor(m/60)+'h'+String(Math.round(m%60)).padStart(2,'0');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
-let A={},H={days:{}},fb=null,user=null,ref=null,tab=new URLSearchParams(location.search).get('tab')||'today',range=7,lastSync=0;
+let A={},H={days:{}},fb=null,user=null,ref=null,tab=new URLSearchParams(location.search).get('tab')||'today',range=7,lastSync=0,pulling=false,lastTry=0;
 try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c&&c.acad){A=c.acad;H=A.health||{days:{}};lastSync=c.at||0}}catch(e){}
 
 /* ===== giáo án dùng chung (giống Plan.gs) ===== */
@@ -172,9 +172,11 @@ function lineChart(key,col,fmt,n){const s=series(key,n),b=base(key,30),v=s.map(p
 function avgDelta(arr,prev){const a=arr.filter(v=>v!=null),b=prev.filter(v=>v!=null);const m=a.length?a.reduce((s,v)=>s+v,0)/a.length:null,pm=b.length?b.reduce((s,v)=>s+v,0)/b.length:null;return{m,d:m!=null&&pm!=null?m-pm:null}}
 
 /* ===== màn hình ===== */
+function noDataMsg(){const a=H.auto||{};if(pulling)return 'Đang kéo số mới từ Google Health…';if(a.err)return 'Chưa kéo được số: '+a.err;
+ return 'Đồng hồ chưa đẩy số đêm qua lên Google'+(a.last?' (kiểm tra lúc '+new Date(a.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+')':'')+'. Mở app Google Health cho đồng bộ xong, rồi bấm giờ ở góc trên để kéo lại.'}
 function vToday(){const d=day(0),r=recoveryOf(0),ss=sleepScore(d),stn=strainOf(d),s=stressOf(d),e=energyNow(),c=coach(),Z=zones(),h=new Date().getHours();
  const sleepD=d.sleepMin?d:null;
- let ins='';if(r){ins=r.v>=75?'Cơ thể hồi phục tốt. Hôm nay hợp để tập chất lượng và dồn việc khó vào buổi sáng.':r.v>=55?'Hồi phục ở mức vừa. Giữ nhịp đều, tập vừa sức và ngủ đúng giờ tối nay.':'Cơ thể cần hồi phục. Ưu tiên việc nhẹ, uống đủ nước, tập nhẹ hoặc nghỉ.';if(d.sleepMin&&d.sleepMin<390)ins+=' Đêm qua ngủ ít ('+hm(d.sleepMin)+').'}else ins='Chưa có số liệu hôm nay. Dữ liệu tự kéo lúc 9h · 17h · 21h.';
+ let ins='';if(r){ins=r.v>=75?'Cơ thể hồi phục tốt. Hôm nay hợp để tập chất lượng và dồn việc khó vào buổi sáng.':r.v>=55?'Hồi phục ở mức vừa. Giữ nhịp đều, tập vừa sức và ngủ đúng giờ tối nay.':'Cơ thể cần hồi phục. Ưu tiên việc nhẹ, uống đủ nước, tập nhẹ hoặc nghỉ.';if(d.sleepMin&&d.sleepMin<390)ins+=' Đêm qua ngủ ít ('+hm(d.sleepMin)+').'}else ins=noDataMsg();
  const stressBars=s?Array.from({length:17},(_,i)=>{const p=s.pts.find(x=>x.h===i+7);return `<i title="${i+7}h" style="height:${p&&p.v!=null?Math.max(8,p.v):p&&p.act?100:6}%;background:${p&&p.act?'repeating-linear-gradient(45deg,#ff9f0a 0 3px,transparent 3px 6px)':stressCol(p&&p.v)};opacity:${p?1:.25}"></i>`}).join(''):'';
  const wk=series('azm',7).reduce((a,p)=>a+(p.v||0),0),goalSteps=(H.cfg&&H.cfg.goalSteps)||8000,stT=(d.deep||0)+(d.rem||0)+(d.light||0)+(d.awake||0)||1;
  const exs=[];[0,1].forEach(i=>(day(i).ex||[]).slice().reverse().forEach(x=>exs.push([i,x])));
@@ -208,7 +210,7 @@ function vDoc(){const a=docLoad();return `<div class="chat" id="chat">${a.length
 function vMe(){const p=prof(),pi=planInfo(H,new Date()),w=H.weekly,m=(H.meas||[]).slice(-1)[0],tok=localStorage.getItem('health-push-tok'),pushOn=tok&&window.Notification&&Notification.permission==='granted';
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  let wkGrid='';if(pi&&!pi.over&&pi.wk>=0){const st=new Date(H.tplan.start+'T12:00:00');wkGrid='<div class="wk">'+[1,3,5,0].map(g=>{const x=new Date(st);x.setDate(st.getDate()+pi.wk*7+(g===0?6:g-1));const ok=planDone(H,x),it=K(x)===K(new Date());return `<i class="${ok?'ok':''} ${it?'today':''}">${['CN','T2','','T4','','T6'][g]} ${ok?'✓':TPL8[g].type==='swim'?'🏊':'🏃'}</i>`}).join('')+'</div>'}
- return `<div class="card"><h3>Tài khoản</h3><div class="list"><div><span>Google</span><b>${esc(user?user.email:'Chưa đăng nhập')}</b></div><div><span>Đồng bộ lần cuối</span><b>${H.auto&&H.auto.last?new Date(H.auto.last).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'–'}</b></div><div><span>Nguồn</span><b>Google Health · Fitbit</b></div></div></div>
+ return `<div class="card"><h3>Tài khoản</h3><div class="list"><div><span>Google</span><b>${esc(user?user.email:'Chưa đăng nhập')}</b></div><div><span>Đồng bộ lần cuối</span><b>${H.auto&&H.auto.last?new Date(H.auto.last).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'–'}</b></div><div><span>Đồng hồ có số tới</span><b>${H.auto&&H.auto.dev?new Date(H.auto.dev).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'–'}</b></div><div><span>Nguồn</span><b>Google Health · Fitbit</b></div></div></div>
  <div class="card"><h3>Thông báo</h3><p class="note" style="margin:0 0 10px">8:30 bản tin · 9h sức khoẻ · 17h gợi ý tập · 21h tổng kết · CN 20h báo cáo tuần.</p>${pushOn?'<b style="color:var(--rec)">✓ Đã bật trên máy này</b>':ios&&!standalone?'<p class="note">Trên iPhone: bấm Chia sẻ → Thêm vào MH chính, mở app từ biểu tượng rồi bật ở đây (iOS 16.4+).</p>':`<button class="btn pri full" id="pushOn">🔔 Bật thông báo trên máy này</button>`}</div>
  ${pi&&!pi.over?`<div class="card"><h3>Giáo án 8 tuần <span>${pi.wk<0?'sắp bắt đầu':'Tuần '+(pi.wk+1)+'/8'}</span></h3>${wkGrid}<p class="note" style="margin:8px 0 0">T2 chạy nền · T4 bơi kỹ thuật · T6 chạy chất lượng · CN bơi dài. Tuần 8 kiểm tra 5 km & 1.500m.</p></div>`:''}
  ${w?`<div class="card"><h3>Báo cáo tuần <span>${esc(w.end.slice(8)+'/'+w.end.slice(5,7))} · ${w.score}/100</span></h3><b>${esc(w.title)}</b><ul style="margin:6px 0;padding-left:18px;font-size:13.5px">${w.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p style="margin:0;font-size:13.5px">🎯 ${esc(w.goal)}</p></div>`:''}
@@ -218,7 +220,7 @@ function vMe(){const p=prof(),pi=planInfo(H,new Date()),w=H.weekly,m=(H.meas||[]
  <p class="note">Số liệu là ước tính từ đồng hồ, chỉ để theo dõi thói quen. Stress ước tính từ nhịp tim lúc ngồi yên so với nhịp nghỉ của bạn; Năng lượng = hồi phục buổi sáng trừ gắng sức và stress trong ngày.</p>`}
 function render(){const h=new Date().getHours(),p=prof();$('#hello').textContent=(h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối')+', Tuấn';
  $('#today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'numeric'});
- $('#sync').innerHTML=H.auto&&H.auto.last?`<i style="background:${Date.now()-H.auto.last<13*3600e3?'var(--ok)':'var(--warn)'}"></i>${new Date(H.auto.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}`:'';
+ $('#sync').innerHTML=H.auto&&H.auto.last?`<i style="background:${Date.now()-H.auto.last<13*3600e3?'var(--ok)':'var(--warn)'}"></i>${pulling?'đang kéo…':new Date(H.auto.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ↻'}`:'';
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  $('#view').innerHTML=tab==='trend'?vTrend():tab==='doc'?vDoc():tab==='me'?vMe():vToday();$('#composer').hidden=tab!=='doc';
  if(tab==='doc'){const c=$('#chat');requestAnimationFrame(()=>scrollTo(0,document.body.scrollHeight))}}
@@ -259,16 +261,25 @@ async function pushEnable(){try{if(!user){toast('Cần đăng nhập trước');
   acad.updatedAt=Math.max(Date.now(),(acad.updatedAt||0)+1);st.acad=acad;st.updated=Math.max(Date.now(),(st.updated||0)+1);tx.set(ref,{s:JSON.stringify(st),v:1,updated:fb.fs.serverTimestamp()},{merge:true})});
  localStorage.setItem('health-push-tok',tk);reg.showNotification('Sức khoẻ · đã bật thông báo',{body:'Bắp sẽ báo lúc 8:30 · 9h · 17h · 21h 🐱',icon:'icon-192.png',tag:'h-test'});toast('Đã bật thông báo trên '+ua);render()}
  catch(e){toast('Bật thông báo lỗi: '+String(e&&e.message||e).slice(0,80))}}
+/* ===== kéo số ngay (không chờ lịch) ===== */
+async function pullNow(manual){if(pulling)return;if(!user){if(manual)toast('Cần đăng nhập Google trước');return}
+ if(!manual&&(document.hidden||Date.now()-lastTry<10*60e3||Date.now()-((H.auto||{}).last||0)<15*60e3))return;
+ lastTry=Date.now();pulling=true;if(tab!=='doc')render();let msg='';
+ try{const r=await fetch(DOC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({idToken:await user.getIdToken(),action:'pull'})}),j=await r.json();
+  msg=!j.ok?'Chưa kéo được: '+(j.msg||j.error||'lỗi'):(j.auto||{}).err?'Google Health báo lỗi: '+j.auto.err:j.night?'Đã cập nhật số mới':'Google vẫn chưa có số đêm qua. Mở app Google Health để đồng bộ.'}
+ catch(e){msg='Không kết nối được, thử lại sau.'}
+ pulling=false;if(tab!=='doc')render();if(manual)toast(msg)}
+$('#sync').style.cursor='pointer';$('#sync').addEventListener('click',()=>pullNow(true));
 /* ===== Firebase ===== */
 function adopt(st){const a=st&&st.acad;if(!a||a.v!==1)return;A=a;H=a.health||{days:{}};H.days=H.days||{};try{localStorage.setItem(LS,JSON.stringify({acad:{health:H,push:a.push},at:Date.now()}))}catch(e){}render()}
 if(H.days&&Object.keys(H.days).length){$('#gate').hidden=true;render()}
 (async()=>{try{const b='https://www.gstatic.com/firebasejs/13.3.0/';const [app,auth,fs]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
  const a=app.initializeApp(FBCFG);fb={auth,fs,app:a,A:auth.getAuth(a),D:fs.getFirestore(a)};let unsub=null;
- auth.onAuthStateChanged(fb.A,u=>{user=u;if(unsub){unsub();unsub=null}if(u){ref=fs.doc(fb.D,'users',u.uid);$('#gate').hidden=true;unsub=fs.onSnapshot(ref,sn=>{const dd=sn.data()||{};try{adopt(dd.s?JSON.parse(dd.s):null)}catch(e){}},()=>{});render()}else{ref=null;if(!(H.days&&Object.keys(H.days).length))$('#gate').hidden=false;render()}});
+ auth.onAuthStateChanged(fb.A,u=>{user=u;if(unsub){unsub();unsub=null}if(u){ref=fs.doc(fb.D,'users',u.uid);$('#gate').hidden=true;unsub=fs.onSnapshot(ref,sn=>{const dd=sn.data()||{};try{adopt(dd.s?JSON.parse(dd.s):null)}catch(e){}if(!sn.metadata.fromCache)pullNow()},()=>{});render()}else{ref=null;if(!(H.days&&Object.keys(H.days).length))$('#gate').hidden=false;render()}});
  $('#signin').onclick=()=>auth.signInWithPopup(fb.A,new auth.GoogleAuthProvider()).catch(e=>{if(/popup/.test(e.code||''))auth.signInWithRedirect(fb.A,new auth.GoogleAuthProvider());else $('#gateMsg').textContent='Đăng nhập lỗi: '+(e.code||e)})}
  catch(e){$('#gateMsg').textContent='Không tải được Firebase, kiểm tra mạng.'}})();
 setInterval(()=>{if(!document.hidden&&tab==='today')render()},5*60e3);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();pullNow()}});
 render();
 </script>
 </body>

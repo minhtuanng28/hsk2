@@ -1,5 +1,6 @@
 /**
- * Học viện · tự kéo số sức khoẻ từ Google Health lúc 9h và 21h mỗi ngày.
+ * Học viện · tự kéo số sức khoẻ từ Google Health: đủ 30 ngày lúc 9h · 17h · 21h, và 3 ngày gần nhất mỗi 30 phút (6h–23h)
+ * vì đồng hồ thường đẩy số lên Google muộn hơn giờ kéo.
  * Ghi vào đúng tài liệu Firestore mà app Học viện / HSK đang dùng (users/{UID}, trường s → acad.health).
  * Chạy 1 lần hàm setup() để tạo lịch; chạy pull() để thử ngay.
  */
@@ -11,6 +12,7 @@ function setup() {
   ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
   [['am', 9, 0], ['coach', 17, 0], ['pm', 21, 0], ['newsPush', 8, 30]].forEach(([f, h, m]) => ScriptApp.newTrigger(f).timeBased().atHour(h).nearMinute(m).everyDays(1).inTimezone(TZ).create());
+  ScriptApp.newTrigger('sync').timeBased().everyMinutes(30).create();
   ScriptApp.newTrigger('weekly').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(20).nearMinute(0).inTimezone(TZ).create();
   try { pull(); } catch (e) { console.log('pull: ' + e.message); }
   try { news(); } catch (e) { console.log('news: ' + e.message); }
@@ -44,7 +46,7 @@ function healthCallback(e) {
   CacheService.getScriptCache().put('htok', j.access_token, 3000);
   let msg = '';
   try { pull(); msg = 'Đã kéo dữ liệu vào Học viện.'; } catch (err) { msg = 'Kéo thử lỗi: ' + err.message; }
-  return HtmlService.createHtmlOutput('<div style="font:16px system-ui;padding:24px"><h2>✅ Đã nối Google Health với Học viện</h2><p>' + msg + '</p><p>Từ giờ script tự kéo số lúc 9h và 21h. Có thể đóng tab này.</p></div>');
+  return HtmlService.createHtmlOutput('<div style="font:16px system-ui;padding:24px"><h2>✅ Đã nối Google Health với Học viện</h2><p>' + msg + '</p><p>Từ giờ script tự kéo số mỗi 30 phút. Có thể đóng tab này.</p></div>');
 }
 function hTok_() {
   const c = CacheService.getScriptCache(), t = c.get('htok'); if (t) return t;
@@ -78,50 +80,77 @@ function deepNum_(o, re) {
   return f;
 }
 
-function pull() {
-  const DAYS = 30, now = new Date(), start = new Date(now.getTime() - (DAYS - 1) * 864e5), end = new Date(now.getTime() + 864e5);
+/* Khoá để lịch tự động và nút "kéo ngay" trong app không chạy chồng nhau. */
+function pull(n) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(90e3)) throw new Error('Đang có lượt kéo khác, thử lại sau');
+  try { pull_(typeof n === 'number' ? n : 30); PropertiesService.getScriptProperties().setProperty('LAST_PULL', String(Date.now())); }
+  finally { lock.releaseLock(); }
+}
+const sincePull_ = () => Date.now() - (+PropertiesService.getScriptProperties().getProperty('LAST_PULL') || 0);
+/* 30 phút/lần: lấy bù số mà đồng hồ đồng bộ muộn; nếu bản tin 9h chưa có số thì gửi lại khi số về. */
+function sync() {
+  const h = +Utilities.formatDate(new Date(), TZ, 'H');
+  if (h < 6 || h >= 23 || sincePull_() < 10 * 60e3) return;
+  pull(3);
+  const p = PropertiesService.getScriptProperties(), k = key_(new Date());
+  if (p.getProperty('AM_WAIT') !== k || h >= 14) return;
+  const a = readAcad_(), H = a.health || { days: {} };
+  if (!hasNight_(H.days[k])) return;
+  p.deleteProperty('AM_WAIT');
+  push_('🌅 Sức khoẻ sáng nay', briefAm_(H), 'health', a);
+}
+const hasNight_ = d => !!(d && (d.sleepMin || d.hrv || d.rhr));
+
+function pull_(DAYS) {
+  const now = new Date(), start = new Date(now.getTime() - (DAYS - 1) * 864e5), end = new Date(now.getTime() + 864e5);
   const days = {}, errs = [], peek = {}, day = k => days[k] || (days[k] = {});
   const range = { start: civ_(start), end: civ_(end) };
   const tryIt = (name, fn) => { try { fn(); } catch (e) { errs.push(name + ': ' + e.message); } };
   try { hTok_(); } catch (e) { save_({}, [e.message]); console.log(e.message); return; }
   const num = (o, keys, re) => { for (const k of keys) if (o && o[k] != null && !isNaN(+o[k])) return +o[k]; return re ? deepNum_(o, re) : null; };
+  let dev = 0; // thời điểm có nhịp tim mới nhất = lần cuối đồng hồ thật sự đẩy số lên Google
+  const rollAll = type => { let a = [], tok = '', n = 0; do { const j = call_(type + '/dataPoints:dailyRollUp', Object.assign({ range, windowSizeDays: 1 }, tok ? { pageToken: tok } : {})); a = a.concat(j.rollupDataPoints || []); tok = j.nextPageToken || ''; } while (tok && ++n < 5); return a; };
   const roll = (type, out, keys, re, f) => tryIt(out, () => {
-    const j = call_(type + '/dataPoints:dailyRollUp', { range, windowSizeDays: 1 }), a = j.rollupDataPoints || [];
+    const a = rollAll(type);
     if (a[0]) peek[out] = JSON.stringify(a[0]).slice(0, 260);
     a.forEach(p => { const k = civKey_(p.civilStartTime); if (!k) return; const inner = Object.keys(p).filter(x => !/civil|time|interval/i.test(x)).map(x => p[x])[0] || p; const v = num(inner, keys, re); if (v != null) day(k)[out] = f ? f(v) : Math.round(v); });
   });
   roll('steps', 'steps', ['countSum', 'count'], /count|sum|value/i);
   tryIt('azm', () => {
-    const j = call_('active-zone-minutes/dataPoints:dailyRollUp', { range, windowSizeDays: 1 }), a = j.rollupDataPoints || [];
+    const a = rollAll('active-zone-minutes');
     a.forEach(p => { const k = civKey_(p.civilStartTime), o = p.activeZoneMinutes || {}; if (!k) return;
       const fb = +o.sumInFatBurnHeartZone || 0, ca = +o.sumInCardioHeartZone || 0, pk = +o.sumInPeakHeartZone || 0;
       day(k).azm = Math.round(fb + 2 * (ca + pk)); day(k).hz = { l: Math.round(fb), m: Math.round(ca), p: Math.round(pk) }; });
   });
   roll('total-calories', 'cal', ['kcalSum', 'caloriesKcalSum'], /kcal|calor|sum|value/i);
   roll('weight', 'wt', ['weightGramsAvg', 'weightGramsLast', 'weightGrams'], /weight|grams|avg|mean/i, v => Math.round(v / 100) / 10);
+  /* Số theo giờ: lấy lại cả 2 hôm trước, vì phần đồng bộ sau 21h trước đây bị mất luôn. */
+  const today = key_(now), h0 = new Date(new Date(today + 'T00:00:00+07:00').getTime() - 2 * 864e5);
+  const hours = type => call_(type + '/dataPoints:rollUp', { range: { startTime: h0.toISOString(), endTime: now.toISOString() }, windowSize: '3600s' }).rollupDataPoints || [];
+  const slot = (box, t, fill) => { const k = key_(t); return box[k] || (box[k] = new Array(24).fill(fill)); };
   tryIt('hourly', () => {
-    const st = new Date(key_(now) + 'T00:00:00+07:00'), arr = new Array(24).fill(0);
-    const j = call_('steps/dataPoints:rollUp', { range: { startTime: st.toISOString(), endTime: now.toISOString() }, windowSize: '3600s' });
-    (j.rollupDataPoints || []).forEach(p => { const h = +Utilities.formatDate(new Date(p.startTime), TZ, 'H'); arr[h] = Math.round(+((p.steps || {}).countSum) || 0); });
-    day(key_(now)).hourly = arr;
+    const box = {}; slot(box, now, 0);
+    hours('steps').forEach(p => { const t = new Date(p.startTime); slot(box, t, 0)[+Utilities.formatDate(t, TZ, 'H')] = Math.round(+((p.steps || {}).countSum) || 0); });
+    Object.keys(box).forEach(k => { day(k).hourly = box[k]; });
   });
   tryIt('hrH', () => {
-    const st = new Date(key_(now) + 'T00:00:00+07:00'), arr = new Array(24).fill(null);
-    const j = call_('heart-rate/dataPoints:rollUp', { range: { startTime: st.toISOString(), endTime: now.toISOString() }, windowSize: '3600s' });
-    (j.rollupDataPoints || []).forEach(p => { const h = +Utilities.formatDate(new Date(p.startTime), TZ, 'H');
+    const box = {};
+    hours('heart-rate').forEach(p => { const t = new Date(p.startTime);
       const k = Object.keys(p).find(x => !/time|interval|civil/i.test(x)), o = (k && p[k]) || {};
       const v = +(o.beatsPerMinuteAvg || o.avgBeatsPerMinute || o.beatsPerMinuteMean || deepNum_(o, /avg|mean|average/i) || 0);
-      if (v > 30 && v < 220) arr[h] = Math.round(v); });
-    if (arr.some(x => x)) day(key_(now)).hrH = arr;
+      if (v > 30 && v < 220) { slot(box, t, null)[+Utilities.formatDate(t, TZ, 'H')] = Math.round(v); dev = Math.max(dev, Math.min(now.getTime(), t.getTime() + 36e5)); } });
+    Object.keys(box).forEach(k => { day(k).hrH = box[k]; });
   });
   tryIt('sleep', () => {
     const f = encodeURIComponent('sleep.interval.civil_end_time >= "' + key_(start) + '" AND sleep.interval.civil_end_time < "' + key_(end) + '"');
-    let pageToken = '', n = 0;
+    let pageToken = '', n = 0; const best = {};
     do {
       const j = call_('sleep/dataPoints:reconcile?pageSize=25&filter=' + f + (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''));
       (j.dataPoints || []).forEach(dp => {
         const s = dp.sleep; if (!s || !s.interval || (s.metadata && s.metadata.mainSleep === false)) return;
-        const d = day(key_(new Date(s.interval.endTime))), sm = s.summary || {};
+        const k = key_(new Date(s.interval.endTime)), d = day(k), sm = s.summary || {};
+        if ((+sm.minutesAsleep || 0) < (best[k] || 0)) return; best[k] = +sm.minutesAsleep || 0; // nhiều giấc/ngày: giữ giấc dài nhất
         d.sleepMin = +sm.minutesAsleep || 0; d.inBed = +sm.minutesInSleepPeriod || 0; d.toSleep = +sm.minutesToFallAsleep || 0;
         d.bed = hm_(s.interval.startTime); d.wake = hm_(s.interval.endTime);
         (sm.stagesSummary || []).forEach(st => { const t = String(st.type || '').toLowerCase(); if (['deep', 'rem', 'light', 'awake'].includes(t)) d[t] = +st.minutes || 0; });
@@ -161,12 +190,12 @@ function pull() {
   Object.keys(days).forEach(k => { if (days[k].ex) days[k].ex.sort((a, b) => a.s < b.s ? -1 : 1); });
   const stamp = Date.now();
   Object.keys(days).forEach(k => { days[k].src = 'auto'; days[k].at = stamp; });
-  save_(days, errs);
+  save_(days, errs, dev);
   console.log(JSON.stringify({ n: Object.keys(days).length, errs }));
   // không ghi số liệu sức khoẻ vào log (riêng tư)
 }
 
-function save_(days, errs) {
+function save_(days, errs, dev) {
   const url = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/users/' + uid_();
   const head = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -178,7 +207,7 @@ function save_(days, errs) {
     const H = acad.health = acad.health || {};
     H.days = H.days || {};
     Object.keys(days).forEach(k => { H.days[k] = Object.assign({}, H.days[k] || {}, days[k]); });
-    H.auto = { last: Date.now(), err: (!Object.keys(days).length && errs.length) ? errs[0].slice(0, 120) : '', errs: errs.map(e => e.slice(0, 90)).slice(0, 12) };
+    H.auto = { dev: Math.max(dev || 0, (H.auto || {}).dev || 0), last: Date.now(), err: (!Object.keys(days).length && errs.length) ? errs[0].slice(0, 120) : '', errs: errs.map(e => e.slice(0, 90)).slice(0, 12) };
     Object.keys(H.days).sort().slice(0, -45).forEach(k => delete H.days[k]);
     acad.updatedAt = Math.max(Date.now(), (acad.updatedAt || 0) + 1);
     st.acad = acad; st.updated = Math.max(Date.now(), (st.updated || 0) + 1);
