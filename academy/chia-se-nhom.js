@@ -5,7 +5,7 @@
  */
 (function () {
   'use strict';
-  const LS = 'csn_v1', NGAY = 864e5, NGHI = 3, TOI_DA = 3;
+  const LS = 'csn_v1', NGAY = 864e5, NGHI = 3, TOI_DA = 3, CHO_AI = 25000;
   const CHU_DE = { ai: 'AI, vibe code', mkt: 'Marketing', ads: 'Quảng cáo', bds: 'Bất động sản' };
   // Số liệu và nội quy đọc trên trang Giới thiệu của từng nhóm ngày 22/12/2026.
   const G = (slug, ten, cd, tv, bai, luat, them) => Object.assign({ id: slug, url: 'https://www.facebook.com/groups/' + slug, ten, cd, tv, bai, luat, vao: false, tag: '', linkBl: false }, them);
@@ -99,8 +99,10 @@ ${String(b.noi_dung).slice(0, 2500)}`;
     const gem = async () => {
       let loi = null;
       for (const m of models) {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': s.geminiKey }, body: JSON.stringify(body) });
-        const j = await r.json().catch(() => ({})); if (r.ok && j.candidates) return j; loi = new M.AiError((j.error && j.error.message || 'HTTP ' + r.status).slice(0, 160), r.status);
+        const ac = new AbortController(), hen = setTimeout(() => ac.abort(), CHO_AI); let r, j;
+        try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': s.geminiKey }, body: JSON.stringify(body), signal: ac.signal }); j = await r.json().catch(e => { if (ac.signal.aborted) throw e; return {}; }); }
+        catch (e) { loi = new M.AiError(ac.signal.aborted ? 'Google trả lời quá lâu' : 'không gọi được Google', 503); continue; } finally { clearTimeout(hen); }
+        if (r.ok && j.candidates) return j; loi = new M.AiError((j.error && j.error.message || 'HTTP ' + r.status).slice(0, 160), r.status);
         if (![404, 429, 500, 503].includes(r.status)) break;
       }
       throw loi;
