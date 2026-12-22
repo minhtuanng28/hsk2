@@ -256,6 +256,7 @@
   ${b.trang_thai === TT.DANG_DANG ? `<div class="bdb-warn">Đang gửi lên Facebook. Nếu trạng thái này kéo dài quá 15 phút, hãy kiểm tra trên page xem bài đã lên chưa rồi xử lý trong sheet Bai_dang. Hệ thống không tự đăng lại để tránh đăng trùng.</div>` : ''}
   <div class="bdb-fb">
     <div class="bdb-fb-head"><div class="bdb-av">${esc(String(b.ten_page || 'P').trim().charAt(0).toUpperCase())}</div><div><b>${esc(b.ten_page || 'Fanpage')}</b><small>${b.trang_thai === TT.DANG ? 'Đã đăng' : 'Đăng lúc ' + esc(b.gio_dang) + ' · ' + esc(b.ngay)}</small></div></div>
+    ${b.binh_luan ? `<div class="bdb-vhint">💬 ${/^✓/.test(b.binh_luan) ? 'Đã bình luận' : /^✗/.test(b.binh_luan) ? 'Chưa bình luận được' : 'Đăng xong sẽ tự bình luận'}: ${esc(String(b.binh_luan).replace(/^[✓✗…]\s*/, '').replace(/https:\/\//g, '').replace(/\n/g, ' · '))}</div>` : ''}
     ${sua ? `<textarea name="noi_dung">${esc(b.noi_dung)}</textarea>` : `<div class="bdb-fb-text">${esc(b.noi_dung)}</div>`}
     ${media}
   </div>

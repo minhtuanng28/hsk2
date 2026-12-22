@@ -46,7 +46,7 @@ Các bước:
 5. Tạo token:
    - Chọn System User, bấm **Tạo mã truy cập**, chọn app.
    - Hạn dùng: **Không bao giờ**.
-   - Tick 3 quyền: `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`.
+   - Tick 3 quyền: `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`. Muốn agent tự bình luận link repo thì tick thêm `pages_manage_engagement`.
 6. Copy token. Token chỉ hiện **một lần**, và chỉ được dán vào Script Properties ở bước 4.
 
 > Không có System User? Vẫn dùng được Page Access Token riêng (cách cũ qua Graph API Explorer). Lưu vào Script Property `FB_TOKEN_IDC`. Code sẽ ưu tiên token riêng nếu có.
@@ -210,6 +210,7 @@ Quy trình: **Bàn duyệt** (bài có link báo) → bấm **🎬 Làm video** 
 - Video gửi lên tối đa khoảng 34 MB. Video nặng hơn: ở Tin → Video chọn chất lượng **Vừa** rồi dựng lại.
 - Bài chữ gốc của tin đó tự chuyển sang **Bỏ** để không đăng trùng.
 - Sheet cũ tự thêm 4 cột `video_id`, `anh_bia_id`, `thoi_luong`, `ti_le` ở cuối bảng `Bai_dang`. Không cần sửa tay.
-- Token Facebook giữ nguyên 3 quyền như cũ, đăng Reels không cần thêm quyền.
+- Đăng Reels không cần thêm quyền. Riêng việc **tự bình luận link repo** cần tạo lại token có thêm quyền `pages_manage_engagement` (Bước 2 mục 5), và System User phải được bật quyền quản lý bình luận trên page. Thiếu quyền thì bài vẫn đăng, thẻ bài báo rõ là chưa bình luận được.
+- Sheet tự thêm cột `binh_luan`: link = chờ gửi, `✓` = đã bình luận, `✗` = dừng vì thiếu quyền. Muốn gửi lại thì xoá dấu ở đầu ô.
 
 Cập nhật code: mở Apps Script → dán đè `Code.gs` → Lưu → **Triển khai** → **Quản lý triển khai** → ✏️ → Phiên bản **Mới** → **Triển khai**. URL web app giữ nguyên.
