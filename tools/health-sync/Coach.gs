@@ -51,18 +51,31 @@ function testPush() { console.log('sent ' + push_('Học viện · thử thông 
 const dk_ = d => Utilities.formatDate(d, TZ, 'yyyy-MM-dd');
 function series_(H, key, n, off) { const a = []; for (let i = n - 1 + (off || 0); i >= (off || 0); i--) { const d = H.days[dk_(new Date(Date.now() - i * 864e5))] || {}; a.push(typeof d[key] === 'number' ? d[key] : null); } return a; }
 function base_(H, key) { const a = series_(H, key, 30, 1).filter(v => v != null); if (a.length < 4) return null; const m = a.reduce((s, v) => s + v, 0) / a.length; const sd = Math.sqrt(a.reduce((s, v) => s + (v - m) * (v - m), 0) / a.length); return { m, sd: Math.max(sd, Math.abs(m) * .03) }; }
+/* Điểm giấc ngủ + hồi phục: CÙNG công thức với app Sức khoẻ, để thông báo và app luôn ra một con số. */
+function sleepScore_(d, goal) {
+  if (!d || !d.sleepMin) return null;
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v)), st = (d.deep || 0) + (d.rem || 0) + (d.light || 0), eff = d.inBed ? d.sleepMin / d.inBed : .9;
+  const sc = Math.min(1, d.sleepMin / goal) * 50 + (st ? Math.min(1, ((d.deep || 0) + (d.rem || 0)) / (d.sleepMin * .42)) * 25 : 17) + cl((eff - .75) / .17, 0, 1) * 15
+    + (d.toSleep != null && d.inBed ? Math.max(0, 1 - Math.max(0, d.toSleep - 15) / 30) * 10 : 7);
+  return Math.round(Math.min(d.sleepMin < 300 ? 55 : d.sleepMin < 360 ? 68 : d.sleepMin < 420 ? 82 : 100, sc));
+}
+function recovery_(H) {
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v)), d = H.days[dk_(new Date())] || {}, y = H.days[dk_(new Date(Date.now() - 864e5))] || {};
+  const ss = sleepScore_(d, (H.cfg || {}).goalSleep || 480), hb = base_(H, 'hrv'), rb = base_(H, 'rhr');
+  const pH = d.hrv && hb ? cl(68 + (d.hrv - hb.m) / hb.sd * 16, 0, 100) : null, pR = d.rhr && rb ? cl(68 - (d.rhr - rb.m) / rb.sd * 16, 0, 100) : null;
+  if (ss == null && pH == null && pR == null) return null;
+  const parts = [[ss, .4], [pH, .32], [pR, .2], [Math.max(0, 100 - Math.max(0, (y.azm || 0) - 45) * 1.2), .08]].filter(a => a[0] != null);
+  let sc = parts.reduce((s, a) => s + a[0] * a[1], 0) / parts.reduce((s, a) => s + a[1], 0);
+  if (d.tempD != null && d.tempD >= .5) sc -= Math.min(15, d.tempD * 12);
+  return Math.round(cl(sc, 1, 100));
+}
 function state_(H) {
   const today = H.days[dk_(new Date())] || {}, yd = H.days[dk_(new Date(Date.now() - 864e5))] || {};
   const prof = Object.assign({ by: 2001, h: 171, w: 68 }, (H.cfg || {}).prof || {}), age = new Date().getFullYear() - prof.by;
   const hb = base_(H, 'hrv'), rb = base_(H, 'rhr');
   const zH = today.hrv && hb ? (today.hrv - hb.m) / hb.sd : null, zR = today.rhr && rb ? (today.rhr - rb.m) / rb.sd : null;
-  const goal = (H.cfg || {}).goalSleep || 480, sl = today.sleepMin || null;
-  const parts = [];
-  if (sl) parts.push([Math.min(1, sl / goal) * 100, .45]);
-  if (zH != null) parts.push([Math.max(0, Math.min(100, 68 + zH * 16)), .33]);
-  if (zR != null) parts.push([Math.max(0, Math.min(100, 68 - zR * 16)), .22]);
-  let R = parts.length ? Math.round(parts.reduce((s, p) => s + p[0] * p[1], 0) / parts.reduce((s, p) => s + p[1], 0)) : null;
-  if (R != null && today.tempD != null && today.tempD >= .5) R = Math.max(1, R - 12);
+  const sl = today.sleepMin || null;
+  const R = recovery_(H);
   const az = series_(H, 'azm', 28).map(v => v || 0), acute = az.slice(-7).reduce((a, b) => a + b, 0) / 7, chronic = az.reduce((a, b) => a + b, 0) / 28;
   const ratio = chronic > 2 ? acute / chronic : null;
   const rest = rb ? Math.round(rb.m) : (today.rhr || 62), mx = Math.round(208 - .7 * age), z = p => Math.round(rest + (mx - rest) * p);
@@ -73,6 +86,7 @@ function plan_(H) {
   const s = state_(H), t = s.today, lastRun = s.lastEx && /run|chạy/i.test(s.lastEx.t || ''), lastSwim = s.lastEx && /swim|bơi/i.test(s.lastEx.t || '');
   const z2 = s.z(.6) + '–' + s.z(.7), z1 = s.z(.4) + '–' + s.z(.59), z4 = s.z(.8) + '–' + s.z(.9);
   const why = [];
+  if (s.R == null) why.push('chưa có số đêm qua, chọn mức vừa');
   if (s.sl) why.push('ngủ ' + Math.floor(s.sl / 60) + 'h' + ('0' + s.sl % 60).slice(-2));
   if (s.zH != null) why.push('HRV ' + t.hrv + (s.zH < -.8 ? '↓' : s.zH > .8 ? '↑' : '≈'));
   if (s.zR != null) why.push('nhịp nghỉ ' + t.rhr + (s.zR > .8 ? '↑' : s.zR < -.8 ? '↓' : '≈'));
@@ -83,7 +97,7 @@ function plan_(H) {
   else if ((s.R != null && s.R < 50) || (s.sl && s.sl < 360) || (s.ratio != null && s.ratio > 1.5)) {
     level = 1; title = 'Tập nhẹ để hồi phục';
     body = lastSwim ? 'Chạy chậm 25–30′ ở nhịp ' + z1 + ' bpm (nói chuyện được), rồi giãn cơ 10′.' : 'Bơi thả lỏng 20–30′ (ếch/sải chậm, nghỉ thoải mái), không ép nhịp.'; }
-  else if ((s.R != null && s.R < 70) || (s.ratio != null && s.ratio > 1.3)) {
+  else if (s.R == null || s.R < 70 || (s.ratio != null && s.ratio > 1.3)) {
     level = 2; title = 'Tập vừa · nền sức bền';
     body = lastRun ? 'Bơi đều 35–40′: 4×200m vừa sức, nghỉ 30″ giữa các lượt.' : 'Chạy Z2 35–45′ ở nhịp ' + z2 + ' bpm, giữ đều, cuối buổi 4×20″ tăng tốc nhẹ.'; }
   else {

@@ -105,12 +105,20 @@ const hasNight_ = d => !!(d && (d.sleepMin || d.hrv || d.rhr));
 function pull_(DAYS) {
   const now = new Date(), start = new Date(now.getTime() - (DAYS - 1) * 864e5), end = new Date(now.getTime() + 864e5);
   const days = {}, errs = [], peek = {}, day = k => days[k] || (days[k] = {});
-  const range = { start: civ_(start), end: civ_(end) };
   const tryIt = (name, fn) => { try { fn(); } catch (e) { errs.push(name + ': ' + e.message); } };
   try { hTok_(); } catch (e) { save_({}, [e.message]); console.log(e.message); return; }
   const num = (o, keys, re) => { for (const k of keys) if (o && o[k] != null && !isNaN(+o[k])) return +o[k]; return re ? deepNum_(o, re) : null; };
   let dev = 0; // thời điểm có nhịp tim mới nhất = lần cuối đồng hồ thật sự đẩy số lên Google
-  const rollAll = type => { let a = [], tok = '', n = 0; do { const j = call_(type + '/dataPoints:dailyRollUp', Object.assign({ range, windowSizeDays: 1 }, tok ? { pageToken: tok } : {})); a = a.concat(j.rollupDataPoints || []); tok = j.nextPageToken || ''; } while (tok && ++n < 5); return a; };
+  /* Google giới hạn vài loại chỉ hỏi được 14 ngày/lần, nên chia khoảng ngày thành từng đoạn. */
+  const MAX14 = ['total-calories', 'active-minutes', 'heart-rate'];
+  const rollAll = type => {
+    let a = []; const step = (MAX14.indexOf(type) < 0 ? 90 : 14) * 864e5;
+    for (let t = start.getTime(); t < end.getTime(); t += step) {
+      const rg = { start: civ_(new Date(t)), end: civ_(new Date(Math.min(t + step, end.getTime()))) }; let tok = '', n = 0;
+      do { const j = call_(type + '/dataPoints:dailyRollUp', Object.assign({ range: rg, windowSizeDays: 1 }, tok ? { pageToken: tok } : {})); a = a.concat(j.rollupDataPoints || []); tok = j.nextPageToken || ''; } while (tok && ++n < 5);
+    }
+    return a;
+  };
   const roll = (type, out, keys, re, f) => tryIt(out, () => {
     const a = rollAll(type);
     if (a[0]) peek[out] = JSON.stringify(a[0]).slice(0, 260);
@@ -124,6 +132,14 @@ function pull_(DAYS) {
       day(k).azm = Math.round(fb + 2 * (ca + pk)); day(k).hz = { l: Math.round(fb), m: Math.round(ca), p: Math.round(pk) }; });
   });
   roll('total-calories', 'cal', ['kcalSum', 'caloriesKcalSum'], /kcal|calor|sum|value/i);
+  roll('active-energy-burned', 'acal', ['kcalSum'], /kcal|calor/i);
+  roll('distance', 'km', ['millimetersSum'], /millimeters/i, v => Math.round(v / 1e4) / 100);
+  roll('floors', 'floors', ['countSum'], /count/i);
+  tryIt('sed', () => rollAll('sedentary-period').forEach(p => { const k = civKey_(p.civilStartTime), v = parseFloat((p.sedentaryPeriod || {}).durationSum); if (k && v >= 0) day(k).sed = Math.round(v / 60); }));
+  tryIt('act', () => rollAll('active-minutes').forEach(p => { const k = civKey_(p.civilStartTime), L = (p.activeMinutes || {}).activeMinutesRollupByActivityLevel; if (!k || !L) return;
+    const o = { l: 0, m: 0, v: 0 }; L.forEach(x => { const q = { LIGHT: 'l', MODERATE: 'm', VIGOROUS: 'v' }[x.activityLevel]; if (q) o[q] += +x.activeMinutesSum || 0; }); day(k).act = o; }));
+  tryIt('hrDay', () => rollAll('heart-rate').forEach(p => { const k = civKey_(p.civilStartTime), o = p.heartRate || {}; if (!k) return;
+    if (+o.beatsPerMinuteMin > 0) day(k).hrMin = Math.round(+o.beatsPerMinuteMin); if (+o.beatsPerMinuteMax > 0) day(k).hrMax = Math.round(+o.beatsPerMinuteMax); }));
   roll('weight', 'wt', ['weightGramsAvg', 'weightGramsLast', 'weightGrams'], /weight|grams|avg|mean/i, v => Math.round(v / 100) / 10);
   /* Số theo giờ: lấy lại cả 2 hôm trước, vì phần đồng bộ sau 21h trước đây bị mất luôn. */
   const today = key_(now), h0 = new Date(new Date(today + 'T00:00:00+07:00').getTime() - 2 * 864e5);

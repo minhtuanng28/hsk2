@@ -2,8 +2,9 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="theme-color" content="#05080c">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#191919" media="(prefers-color-scheme:dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,77 +16,89 @@
 <link rel="apple-touch-icon" sizes="152x152" href="/hsk2/health/apple-touch-icon-152.png">
 <link rel="apple-touch-icon" sizes="167x167" href="/hsk2/health/apple-touch-icon-167.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/hsk2/health/apple-touch-icon-180.png">
+<script>try{const t=localStorage.getItem("health-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{--bg:#05080c;--card:#10161d;--card2:#16202a;--ink:#f2f5f8;--mute:#8b98a7;--line:rgba(255,255,255,.08);
- --rec:#3ddc84;--str:#ff9f0a;--slp:#a78bfa;--stress:#ff6b81;--blue:#5ac8fa;--ok:#3ddc84;--warn:#ffcc4d;--bad:#ff5a6a;
- --safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom);color-scheme:dark}
-@media (prefers-color-scheme:light){:root{--bg:#f2f3f7;--card:#fff;--card2:#f5f6f9;--ink:#10151b;--mute:#6b7785;--line:rgba(0,0,0,.07);color-scheme:light}}
+/* Bố cục kiểu Thuỵ Sĩ + khối kiểu Notion: nền giấy, chữ là chính, đường kẻ mảnh, mỗi biểu đồ một màu. */
+:root{--bg:#fff;--soft:#f7f6f3;--hover:rgba(55,53,47,.06);--ink:#2c2c2b;--mute:#6f6c67;--faint:#91918e;--line:rgba(28,19,1,.11);--line2:rgba(27,21,0,.22);--bar:#d5d2cc;
+ --rec:#008a17;--str:#e0601f;--slp:#6a4ce2;--hr:#d83f40;--mv:#257de0;--s1:#4a35b0;--s2:#7d66e6;--s3:#b3a6f2;--s4:#f47230;
+ --ok-b:#dbeddb;--ok-t:#1c3829;--wa-b:#fdecc8;--wa-t:#402c1b;--ba-b:#ffe2dd;--ba-t:#5d1715;--no-b:#e9e8e5;--no-t:#32302c;
+ --safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#191919;--soft:#232323;--hover:rgba(255,255,255,.055);--ink:#e6e6e5;--mute:#a3a19d;--faint:#85837f;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.24);--bar:#4a4947;
+ --rec:#35b64a;--str:#ee7a3c;--slp:#9887ef;--hr:#eb6263;--mv:#4b9bf0;--s1:#5a45c4;--s2:#8f7cf0;--s3:#b9adf2;--s4:#e76624;
+ --ok-b:#2b593f;--ok-t:#e4efe7;--wa-b:#6f501f;--wa-t:#f8ecd6;--ba-b:#6e3630;--ba-t:#fbe6e3;--no-b:#373737;--no-t:#dcdcdb;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#191919;--soft:#232323;--hover:rgba(255,255,255,.055);--ink:#e6e6e5;--mute:#a3a19d;--faint:#85837f;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.24);--bar:#4a4947;
+ --rec:#35b64a;--str:#ee7a3c;--slp:#9887ef;--hr:#eb6263;--mv:#4b9bf0;--s1:#5a45c4;--s2:#8f7cf0;--s3:#b9adf2;--s4:#e76624;
+ --ok-b:#2b593f;--ok-t:#e4efe7;--wa-b:#6f501f;--wa-t:#f8ecd6;--ba-b:#6e3630;--ba-t:#fbe6e3;--no-b:#373737;--no-t:#dcdcdb;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;cursor:pointer}
-#app{max-width:560px;margin:0 auto;min-height:100vh;padding:calc(var(--safe-t) + 10px) 14px calc(var(--safe-b) + 92px)}
-header{display:flex;align-items:center;gap:10px;margin:2px 2px 14px}
-header .t{flex:1;min-width:0}header h1{margin:0;font-size:24px;letter-spacing:-.02em}header small{color:var(--mute);font-size:12.5px}
-.sync{font-size:11px;color:var(--mute);display:flex;align-items:center;gap:5px}.sync i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
-.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;border:1px solid var(--line)}
-.card h3{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.card h3 span{text-transform:none;letter-spacing:0;font-weight:600}
-.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:16px 8px 12px}
-.ring{background:none;border:0;padding:0;text-align:center}.ring svg{width:100%;max-width:120px;display:block;margin:0 auto}
-.ring b{display:block;font-size:13px;margin-top:6px}.ring small{display:block;font-size:11px;color:var(--mute)}
-.insight{font-size:14px;line-height:1.5;margin:4px 6px 2px;color:var(--ink)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row2 .card{margin:0}
-.big{font-size:30px;font-weight:800;letter-spacing:-.02em}.big em{font-style:normal;font-size:14px;color:var(--mute);font-weight:600;margin-left:3px}
-.lbl{font-size:12.5px;color:var(--mute)}
-.batt{height:14px;border-radius:8px;background:rgba(127,127,127,.18);overflow:hidden;margin:10px 0 6px;position:relative}.batt u{display:block;height:100%;border-radius:8px}
-.sbars{display:flex;align-items:flex-end;gap:2px;height:46px;margin-top:10px}.sbars i{flex:1;border-radius:3px 3px 1px 1px;min-height:3px}
-.coach{border-left:5px solid var(--cc,var(--str))}.coach b{display:block;font-size:17px;margin:2px 0 4px}.coach p{margin:0;font-size:14px}.coach small{display:block;margin-top:6px;color:var(--mute);font-size:12px}
-.stages{display:flex;height:12px;border-radius:7px;overflow:hidden;margin:10px 0 6px}.st-deep{background:#5b4fd6}.st-rem{background:#a78bfa}.st-light{background:#7fb2ff}.st-awake{background:#ff9f7a}
-.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute)}.leg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:currentColor}
-.leg .st-deep{color:#5b4fd6;background:none}.leg .st-rem{color:#a78bfa;background:none}.leg .st-light{color:#7fb2ff;background:none}.leg .st-awake{color:#ff9f7a;background:none}
-.vit{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vit>button{background:var(--card2);border:0;border-radius:16px;padding:11px 12px;text-align:left;border-left:4px solid var(--ok)}
-.vit .warn{border-left-color:var(--warn)}.vit .bad{border-left-color:var(--bad)}.vit small{display:block;color:var(--mute);font-size:12px}.vit b{font-size:21px}.vit b em{font-style:normal;font-size:12px;color:var(--mute);margin-left:2px}
-.vit i{display:block;font-style:normal;font-size:11px;color:var(--mute)}.vit svg{display:block;width:100%;height:26px;margin-top:4px}
-.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stat3 b{display:block;font-size:20px}.stat3 small{color:var(--mute);font-size:11.5px}
-.prog{height:8px;border-radius:5px;background:rgba(127,127,127,.18);overflow:hidden;margin-top:6px}.prog u{display:block;height:100%;border-radius:5px}
-.ex{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.ex:first-child{border-top:0}.ex small{color:var(--mute)}
-nav#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:8px 10px calc(var(--safe-b) + 8px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);z-index:5}
-nav#tabs>div{display:flex;max-width:560px;width:100%;justify-content:space-around}
-nav#tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);padding:4px 10px;border-radius:12px}
-nav#tabs button svg{width:24px;height:24px}nav#tabs button.on{color:var(--ink)}nav#tabs button.on svg{color:var(--rec)}
-.seg{display:inline-flex;background:var(--card2);border-radius:10px;padding:3px}.seg button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:12.5px;color:var(--mute)}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.chart svg{width:100%;height:auto;display:block}.chart .ax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);margin-top:2px}
-.kv{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.kv b{font-size:22px}.kv span{font-size:12.5px;color:var(--mute)}.up{color:var(--ok)!important}.down{color:var(--bad)!important}
-.chat{display:flex;flex-direction:column;gap:10px;min-height:45vh}
-.msg{max-width:86%;padding:10px 13px;border-radius:18px;font-size:14.5px;line-height:1.5}.msg.me{align-self:flex-end;background:linear-gradient(135deg,#2f8f5b,#3ddc84);color:#04110a;border-bottom-right-radius:6px}
-.msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}.msg.err{border-color:rgba(255,90,106,.5)}.msg ul{margin:4px 0;padding-left:18px}.msg li{margin:2px 0}
-.typing{display:flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:ty 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes ty{0%,60%,100%{opacity:.3}30%{opacity:1}}
-.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:6px -14px 0;padding:0 14px}.chips::-webkit-scrollbar{display:none}.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px}
-.composer{position:fixed;left:0;right:0;bottom:calc(var(--safe-b) + 64px);padding:8px 14px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:4}
-.composer>div{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}.composer textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:10px 14px;font:inherit;font-size:15px;max-height:120px}
-.composer button{width:44px;height:44px;border-radius:50%;border:0;background:var(--rec);color:#04110a;font-size:18px;font-weight:800}
-.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:700;background:var(--card2)}.btn.pri{background:var(--rec);color:#04110a}.btn.full{width:100%}
-.list>div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.list>div:first-child{border-top:0}.list span{color:var(--mute)}
-.note{font-size:12px;color:var(--mute);line-height:1.5}
-#gate{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;z-index:20}
-#gate img{width:96px;height:96px;border-radius:24px;margin-bottom:16px}#gate h2{margin:0 0 6px}#gate p{color:var(--mute);margin:0 0 20px;max-width:320px}
-#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}#sheet.on{display:flex}
-#sheet>div{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 18px calc(var(--safe-b) + 22px);max-height:82vh;overflow-y:auto;animation:up .25s ease}@keyframes up{from{transform:translateY(40px);opacity:0}}
-#sheet h2{margin:0 0 4px}#sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
-.bar2{display:grid;grid-template-columns:96px 1fr 36px;gap:8px;align-items:center;font-size:13px;margin:6px 0}.bar2 i{height:8px;border-radius:5px;background:rgba(127,127,127,.18);overflow:hidden}.bar2 u{display:block;height:100%;border-radius:5px}.bar2 b{text-align:right}
-.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 90px);transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:13.5px;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.3)}
-.wk{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.wk i{font-style:normal;text-align:center;border-radius:9px;padding:6px 0;background:var(--card2);font-size:12px}.wk i.ok{background:rgba(61,220,132,.2);color:var(--rec);font-weight:800}.wk i.today{outline:2px solid var(--str)}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--safe-t);background:#191919;z-index:9}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--mv);outline-offset:2px;border-radius:4px}
+#app{max-width:640px;margin:0 auto;min-height:100vh;padding:calc(var(--safe-t) + 14px) 20px calc(var(--safe-b) + 96px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+header small{color:var(--mute);font-size:14px}
+.sync{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:7px;min-height:44px;font-variant-numeric:tabular-nums}
+.sync i,.dot{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
+h1{font-size:32px;line-height:1.15;letter-spacing:-.025em;font-weight:700;margin:0}
+.day{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}
+.day div{display:flex;margin-right:-10px}.day button{width:44px;height:44px;display:grid;place-items:center;border-radius:6px;color:var(--mute)}.day button:active{background:var(--hover)}.day button:disabled{opacity:.25}
+.lead{font-size:17px;line-height:1.5;margin:0 0 22px;color:var(--ink);max-width:34em}
+section{border-top:1px solid var(--line);padding:22px 0 24px}
+h2{font-size:18px;line-height:1.3;letter-spacing:-.01em;font-weight:650;margin:0}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}.sh span{color:var(--mute);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink)}
+.trio button{padding:12px 10px 16px 0;min-width:0}.trio button+button{border-left:1px solid var(--line);padding-left:14px}
+.trio small{display:block;font-size:14px;color:var(--mute)}.trio b{display:block;font-size:42px;line-height:1.15;letter-spacing:-.04em;font-weight:650}.trio b.na{color:var(--faint);font-weight:400}
+.trio em{font-style:normal;font-size:14px;color:var(--mute);display:block;margin-top:6px}
+.meter{height:4px;border-radius:2px;background:var(--hover);overflow:hidden;margin-top:6px}.meter u{display:block;height:100%;border-radius:2px;background:var(--c,var(--ink))}
+.call{background:var(--soft);border-radius:8px;padding:16px;margin:0 0 24px}.call h2{margin-bottom:4px}.call p{margin:0;font-size:15px}.call small{display:block;color:var(--mute);font-size:14px;margin-top:8px}
+.call .btn{margin-top:12px}.call.wa{background:var(--wa-b);color:var(--wa-t)}.call.wa small{color:inherit;opacity:.8}
+.rows>*{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.rows>*:first-child{border-top:0}
+.rows span{color:var(--mute)}.rows b{font-weight:550;text-align:right;font-variant-numeric:tabular-nums}.rows b small{font-weight:400;color:var(--mute);font-size:14px}
+.big{font-size:32px;line-height:1.15;letter-spacing:-.03em;font-weight:650}.big small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--mute);margin-left:8px}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:14px;line-height:20px;background:var(--no-b);color:var(--no-t);white-space:nowrap}.tag.ok{background:var(--ok-b);color:var(--ok-t)}.tag.wa{background:var(--wa-b);color:var(--wa-t)}.tag.ba{background:var(--ba-b);color:var(--ba-t)}
+.vt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 60px 74px;gap:10px;align-items:center;width:100%;min-height:52px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.vt:first-child{border-top:0}
+.vt b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.vt b small{font-weight:400;color:var(--mute);font-size:14px}.vt span:first-child{color:var(--mute)}.vt svg{display:block;width:60px;height:20px}.vt .tag{justify-self:end}
+.stg{display:flex;gap:2px;height:28px;margin:14px 0 10px}.stg i{border-radius:4px;min-width:2px}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;font-size:14px}.leg div{display:flex;align-items:center;gap:8px}.leg div span{color:var(--mute);flex:1}.leg b{font-weight:550;font-variant-numeric:tabular-nums}.leg i{width:10px;height:10px;border-radius:2px;flex:none}
+.ch{position:relative;touch-action:pan-y;margin-top:4px}.ch svg{display:block;width:100%;height:auto;overflow:visible}.ch text{font-size:12px;fill:var(--faint);font-variant-numeric:tabular-nums}.ch text.rl{fill:var(--mute)}
+.ch .cur{stroke:var(--ink);stroke-width:1;opacity:0}.ch .tip{position:absolute;top:-6px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;padding:5px 9px;border-radius:6px;pointer-events:none;white-space:nowrap;opacity:0;z-index:2}.ch.on .cur,.ch.on .tip{opacity:1}
+.sub{font-size:14px;color:var(--mute);margin:18px 0 4px}
+.note{font-size:14px;color:var(--mute);line-height:1.5;margin:10px 0 0}
+.seg{display:inline-flex;gap:2px;background:var(--soft);border-radius:7px;padding:3px}.seg button{white-space:nowrap;padding:0 13px;min-height:38px;border-radius:5px;font-size:14px;color:var(--mute)}.day .seg{margin:0}.day .seg button{width:auto;height:38px;display:block;text-align:center}.seg button.on{background:var(--bg);color:var(--ink);font-weight:550;box-shadow:0 0 0 1px var(--line)}
+.tb{overflow-x:auto;margin:0 -20px;padding:0 20px}.tb table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}.tb th{font-weight:400;color:var(--mute);text-align:right;padding:8px 0 8px 18px;border-bottom:1px solid var(--line2)}.tb td{text-align:right;padding:9px 0 9px 18px;border-bottom:1px solid var(--line)}.tb th:first-child,.tb td:first-child{text-align:left;padding-left:0;position:sticky;left:-20px;background:var(--bg)}
+.up{color:var(--rec)}.down{color:var(--hr)}
+nav#tabs{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:4px 12px calc(var(--safe-b) + 4px);z-index:5}
+nav#tabs>div{display:grid;grid-template-columns:repeat(4,1fr);max-width:616px;margin:0 auto}
+nav#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--mute);min-height:52px}nav#tabs button svg{width:22px;height:22px}nav#tabs button.on{color:var(--ink);font-weight:600}
+.chat{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.msg{font-size:16px;line-height:1.55}.msg.me{align-self:flex-end;max-width:86%;background:var(--soft);border-radius:8px;padding:9px 13px}.msg.err{color:var(--hr)}.msg ul{margin:6px 0;padding-left:20px}.msg li{margin:3px 0}
+.typing{display:flex;gap:5px;padding:8px 0}.typing i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:ty 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes ty{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.chips{margin-top:18px}.chips button{display:block;width:100%;min-height:44px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
+.composer{position:fixed;inset:auto 0 calc(var(--safe-b) + 61px);padding:8px 20px;background:var(--bg);border-top:1px solid var(--line);z-index:4}
+.composer>div{max-width:600px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}.composer textarea{flex:1;resize:none;border:1px solid var(--line2);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit;max-height:120px}
+.composer button{width:46px;height:46px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:18px;text-align:center}
+.btn{display:inline-block;border-radius:6px;min-height:44px;padding:10px 16px;font-weight:550;font-size:15px;border:1px solid var(--line2);color:var(--ink);text-align:center;text-decoration:none;background:var(--bg)}.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.full{display:block;width:100%;margin-top:10px}
+#gate{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:30px;z-index:20}#gate img{width:64px;height:64px;border-radius:14px;margin-bottom:20px}#gate p{color:var(--mute);margin:8px 0 24px;max-width:320px}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:10}#sheet.on{display:flex}
+#sheet>div{background:var(--bg);width:100%;max-width:640px;border-radius:12px 12px 0 0;padding:8px 20px calc(var(--safe-b) + 28px);max-height:86vh;overflow-y:auto}
+#sheet .x{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}#sheet .x h2{font-size:22px}#sheet .x button{min-width:44px;min-height:44px;text-align:right;color:var(--mute);font-size:15px}
+.b2{display:grid;grid-template-columns:110px 1fr 34px;gap:10px;align-items:center;font-size:15px;min-height:36px}.b2 .meter{margin:0}.b2 b{text-align:right;font-weight:550}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 80px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;z-index:30;width:max-content;max-width:88vw}
+.wk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}.wk i{font-style:normal;border-top:2px solid var(--bar);padding-top:7px;font-size:14px;color:var(--mute);line-height:1.35}.wk i b{display:block;color:var(--ink);font-weight:550}.wk i.ok{border-color:var(--rec)}.wk i.today{border-color:var(--ink)}
+@media (max-width:360px){.trio b{font-size:36px}.vt{grid-template-columns:1fr auto 74px}.vt svg{display:none}}
 </style>
 </head>
 <body>
-<div id="gate"><img src="icon-192.png" alt=""><h2>Sức khoẻ</h2><p>Hồi phục, gắng sức, giấc ngủ, stress và Bác sĩ AI từ đồng hồ Fitbit của bạn.</p><button class="btn pri" id="signin">Đăng nhập bằng Google</button><p class="note" id="gateMsg" style="margin-top:14px"></p></div>
-<div id="app"><header><div class="t"><h1 id="hello">Sức khoẻ</h1><small id="today"></small></div><div class="sync" id="sync"></div></header><main id="view"></main></div>
+<div id="gate"><img src="icon-192.png" alt=""><h1>Sức khoẻ</h1><p>Hồi phục, gắng sức, giấc ngủ, stress và Bác sĩ AI từ đồng hồ Fitbit của bạn.</p><button class="btn pri" id="signin">Đăng nhập bằng Google</button><p class="note" id="gateMsg" style="margin-top:14px"></p></div>
+<div id="app"><header><small id="today"></small><button class="sync" id="sync" aria-label="Kéo số mới"></button></header><main id="view"></main></div>
 <div class="composer" id="composer" hidden><div><textarea id="docIn" rows="1" placeholder="Hỏi Bác sĩ AI…"></textarea><button id="docSend" aria-label="Gửi">↑</button></div></div>
 <nav id="tabs"><div>
- <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>Hôm nay</button>
- <button data-tab="trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-6 4 3 6-8 3 4"/></svg>Xu hướng</button>
- <button data-tab="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.5 10.5h5"/></svg>Bác sĩ AI</button>
- <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Cá nhân</button>
+ <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>Hôm nay</button>
+ <button data-tab="trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 17l5-6 4 3 6-8 3 4"/></svg>Xu hướng</button>
+ <button data-tab="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.5 10.5h5"/></svg>Bác sĩ AI</button>
+ <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Cá nhân</button>
 </div></nav>
 <div id="sheet"><div id="sheetIn"></div></div>
 <script type="module">
@@ -98,10 +111,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=i=>{const x=new Date();x.setDate(x.getDate()-i);return x};
-const hm=m=>m==null?'–':Math.floor(m/60)+'h'+String(Math.round(m%60)).padStart(2,'0');
+const hm=m=>{if(m==null)return '–';m=Math.round(m);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
-let A={},H={days:{}},fb=null,user=null,ref=null,tab=new URLSearchParams(location.search).get('tab')||'today',range=7,lastSync=0,pulling=false,lastTry=0;
+let A={},H={days:{}},fb=null,user=null,ref=null,tab=new URLSearchParams(location.search).get('tab')||'today',range=7,lastSync=0,pulling=false,lastTry=0,off=0;
 try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c&&c.acad){A=c.acad;H=A.health||{days:{}};lastSync=c.at||0}}catch(e){}
 
 /* ===== giáo án dùng chung (giống Plan.gs) ===== */
@@ -129,111 +142,174 @@ function planSession(H, d, level, z) { var i = planInfo(H, d); if (!i || i.over 
 const day=i=>H.days[K(ago(i))]||{};
 const prof=()=>{const p=Object.assign({by:2001,h:171,w:68,waist:94},(H.cfg||{}).prof||{});const m=(H.meas||[]).slice(-1)[0];if(m){p.w=m.w;p.waist=m.waist}return p};
 const age=()=>new Date().getFullYear()-prof().by;
-function series(key,n,off=0){const a=[];for(let i=n-1+off;i>=off;i--){const x=ago(i),d=H.days[K(x)]||{};a.push({x,d,v:typeof d[key]==='number'?d[key]:null})}return a}
-function base(key,n=30){const a=series(key,n,1).map(p=>p.v).filter(v=>v!=null);if(a.length<4)return null;const m=a.reduce((s,v)=>s+v,0)/a.length,sd=Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);return{m,sd:Math.max(sd,Math.abs(m)*.03,key==='tempD'?.15:0)}}
-const goalSleep=()=>(H.cfg&&H.cfg.goalSleep)||480;
+function series(key,n,off=0){const a=[];for(let i=n-1+off;i>=off;i--){const d=day(i);a.push({x:ago(i),d,v:typeof d[key]==='number'?d[key]:null})}return a}
+const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+const has=v=>v!=null;
+const dec=(v,n=1)=>v.toFixed(n).replace('.',',').replace('-','−');
+/* mức nền: 30 ngày TRƯỚC ngày i */
+function base(key,i=0,n=30){const a=series(key,n,i+1).map(p=>p.v).filter(has);if(a.length<4)return null;const m=mean(a),sd=Math.sqrt(mean(a.map(v=>(v-m)**2)));return{m,sd:Math.max(sd,Math.abs(m)*.03,key==='tempD'?.15:0)}}
+const goalSleep=()=>(H.cfg&&H.cfg.goalSleep)||480,goalSteps=()=>(H.cfg&&H.cfg.goalSteps)||8000;
 function sleepScore(d){if(!d||!d.sleepMin)return null;const dur=Math.min(1,d.sleepMin/goalSleep())*50,st=(d.deep||0)+(d.rem||0)+(d.light||0),q=st?Math.min(1,((d.deep||0)+(d.rem||0))/(d.sleepMin*.42))*25:17,eff=d.inBed?d.sleepMin/d.inBed:.9;
  const sc=dur+q+clamp((eff-.75)/.17,0,1)*15+(d.toSleep!=null&&d.inBed?Math.max(0,1-Math.max(0,d.toSleep-15)/30)*10:7);return Math.round(Math.min(d.sleepMin<300?55:d.sleepMin<360?68:d.sleepMin<420?82:100,sc))}
-function recoveryOf(i=0){const d=day(i),y=day(i+1),ss=sleepScore(d),hb=base('hrv'),rb=base('rhr');let pH=null,pR=null;
+function recoveryOf(i=0){const d=day(i),y=day(i+1),ss=sleepScore(d),hb=base('hrv',i),rb=base('rhr',i);let pH=null,pR=null;
  if(d.hrv&&hb)pH=clamp(68+(d.hrv-hb.m)/hb.sd*16,0,100);if(d.rhr&&rb)pR=clamp(68-(d.rhr-rb.m)/rb.sd*16,0,100);
  const pL=Math.max(0,100-Math.max(0,(y.azm||0)-45)*1.2);const parts=[[ss,.4],[pH,.32],[pR,.2],[pL,.08]].filter(a=>a[0]!=null);if(ss==null&&pH==null&&pR==null)return null;
  let sc=parts.reduce((s,a)=>s+a[0]*a[1],0)/parts.reduce((s,a)=>s+a[1],0);if(d.tempD!=null&&d.tempD>=.5)sc-=Math.min(15,d.tempD*12);return{v:Math.round(clamp(sc,1,100)),ss,pH:pH==null?null:Math.round(pH),pR:pR==null?null:Math.round(pR),pL:Math.round(pL)}}
 function strainOf(d){if(!d)return null;const z=d.hz||{l:d.azm||0,m:0,p:0};const load=(z.l||0)+2*(z.m||0)+3*(z.p||0)+(d.steps||0)/1000*1.5;if(!load&&d.steps==null)return null;return Math.round(100*(1-Math.exp(-load/110)))}
-function stressOf(d){if(!d||!d.hrH)return null;const rb=base('rhr'),rest=rb?rb.m:(d.rhr||62),mx=208-.7*age(),span=Math.max(18,(mx-rest)*.35),pts=[];
+function stressOf(d,i=0){if(!d||!d.hrH)return null;const rb=base('rhr',i),rest=rb?rb.m:(d.rhr||62),mx=208-.7*age(),span=Math.max(18,(mx-rest)*.35),pts=[];
  d.hrH.forEach((hr,h)=>{if(!hr||h<7)return;const st=(d.hourly||[])[h]||0;if(st>=600){pts.push({h,act:true,hr});return}pts.push({h,v:Math.round(clamp((hr-rest-3)/span*100,0,100)),hr})});
- const vs=pts.filter(p=>p.v!=null).map(p=>p.v);return{pts,avg:vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):null,high:vs.filter(v=>v>=60).length,calm:vs.filter(v=>v<25).length}}
+ const vs=pts.filter(p=>p.v!=null).map(p=>p.v);return{pts,avg:vs.length?Math.round(mean(vs)):null,high:vs.filter(v=>v>=60).length}}
 const stressLbl=v=>v==null?'–':v<25?'Thư giãn':v<50?'Bình thường':v<75?'Hơi căng':'Căng thẳng cao';
-const stressCol=v=>v==null?'#556':v<25?'#5ac8fa':v<50?'#3ddc84':v<75?'#ffb347':'#ff5a6a';
 function energyNow(){const r=recoveryOf(0);if(!r)return null;let e=Math.min(96,35+.62*r.v);const d=day(0),s=stressOf(d),now=new Date().getHours();e-=(strainOf(d)||0)*.3;
- if(s)s.pts.forEach(p=>{if(p.h>now)return;if(p.act)return;e-=p.v>=60?4:p.v>=40?1.5:p.v<25?-1.2:.6});return Math.round(clamp(e,2,100))}
+ if(s)s.pts.forEach(p=>{if(p.h>now||p.act)return;e-=p.v>=60?4:p.v>=40?1.5:p.v<25?-1.2:.6});return Math.round(clamp(e,2,100))}
 function zones(){const rb=base('rhr'),rest=rb?Math.round(rb.m):(day(0).rhr||62),mx=Math.round(208-.7*age()),z=p=>Math.round(rest+(mx-rest)*p);return{z,z1:z(.4)+'–'+z(.59),z2:z(.6)+'–'+z(.7),mx}}
-function coach(){if(H.coach&&H.coach.date===K(new Date()))return H.coach;const r=recoveryOf(0),d=day(0),hb=base('hrv'),rb=base('rhr');const zH=d.hrv&&hb?(d.hrv-hb.m)/hb.sd:null,zR=d.rhr&&rb?(d.rhr-rb.m)/rb.sd:null;
- const az=series('azm',28).map(p=>p.v||0),ch=az.reduce((a,b)=>a+b,0)/28,ratio=ch>2?az.slice(-7).reduce((a,b)=>a+b,0)/7/ch:null;
- let level=(d.tempD!=null&&d.tempD>=.5)||(zR!=null&&zH!=null&&zR>1.5&&zH<-1.5)?0:(r&&r.v<50)||(d.sleepMin&&d.sleepMin<360)||(ratio&&ratio>1.5)?1:(r&&r.v<70)||(ratio&&ratio>1.3)?2:3;
- const Z=zones(),ps=planSession(H,new Date(),level,Z);const gen=[['Hôm nay nên nghỉ','Đi bộ nhẹ 20′, giãn cơ, ngủ sớm.'],['Tập nhẹ để hồi phục','Bơi thả lỏng 20–30′ hoặc chạy chậm 25′ ở '+Z.z1+' bpm.'],['Tập vừa · nền sức bền','Chạy Z2 35–45′ ở '+Z.z2+' bpm hoặc bơi đều 4×200m.'],['Sung sức · tập nặng được','Chạy interval 6×3′ ở '+Z.z(.8)+'–'+Z.z(.9)+' bpm hoặc bơi 10×100m nhanh.']][level];
- return{level,title:ps?ps.title:gen[0],body:ps?ps.body:gen[1],why:''}}
+/* tải tập: phút vận động TB 7 ngày so với TB 28 ngày */
+function loadOf(i=0){const sr=series('azm',28,i),ok=sr.filter(p=>p.d.steps!=null).length>=21,az=sr.map(p=>p.v||0),ch=mean(az),ac=mean(az.slice(-7));return{ac,ch,r:ok&&ch>2?ac/ch:null}}
+const loadTag=r=>r==null?['','Chưa đủ số']:r<.8?['','Nhẹ hơn thường lệ']:r<=1.3?['ok','Cân bằng']:r<=1.5?['wa','Tăng nhanh']:['ba','Tăng quá nhanh'];
+/* giờ đi ngủ quy về phút, sau nửa đêm tính tiếp 24h+ */
+const clk=s=>{if(!s)return null;const [h,m]=s.split(':').map(Number);return h*60+m};
+const bedM=d=>{const m=clk(d.bed);return m==null?null:m<720?m+1440:m};
+const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function sleepHabit(i=0){const w=series('sleepMin',7,i).filter(p=>p.v),n14=series('sleepMin',14,i).filter(p=>p.v).map(p=>p.d),bs=n14.map(bedM).filter(has),wk=n14.map(d=>clk(d.wake)).filter(has).sort((a,b)=>a-b);
+ const m=mean(bs),debt=w.length>=4?Math.max(0,w.reduce((s,p)=>s+goalSleep()-p.v,0)):null;
+ return{debt,nights:w.length,avg:mean(w.map(p=>p.v)),bed:m,sd:bs.length>=5?Math.sqrt(mean(bs.map(b=>(b-m)**2))):null,wake:wk.length>=5?wk[wk.length>>1]:null}}
+function coach(){if(H.coach&&H.coach.date===K(new Date()))return H.coach;const r=recoveryOf(0),d=day(0),hb=base('hrv'),rb=base('rhr');const zH=d.hrv&&hb?(d.hrv-hb.m)/hb.sd:null,zR=d.rhr&&rb?(d.rhr-rb.m)/rb.sd:null,ratio=loadOf().r;
+ /* chưa có số đêm qua thì để mức vừa, không mặc định "sung sức" */
+ let level=(d.tempD!=null&&d.tempD>=.5)||(zR!=null&&zH!=null&&zR>1.5&&zH<-1.5)?0:(r&&r.v<50)||(d.sleepMin&&d.sleepMin<360)||(ratio&&ratio>1.5)?1:!r||r.v<70||(ratio&&ratio>1.3)?2:3;
+ const Z=zones(),ps=planSession(H,new Date(),level,Z);const gen=[['Hôm nay nên nghỉ','Đi bộ nhẹ 20′, giãn cơ, ngủ sớm.'],['Tập nhẹ để hồi phục','Bơi thả lỏng 20–30′ hoặc chạy chậm 25′ ở '+Z.z1+' bpm.'],['Tập vừa, nền sức bền','Chạy Z2 35–45′ ở '+Z.z2+' bpm hoặc bơi đều 4×200m.'],['Sung sức, tập nặng được','Chạy interval 6×3′ ở '+Z.z(.8)+'–'+Z.z(.9)+' bpm hoặc bơi 10×100m nhanh.']][level];
+ return{level,title:ps?ps.title:gen[0],body:ps?ps.body:gen[1],why:r?'':'Chưa có số đêm qua nên tạm chọn mức vừa.'}}
+const VIT={hrv:['HRV','ms',1,v=>Math.round(v),'Độ biến thiên nhịp tim khi ngủ. Cao hơn mức nền thường là hồi phục tốt; thấp kéo dài thường do thiếu ngủ, căng thẳng hoặc tập quá sức.'],
+ rhr:['Nhịp tim nghỉ','bpm',-1,v=>Math.round(v),'Tăng từ 5 bpm so với nền thường do thiếu ngủ, rượu bia, mất nước, căng thẳng hoặc sắp ốm. Giảm dần theo tháng là tim khoẻ hơn.'],
+ spo2:['SpO₂','%',1,v=>dec(v),'Độ bão hoà oxy trung bình khi ngủ, thường 95–100%. Đồng hồ chỉ ước tính; nếu thấp kéo dài dưới 92% nên đi khám.'],
+ br:['Nhịp thở','/ph',0,v=>dec(v),'Số lần thở mỗi phút khi ngủ, thường 12–20. Tăng rõ so với nền có thể đi kèm lúc sắp ốm.'],
+ tempD:['Nhiệt độ da','°C',0,v=>(v>0?'+':'')+dec(v),'Chênh lệch nhiệt độ da ban đêm so với nền của bạn. Tăng từ 0,5°C vài đêm liền có thể là sắp ốm.'],
+ vo2:['VO₂max','',1,v=>dec(v),'Sức bền tim phổi, ước tính từ đồng hồ. Thay đổi chậm theo tuần, tăng khi tập đều vùng 2 và interval.']};
+/* mức lệch so với nền; trả về [màu, nhãn] */
+function vitTag(key,v,i=0){const b=base(key,i),dir=VIT[key][2];if(key==='tempD')return Math.abs(v)>=1?['ba','Lệch rõ']:Math.abs(v)>=.5?['wa','Hơi lệch']:['ok','Ổn'];if(key==='spo2'&&v<92)return['ba','Thấp'];
+ if(!b)return['','Chưa rõ'];const z=(v-b.m)/b.sd,bad=dir>0?-z:dir<0?z:Math.abs(z),w=z>0?'Cao':'Thấp';if(key==='vo2')return['',z>.8?'Tăng':z<-.8?'Giảm':'Ổn'];return bad>1.5?['ba',w]:bad>.8?['wa','Hơi '+w.toLowerCase()]:['ok','Ổn']}
 
-/* ===== vẽ ===== */
-function ring(v,col,label,sub,id){const r=46,C=2*Math.PI*r,o=C*(1-clamp((v||0)/100,0,1));
- return `<button class="ring" data-sheet="${id}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-opacity=".18" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${o}" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .8s ease"/><text x="60" y="66" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">${v==null?'–':v+'%'}</text></svg><b>${label}</b><small>${sub}</small></button>`}
-function spark(key,col,n=14){const s=series(key,n).map(p=>p.v),v=s.filter(x=>x!=null);if(v.length<2)return '';const lo=Math.min(...v),hi=Math.max(...v),W=100,Hh=26,X=i=>i*W/(n-1),Y=x=>Hh-3-(x-lo)/((hi-lo)||1)*(Hh-6);let d='';s.forEach((x,i)=>{if(x==null)return;d+=(d&&s[i-1]!=null?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1)});
- return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
-function vital(key,label,unit,col,dir,fmt){const L=series(key,4).reverse().find(p=>p.v!=null);if(!L)return '';const b=base(key);let cls='',txt='';
- if(b){const z=(L.v-b.m)/b.sd;cls=(dir>0?z<-1.5:dir<0?z>1.5:Math.abs(z)>1.5)?'bad':(dir>0?z<-.8:dir<0?z>.8:Math.abs(z)>.8)?'warn':'';txt='nền '+fmt(b.m)+(z>.3?' · ↑':z<-.3?' · ↓':' · ≈')}
- if(key==='tempD'){cls=Math.abs(L.v)>=1?'bad':Math.abs(L.v)>=.5?'warn':'';txt='so với nền'}if(key==='spo2'&&L.v<93)cls='bad';
- return `<button class="${cls}" data-sheet="v-${key}"><small>${label}</small><b>${fmt(L.v)}<em>${unit}</em></b><i>${txt}</i>${spark(key,col)}</button>`}
+/* ===== biểu đồ (SVG tự vẽ, không thư viện) ===== */
+const CW=()=>Math.min(document.documentElement.clientWidth,640)-40;
+const vn=v=>Math.round(v).toLocaleString('vi-VN');
+const dm=x=>x.getDate()+'/'+(x.getMonth()+1),thu=x=>['CN','T2','T3','T4','T5','T6','T7'][x.getDay()];
+function nice(hi){const p=10**Math.floor(Math.log10(hi||1)),m=hi/p;return[1,1.2,1.6,2,2.4,3,4,5,6,8,10].find(q=>m<=q)*p}
+/* o: {xs:nhãn trục, tips:chữ khi chạm, vals, type:'bar'|'line'|'range', color, max, min, ref:{v,l}, band:[a,b], fmt, H} */
+function chart(o){const W=CW(),HH=o.H||132,R=o.R||34,T=16,B=20,n=o.vals.length,pw=W-R,ph=HH-T-B,all=(o.type==='range'?o.vals.flat():o.vals).filter(has);if(!all.length)return '<p class="note">Chưa có số.</p>';
+ let lo=o.min??0,hi=o.max??nice(Math.max(...all,o.ref?o.ref.v:0));
+ if(o.type==='line'||o.type==='range'){if(o.min==null){lo=Math.min(...all,...(o.band||[]),...(o.ref?[o.ref.v]:[]));hi=Math.max(...all,...(o.band||[]),...(o.ref?[o.ref.v]:[]));const p=(hi-lo)*.1||1;lo-=p;hi+=p}}
+ const bw=pw/n,X=i=>bw*(i+.5),Y=v=>T+ph-(v-lo)/((hi-lo)||1)*ph,f=o.fmt||vn,th=Math.min(24,Math.max(3,bw*.62));let g='';
+ const tk=o.ticks||(o.type==='line'?[lo+(hi-lo)*.1,hi-(hi-lo)*.1]:[hi/2,hi]);
+ tk.forEach(t=>{g+=`<line x1="0" x2="${pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${W}" y="${Y(t)+4}" text-anchor="end">${f(t)}</text>`});
+ if(o.type!=='range')g+=`<line x1="0" x2="${pw}" y1="${T+ph}" y2="${T+ph}" stroke="var(--line2)"/>`;
+ if(o.band)g+=`<rect x="0" width="${pw}" y="${Y(o.band[1])}" height="${Math.max(1,Y(o.band[0])-Y(o.band[1]))}" fill="${o.color}" opacity=".1"/>`;
+ const lastI=o.vals.reduce((a,v,i)=>has(v)?i:a,-1);
+ if(o.type==='bar')o.vals.forEach((v,i)=>{if(!v)return;const y=Y(Math.min(v,hi)),h=T+ph-y,r=Math.min(4,th/2,h);g+=`<path d="M${X(i)-th/2} ${T+ph}V${y+r}Q${X(i)-th/2} ${y} ${X(i)-th/2+r} ${y}H${X(i)+th/2-r}Q${X(i)+th/2} ${y} ${X(i)+th/2} ${y+r}V${T+ph}Z" fill="${o.even||i===lastI?o.color:'var(--bar)'}"/>`});
+ if(o.type==='range')o.vals.forEach((v,i)=>{if(!v)return;g+=`<rect x="${X(i)-Math.min(12,th)/2}" width="${Math.min(12,th)}" y="${Y(v[1])}" height="${Math.max(3,Y(v[0])-Y(v[1]))}" rx="${Math.min(4,th/2)}" fill="${i===lastI?o.color:'var(--bar)'}"/>`});
+ if(o.ref)g+=`<line x1="0" x2="${pw}" y1="${Y(o.ref.v)}" y2="${Y(o.ref.v)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 4"/><text class="rl" x="0" y="${Y(o.ref.v)-5}" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${o.ref.l}</text>`;
+ if(o.type==='line'){let d='',p=-9;o.vals.forEach((v,i)=>{if(!has(v))return;d+=(p>=0&&i-p<=(o.gap||1)?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);p=i});g+=`<path d="${d}" fill="none" stroke="${o.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  o.vals.forEach((v,i)=>{if(has(v)&&i!==lastI&&!has(o.vals[i-1])&&!has(o.vals[i+1]))g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="2" fill="${o.color}"/>`});
+  if(lastI>=0)g+=`<circle cx="${X(lastI)}" cy="${Y(o.vals[lastI])}" r="5" fill="${o.color}" stroke="var(--bg)" stroke-width="2"/>`}
+ o.xs.forEach((l,i)=>{if(l)g+=`<text x="${clamp(X(i),10,pw-10)}" y="${HH-4}" text-anchor="middle">${l}</text>`});
+ return `<div class="ch" data-n="${n}" data-pw="${pw/W}" data-tips="${esc(JSON.stringify(o.tips))}"><svg viewBox="0 0 ${W} ${HH}" role="img" aria-label="${esc(o.label||'')}">${g}<line class="cur" y1="${T-6}" y2="${T+ph}"/></svg><div class="tip"></div></div>`}
+function dayXs(n,off=0){const st=n<=7?1:7,a=[];for(let i=n-1;i>=0;i--){const x=ago(i+off);a.push(n<=7?thu(x):(i%st===0?dm(x):''))}return a}
+const dayTips=(vals,n,fmt)=>vals.map((v,j)=>{const x=ago(n-1-j);return thu(x)+' '+dm(x)+' · '+(has(v)?fmt(v):'không có số')});
+function spark(key,col,i=0,n=key==='vo2'?45:14){const v=series(key,n,i).map(p=>p.v),a=v.filter(has);if(a.length<2)return '<svg></svg>';const lo=Math.min(...a),hi=Math.max(...a),X=j=>4+j*64/(n-1),Y=x=>20-(x-lo)/((hi-lo)||1)*16;let d='',p=-9,L=0;v.forEach((x,j)=>{if(!has(x))return;d+=(p>=0&&j-p<=(key==='vo2'?14:1)?'L':'M')+X(j).toFixed(1)+' '+Y(x).toFixed(1);p=L=j});
+ return `<svg viewBox="0 0 72 24" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(L)}" cy="${Y(v[L])}" r="3" fill="${col}"/></svg>`}
+function tipAt(el,cx){const b=el.getBoundingClientRect(),n=+el.dataset.n,pw=+el.dataset.pw*b.width,i=clamp(Math.floor((cx-b.left)/pw*n),0,n-1),x=(i+.5)/n*pw,t=el.querySelector('.tip'),c=el.querySelector('.cur');t.textContent=JSON.parse(el.dataset.tips)[i];el.classList.add('on');const h=t.offsetWidth/2;t.style.left=clamp(x,h,b.width-h)+'px';const k=el.querySelector('svg').viewBox.baseVal.width/b.width;c.setAttribute('x1',x*k);c.setAttribute('x2',x*k)}
+['pointerdown','pointermove'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('.ch');document.querySelectorAll('.ch.on').forEach(x=>x!==el&&x.classList.remove('on'));if(el)tipAt(el,e.clientX)}));
 function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[\*\-•]\s+(.*)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,m=>'<ul>'+m.replace(/\n/g,'')+'</ul>').replace(/\n{2,}/g,'<br><br>').replace(/\n/g,'<br>')}
-function barChart(vals,col,fmt,goal){const n=vals.length,mx=Math.max(goal||0,...vals.map(v=>v||0))||1,W=320,Hh=110,bw=W/n;
- return `<div class="chart"><svg viewBox="0 0 ${W} ${Hh+4}">${goal?`<line x1="0" x2="${W}" y1="${Hh-goal/mx*(Hh-8)}" y2="${Hh-goal/mx*(Hh-8)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>`:''}${vals.map((v,i)=>`<rect x="${i*bw+bw*.18}" y="${Hh-(v||0)/mx*(Hh-8)}" width="${bw*.64}" height="${Math.max(v?2:0,(v||0)/mx*(Hh-8))}" rx="${Math.min(4,bw*.25)}" fill="${typeof col==='function'?col(v):col}" opacity="${i===n-1?1:.8}"><title>${v==null?'–':fmt(v)}</title></rect>`).join('')}</svg></div>`}
-function lineChart(key,col,fmt,n){const s=series(key,n),b=base(key,30),v=s.map(p=>p.v).filter(x=>x!=null);if(v.length<2)return '<p class="note">Chưa đủ dữ liệu.</p>';
- let lo=Math.min(...v),hi=Math.max(...v);if(b){lo=Math.min(lo,b.m-b.sd*1.3);hi=Math.max(hi,b.m+b.sd*1.3)}const p=(hi-lo)*.12||1;lo-=p;hi+=p;const W=320,Hh=110,X=i=>6+i*(W-12)/(n-1),Y=x=>Hh-4-(x-lo)/(hi-lo)*(Hh-10);
- let d='';s.forEach((q,i)=>{if(q.v==null)return;d+=(d&&s[i-1].v!=null?'L':'M')+X(i).toFixed(1)+' '+Y(q.v).toFixed(1)});
- return `<div class="chart"><svg viewBox="0 0 ${W} ${Hh}">${b?`<rect x="0" width="${W}" y="${Y(b.m+b.sd)}" height="${Y(b.m-b.sd)-Y(b.m+b.sd)}" fill="${col}" opacity=".12" rx="6"/>`:''}<path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${s.map((q,i)=>q.v==null?'':`<circle cx="${X(i)}" cy="${Y(q.v)}" r="${n>14?1.8:3}" fill="${col}"><title>${K(q.x)}: ${fmt(q.v)}</title></circle>`).join('')}</svg>${b?`<div class="ax"><span>Vùng bình thường của bạn ${fmt(b.m-b.sd)}–${fmt(b.m+b.sd)}</span></div>`:''}</div>`}
-function avgDelta(arr,prev){const a=arr.filter(v=>v!=null),b=prev.filter(v=>v!=null);const m=a.length?a.reduce((s,v)=>s+v,0)/a.length:null,pm=b.length?b.reduce((s,v)=>s+v,0)/b.length:null;return{m,d:m!=null&&pm!=null?m-pm:null}}
+function avgDelta(arr,prev){const a=arr.filter(has),b=prev.filter(has),m=mean(a),pm=b.length>=4?mean(b):null;return{m,d:m!=null&&pm!=null?m-pm:null}}
 
 /* ===== màn hình ===== */
-function noDataMsg(){const a=H.auto||{};if(pulling)return 'Đang kéo số mới từ Google Health…';if(a.err)return 'Chưa kéo được số: '+a.err;
- return 'Đồng hồ chưa đẩy số đêm qua lên Google'+(a.last?' (kiểm tra lúc '+new Date(a.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+')':'')+'. Mở app Google Health cho đồng bộ xong, rồi bấm giờ ở góc trên để kéo lại.'}
-function vToday(){const d=day(0),r=recoveryOf(0),ss=sleepScore(d),stn=strainOf(d),s=stressOf(d),e=energyNow(),c=coach(),Z=zones(),h=new Date().getHours();
- const sleepD=d.sleepMin?d:null;
- let ins='';if(r){ins=r.v>=75?'Cơ thể hồi phục tốt. Hôm nay hợp để tập chất lượng và dồn việc khó vào buổi sáng.':r.v>=55?'Hồi phục ở mức vừa. Giữ nhịp đều, tập vừa sức và ngủ đúng giờ tối nay.':'Cơ thể cần hồi phục. Ưu tiên việc nhẹ, uống đủ nước, tập nhẹ hoặc nghỉ.';if(d.sleepMin&&d.sleepMin<390)ins+=' Đêm qua ngủ ít ('+hm(d.sleepMin)+').'}else ins=noDataMsg();
- const stressBars=s?Array.from({length:17},(_,i)=>{const p=s.pts.find(x=>x.h===i+7);return `<i title="${i+7}h" style="height:${p&&p.v!=null?Math.max(8,p.v):p&&p.act?100:6}%;background:${p&&p.act?'repeating-linear-gradient(45deg,#ff9f0a 0 3px,transparent 3px 6px)':stressCol(p&&p.v)};opacity:${p?1:.25}"></i>`}).join(''):'';
- const wk=series('azm',7).reduce((a,p)=>a+(p.v||0),0),goalSteps=(H.cfg&&H.cfg.goalSteps)||8000,stT=(d.deep||0)+(d.rem||0)+(d.light||0)+(d.awake||0)||1;
- const exs=[];[0,1].forEach(i=>(day(i).ex||[]).slice().reverse().forEach(x=>exs.push([i,x])));
- return `<div class="card"><div class="hero">${ring(r&&r.v,'var(--rec)','Hồi phục',r?(r.v>=75?'Tốt':r.v>=55?'Vừa':'Thấp'):'–','rec')}${ring(stn,'var(--str)','Gắng sức',stn==null?'–':stn>=70?'Cao':stn>=40?'Vừa':'Nhẹ','str')}${ring(ss,'var(--slp)','Giấc ngủ',hm(d.sleepMin),'slp')}</div><p class="insight">${esc(ins)}</p></div>
- <div class="card coach" style="--cc:${['#8fa3b8','#3ddc84','#ffb347','#ff6b81'][c.level]||'var(--str)'}"><h3>${h<17?'Gợi ý tập hôm nay':'Gợi ý tập 17h'} <span>${planDone(H,new Date())?'✓ đã tập':''}</span></h3><b>${esc(c.title)}</b><p>${esc(c.body)}</p>${c.why?`<small>${esc(c.why)}</small>`:''}</div>
- <div class="row2"><div class="card" data-sheet="energy"><h3>Năng lượng</h3><div class="big">${e??'–'}<em>%</em></div><div class="batt"><u style="width:${e||0}%;background:linear-gradient(90deg,${e<30?'#ff5a6a,#ff9f0a':e<60?'#ffb347,#ffd36e':'#3ddc84,#9be15d'})"></u></div><div class="lbl">${e==null?'Chưa đủ dữ liệu':e>=60?'Còn nhiều sức':e>=30?'Nên nghỉ xen kẽ':'Sắp cạn, nghỉ ngơi đi'}</div></div>
- <div class="card" data-sheet="stress"><h3>Stress</h3><div class="big" style="color:${stressCol(s&&s.avg)}">${s&&s.avg!=null?s.avg:'–'}</div><div class="lbl">${s?stressLbl(s.avg)+(s.high?' · '+s.high+'h căng':''):'Chờ nhịp tim theo giờ'}</div><div class="sbars">${stressBars}</div></div></div>
- <div class="card" style="margin-top:12px" data-sheet="slp"><h3>Giấc ngủ <span>${sleepD?esc(d.bed+' → '+d.wake):''}</span></h3>${sleepD?`<div class="kv"><b>${hm(d.sleepMin)}</b><span>điểm ${ss} · hiệu quả ${d.inBed?Math.round(d.sleepMin/d.inBed*100):'–'}%</span></div><div class="stages">${['deep','rem','light','awake'].map(k=>`<i class="st-${k}" style="flex:${d[k]||0}"></i>`).join('')}</div><div class="leg">${[['deep','Sâu'],['rem','REM'],['light','Nông'],['awake','Thức']].map(([k,l])=>`<span class="st-${k}">${l} ${d[k]||0}′ (${Math.round((d[k]||0)/stT*100)}%)</span>`).join('')}</div>`:'<p class="note">Chưa có giấc ngủ đêm qua.</p>'}</div>
- <div class="card"><h3>Chỉ số cơ thể <span>so với 30 ngày của bạn</span></h3><div class="vit">${vital('hrv','HRV',' ms','#3ddc84',1,v=>Math.round(v))}${vital('rhr','Nhịp tim nghỉ',' bpm','#ff6b81',-1,v=>Math.round(v))}${vital('spo2','SpO₂','%','#5ac8fa',1,v=>v.toFixed(1))}${vital('br','Nhịp thở','/ph','#7fb2ff',0,v=>v.toFixed(1))}${vital('tempD','Nhiệt độ da','°C','#ff9f0a',0,v=>(v>0?'+':'')+v.toFixed(1))}</div></div>
- <div class="card"><h3>Vận động</h3><div class="stat3"><div><b>${(d.steps||0).toLocaleString('vi-VN')}</b><small>bước / ${goalSteps.toLocaleString('vi-VN')}</small><div class="prog"><u style="width:${Math.min(100,(d.steps||0)/goalSteps*100)}%;background:var(--rec)"></u></div></div><div><b>${wk}</b><small>phút AZM tuần / 150</small><div class="prog"><u style="width:${Math.min(100,wk/1.5)}%;background:var(--str)"></u></div></div><div><b>${d.cal?d.cal.toLocaleString('vi-VN'):'–'}</b><small>kcal hôm nay</small></div></div>
- ${exs.length?`<div style="margin-top:12px">${exs.slice(0,4).map(([i,x])=>`<div class="ex"><div>${/swim|bơi/i.test(x.t)?'🏊':/run|chạy/i.test(x.t)?'🏃':/bike/i.test(x.t)?'🚴':'🚶'} <b>${esc(x.t)}</b> <small>${i?'hôm qua':'hôm nay'} ${esc(x.s)}</small></div><small>${x.min}′${x.km?' · '+x.km+' km':''}${x.hr?' · ♥'+x.hr:''}</small></div>`).join('')}</div>`:''}
- <p class="note" style="margin:10px 0 0">Vùng nhịp tim: đốt mỡ ${Z.z1} · tim mạch ${Z.z(.6)}–${Z.z(.84)} · đỉnh ≥${Z.z(.85)} bpm</p></div>`}
-function vTrend(){const n=range,s=i=>i,mk=(fn)=>{const cur=[],prev=[];for(let i=n-1;i>=0;i--)cur.push(fn(i));for(let i=2*n-1;i>=n;i--)prev.push(fn(i));return{cur,prev}};
- const rec=mk(i=>{const r=recoveryOf(i);return r&&r.v}),sl=mk(i=>sleepScore(day(i))),slm=mk(i=>day(i).sleepMin||null),stn=mk(i=>strainOf(day(i))),st=mk(i=>{const x=stressOf(day(i));return x&&x.avg}),stp=mk(i=>day(i).steps||null);
- const head=(t,o,fmt,good)=>{const a=avgDelta(o.cur,o.prev);return `<h3>${t} <span>TB ${a.m==null?'–':fmt(a.m)}${a.d!=null&&Math.abs(a.d)>=.5?` <span class="${(a.d>0)===good?'up':'down'}">${a.d>0?'▲':'▼'} ${fmt(Math.abs(a.d))}</span>`:''}</span></h3>`};
- const R=x=>Math.round(x);
- return `<div style="display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px"><b style="font-size:17px">Xu hướng</b><div class="seg">${[7,30].map(v=>`<button data-range="${v}" class="${range===v?'on':''}">${v} ngày</button>`).join('')}</div></div>
- <div class="card">${head('Hồi phục',rec,R,true)}${barChart(rec.cur,v=>v==null?'#333':v>=75?'#3ddc84':v>=55?'#ffcc4d':'#ff6b81',R)}</div>
- <div class="card">${head('Giấc ngủ',slm,hm,true)}${barChart(slm.cur,'#a78bfa',hm,goalSleep())}<p class="note">Điểm giấc ngủ TB ${(()=>{const a=avgDelta(sl.cur,sl.prev).m;return a==null?'–':R(a)})()} · đường đứt là mục tiêu ${hm(goalSleep())}</p></div>
- <div class="card">${head('Gắng sức',stn,R,true)}${barChart(stn.cur,'#ff9f0a',R)}</div>
- <div class="card">${head('Stress',st,R,false)}${st.cur.some(v=>v!=null)?barChart(st.cur,v=>stressCol(v),R):'<p class="note">Stress cần nhịp tim theo giờ; sẽ đầy dần mỗi ngày.</p>'}</div>
- <div class="card"><h3>HRV <span>cao hơn = hồi phục tốt</span></h3>${lineChart('hrv','#3ddc84',R,n)}</div>
- <div class="card"><h3>Nhịp tim nghỉ <span>thấp hơn = tim khoẻ</span></h3>${lineChart('rhr','#ff6b81',R,n)}</div>
- <div class="card">${head('Bước chân',stp,v=>R(v).toLocaleString('vi-VN'),true)}${barChart(stp.cur,'#3ddc84',v=>R(v).toLocaleString('vi-VN'),(H.cfg&&H.cfg.goalSteps)||8000)}</div>`}
+const meter=(v,c)=>`<div class="meter"><u style="width:${clamp(v||0,0,100)}%;--c:${c}"></u></div>`;
+const tagH=([c,l])=>`<span class="tag ${c}">${l}</span>`;
+const row=(l,v,sub)=>`<div><span>${l}</span><b>${v}${sub?` <small>${sub}</small>`:''}</b></div>`;
+const sec=(t,r,h)=>`<section><div class="sh"><h2>${t}</h2>${r?`<span>${r}</span>`:''}</div>${h}</section>`;
+function noData(){const a=H.auto||{};if(pulling)return ['Đang kéo số mới từ Google Health…',''];if(a.err)return ['Chưa kéo được số',a.err];
+ return ['Chưa có số đêm qua','Đồng hồ chưa đẩy lên Google'+(a.last?', kiểm tra lúc '+new Date(a.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'')+'. Mở app Google Health cho đồng bộ xong rồi kéo lại.']}
+function vToday(){const i=off,d=day(i),r=recoveryOf(i),ss=sleepScore(d),stn=strainOf(d),s=stressOf(d,i),now=i===0,hab=sleepHabit(i),ld=loadOf(i),c=now?coach():null,x=ago(i),Z=zones();
+ const title=now?'Hôm nay':i===1?'Hôm qua':thu(x).replace('T','Thứ ').replace('CN','Chủ nhật')+' '+dm(x);
+ const off5=Object.keys(VIT).filter(k=>k!=='vo2'&&has(d[k])&&vitTag(k,d[k],i)[0]==='ba').map(k=>VIT[k][0]);
+ let lead='';if(r){lead=r.v>=75?'Cơ thể hồi phục tốt.'+(now?' Hợp để tập chất lượng và dồn việc khó vào buổi sáng.':''):r.v>=55?'Hồi phục ở mức vừa.'+(now?' Giữ nhịp đều, tập vừa sức và ngủ đúng giờ.':''):'Cơ thể cần hồi phục.'+(now?' Ưu tiên việc nhẹ, tập nhẹ hoặc nghỉ.':'');if(d.sleepMin&&d.sleepMin<390)lead+=' Đêm trước ngủ '+hm(d.sleepMin)+', ít hơn mức cần.';if(off5.length)lead+=' Đang lệch rõ so với nền: '+off5.join(', ')+'.'}
+ const nd=noData(),fig=(l,v,sub,col,id)=>`<button data-sheet="${id}"><small>${l}</small><b class="${has(v)?'':'na'}">${has(v)?v:'–'}</b>${meter(v,col)}<em>${sub}</em></button>`;
+ let h=`<div class="day"><h1>${title}</h1><div><button data-day="1" aria-label="Ngày trước" ${i>=44?'disabled':''}>${ICO.l}</button><button data-day="-1" aria-label="Ngày sau" ${now?'disabled':''}>${ICO.r}</button></div></div>`;
+ h+=r?`<p class="lead">${esc(lead)}</p>`:now?`<div class="call wa" style="margin-top:8px"><h2>${esc(nd[0])}</h2><p>${esc(nd[1])}</p>${pulling?'':`<button class="btn" data-act="pull">Kéo số ngay</button> <button class="btn" data-day="1">Xem hôm qua</button>`}</div>`:'<p class="lead">Ngày này không có số giấc ngủ và nhịp tim.</p>';
+ h+=`<div class="trio">${fig('Hồi phục',r&&r.v,r?(r.v>=75?'Tốt':r.v>=55?'Vừa':'Thấp'):'Chưa có','var(--rec)','rec')}${fig('Gắng sức',stn,stn==null?'Chưa có':stn>=70?'Cao':stn>=40?'Vừa':'Nhẹ','var(--str)','str')}${fig('Giấc ngủ',ss,d.sleepMin?hm(d.sleepMin):'Chưa có','var(--slp)','slp')}</div>`;
+ if(c)h+=`<div class="call" style="margin-top:16px"><h2>${esc(c.title)}</h2><p>${esc(c.body)}</p>${planDone(H,new Date())?'<small>Đã tập xong hôm nay.</small>':c.why?`<small>${esc(c.why)}</small>`:''}</div>`;
+ const hx=Array.from({length:24},(_,k)=>k%6===0?k+'h':''),e=now?energyNow():null,rb=base('rhr',i);
+ let dh='';if(d.hrH&&d.hrH.some(has))dh+=`<p class="sub" style="margin-top:0">Nhịp tim trung bình mỗi giờ, bpm</p>`+chart({type:'line',R:44,vals:d.hrH.map(v=>v||null),xs:hx,color:'var(--hr)',ref:rb?{v:rb.m,l:'Nhịp nghỉ '+Math.round(rb.m)}:null,tips:d.hrH.map((v,k)=>k+'h · '+(v?v+' bpm':'không có số')),label:'Nhịp tim theo giờ'});
+ if(d.hourly&&d.hourly.some(v=>v))dh+=`<p class="sub">Bước mỗi giờ</p>`+chart({type:'bar',even:true,H:104,R:44,vals:d.hourly,xs:hx,color:'var(--mv)',tips:d.hourly.map((v,k)=>k+'h · '+vn(v||0)+' bước'),label:'Bước theo giờ'});
+ dh+='<div class="rows" style="margin-top:8px">'+(now?`<button data-sheet="energy"><span>Năng lượng còn lại</span><b>${e==null?'–':e+'%'} <small>${e==null?'':e>=60?'còn nhiều sức':e>=30?'nên nghỉ xen kẽ':'sắp cạn'}</small></b></button>`:'')+`<button data-sheet="stress"><span>Stress trung bình</span><b>${s&&has(s.avg)?s.avg:'–'} <small>${s&&has(s.avg)?stressLbl(s.avg).toLowerCase()+(s.high?', '+s.high+'h căng':''):'chờ nhịp tim'}</small></b></button>${d.hrMin?row('Nhịp tim thấp nhất, cao nhất',d.hrMin+' – '+d.hrMax,'bpm'):''}</div>`;
+ h+=sec('Trong ngày','',dh);
+ const st=[['deep','Ngủ sâu','--s1'],['rem','REM','--s2'],['light','Ngủ nông','--s3'],['awake','Thức','--s4']],tot=st.reduce((a,q)=>a+(d[q[0]]||0),0)||1;
+ let sh=d.sleepMin?`<div class="big">${hm(d.sleepMin)}<small>${esc((d.bed||'')+' đến '+(d.wake||''))}</small></div>${tot>1?`<div class="stg" role="img" aria-label="Các giai đoạn ngủ">${st.filter(q=>d[q[0]]).map(q=>`<i style="flex:${d[q[0]]};background:var(${q[2]})"></i>`).join('')}</div><div class="leg">${st.map(q=>`<div><i style="background:var(${q[2]})"></i><span>${q[1]}</span><b>${d[q[0]]||0}′ · ${Math.round((d[q[0]]||0)/tot*100)}%</b></div>`).join('')}</div>`:'<p class="note">Đêm này đồng hồ không ghi giai đoạn ngủ.</p>'}`:'<p class="note" style="margin-top:0">Chưa có giấc ngủ của đêm này.</p>';
+ sh+='<div class="rows" style="margin-top:12px">'+(d.sleepMin&&d.inBed?row('Hiệu quả giấc ngủ',Math.round(d.sleepMin/d.inBed*100)+'%'):'')+(has(hab.debt)?row('Nợ ngủ 7 ngày',hm(hab.debt),'mục tiêu '+hm(goalSleep())+'/đêm'):'')+(has(hab.sd)?row('Giờ lên giường',hhmm(hab.bed),'lệch ±'+Math.round(hab.sd)+'′'):'')+(now&&has(hab.wake)?row('Tối nay nên ngủ trước',hhmm(hab.wake-goalSleep()-15),'để dậy '+hhmm(hab.wake)):'')+'</div>';
+ h+=sec('Giấc ngủ','',sh);
+ const vt=Object.keys(VIT).map(k=>{let j=0;while(j<(k==='vo2'?14:now?3:0)&&!has(day(i+j)[k]))j++;const v=day(i+j)[k];if(!has(v))return '';const q=VIT[k];return `<button class="vt" data-sheet="v-${k}"><span>${q[0]}</span><b>${q[3](v)} <small>${q[1]}</small></b>${spark(k,'var(--ink)',i)}${j&&k!=='vo2'?`<span class="tag">${j===1?'hôm qua':dm(ago(i+j))}</span>`:tagH(vitTag(k,v,i+j))}</button>`}).join('');
+ h+=sec('Chỉ số cơ thể','so với 30 ngày của bạn',vt?`<div>${vt}</div>`:'<p class="note" style="margin-top:0">Chưa có số.</p>');
+ const wk=series('azm',7,i).reduce((a,p)=>a+(p.v||0),0),gs=goalSteps(),a=d.act;
+ h+=sec('Vận động','',`<div class="big">${vn(d.steps||0)}<small>/ ${vn(gs)} bước</small></div>${meter((d.steps||0)/gs*100,'var(--mv)')}<div class="rows" style="margin-top:12px">${has(d.km)?row('Quãng đường',d.km.toLocaleString('vi-VN'),'km'):''}${d.floors?row('Số tầng leo',d.floors):''}${has(d.sed)?row('Ngồi yên',hm(d.sed)):''}${a?row('Vận động nhẹ, vừa, mạnh',`${a.l}′ · ${a.m}′ · ${a.v}′`):''}${row('Phút tim mạch 7 ngày',wk,'/ 150′')}${d.cal?row('Năng lượng đã đốt',vn(d.cal),'kcal'+(d.acal?', vận động '+vn(d.acal):'')):''}${`<button data-sheet="load"><span>Tải tập 7 ngày so với 28</span><b>${ld.r==null?'–':'×'+ld.r.toFixed(2).replace('.',',')} ${tagH(loadTag(ld.r))}</b></button>`}</div>`);
+ const exs=[];(now?[0,1]:[i]).forEach(j=>(day(j).ex||[]).slice().reverse().forEach(q=>exs.push([j,q])));
+ if(exs.length)h+=sec('Buổi tập','',`<div class="rows">${exs.slice(0,6).map(([j,q])=>{const sw=/swim|bơi/i.test(q.t);return `<div><span>${esc(EXV[q.t]||q.t)}<br><small style="font-size:14px">${now&&j?'Hôm qua ':''}${esc(q.s)}</small></span><b>${q.min}′<br><small>${[q.km?(sw?vn(q.km*1000)+' m':q.km.toLocaleString('vi-VN')+' km'):'',q.km&&q.min?(sw?pace(q.min/q.km/10)+'/100m':/run|walk|treadmill/i.test(q.t)?pace(q.min/q.km)+'/km':''):'',q.hr?q.hr+' bpm':''].filter(Boolean).join(' · ')}</small></b></div>`}).join('')}</div>`);
+ return h+sec('Vùng nhịp tim của bạn','',`<div class="rows">${row('Nhẹ, đốt mỡ',Z.z1,'bpm')}${row('Tim mạch',Z.z(.6)+'–'+Z.z(.84),'bpm')}${row('Đỉnh','từ '+Z.z(.85),'bpm')}</div>`)}
+const pace=m=>{const s=Math.round(m*60);return Math.floor(s/60)+'′'+String(s%60).padStart(2,'0')+'″'};
+const EXV={Walk:'Đi bộ',Run:'Chạy bộ',Treadmill:'Chạy máy',Bike:'Đạp xe','Stationary bike':'Đạp xe tại chỗ',Swim:'Bơi','Pool swim':'Bơi hồ','Strength training':'Tập tạ'};
+const ICO={l:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',r:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'};
+function vTrend(){const n=range,mk=fn=>{const cur=[],prev=[];for(let i=n-1;i>=0;i--)cur.push(fn(i));for(let i=2*n-1;i>=n;i--)prev.push(fn(i));return{cur,prev}},xs=dayXs(n),key=k=>mk(i=>{const v=day(i)[k];return typeof v==='number'?v:null});
+ /* good: 1 tăng là tốt, -1 giảm là tốt, 0 trung tính */
+ const blk=(t,o,f,good,opt,note)=>{const a=avgDelta(o.cur,o.prev);if(a.m==null)return '';const small=a.d==null||f(Math.abs(a.d))===f(0);
+  return sec(t,`TB ${f(a.m)}${a.d==null?'':small?' · không đổi':` · <i style="font-style:normal" class="${good&&Math.abs(a.d)>=.03*a.m?(a.d>0)===(good>0)?'up':'down':''}">${a.d>0?'▲':'▼'} ${f(Math.abs(a.d))}</i>`}`,chart(Object.assign({vals:o.cur,xs,tips:dayTips(o.cur,n,f),fmt:f,label:t},opt))+(note?`<p class="note">${note}</p>`:''))};
+ const R=v=>String(Math.round(v)),d1=v=>v.toFixed(1).replace('.',','),hh=v=>Math.round(v/60)+'h',bnd=k=>{const b=base(k,0);return b?[b.m-b.sd,b.m+b.sd]:null},lin=(k,c)=>({type:'line',color:c,band:bnd(k),gap:2});
+ const beds=mk(i=>{const d=day(i),b=bedM(d);return b!=null&&d.sleepMin?[-(b+(d.inBed||d.sleepMin)),-b]:null}),hab=sleepHabit(),ld=mk(i=>loadOf(i).r);
+ let h=`<div class="day"><h1>Xu hướng</h1><div class="seg" style="margin:0">${[7,30].map(v=>`<button data-range="${v}" class="${range===v?'on':''}">${v} ngày</button>`).join('')}</div></div><p class="note" style="margin:0 0 20px">${n===7?'So với 7 ngày liền trước':'So với 15 ngày trước đó, vì app giữ số 45 ngày'}. Chạm vào biểu đồ để xem từng ngày.</p>`;
+ h+=blk('Hồi phục',mk(i=>{const r=recoveryOf(i);return r&&r.v}),R,1,{type:'bar',color:'var(--rec)',max:100});
+ h+=blk('Thời gian ngủ',mk(i=>day(i).sleepMin||null),hm,1,{type:'bar',color:'var(--slp)',max:Math.max(600,...series('sleepMin',n).map(p=>p.v||0)),ticks:[240],fmt:hh,ref:{v:goalSleep(),l:'Mục tiêu '+hm(goalSleep())}});
+ if(beds.cur.some(has))h+=sec('Giờ ngủ và dậy',has(hab.sd)?'lệch ±'+Math.round(hab.sd)+'′':'',chart({type:'range',vals:beds.cur,xs,color:'var(--slp)',H:168,R:46,min:Math.min(...beds.cur.filter(has).map(v=>v[0]))-30,max:Math.max(...beds.cur.filter(has).map(v=>v[1]))+30,ticks:[1440,1800].map(v=>-v),fmt:v=>hhmm(-v),tips:beds.cur.map((v,j)=>{const q=ago(n-1-j);return thu(q)+' '+dm(q)+' · '+(v?hhmm(-v[1])+' đến '+hhmm(-v[0]):'không có số')}),label:'Giờ ngủ và giờ dậy'})+'<p class="note">Đầu trên là lúc lên giường, đầu dưới là lúc dậy. Các cột càng thẳng hàng, nhịp sinh học càng đều.</p>');
+ h+=blk('HRV, ms',key('hrv'),R,1,lin('hrv','var(--rec)'),'Vùng tô nhạt là mức bình thường của riêng bạn.');
+ h+=blk('Nhịp tim nghỉ, bpm',key('rhr'),R,-1,lin('rhr','var(--hr)'));
+ h+=blk('Gắng sức',mk(i=>strainOf(day(i))),R,0,{type:'bar',color:'var(--str)',max:100});
+ if(ld.cur.some(has))h+=sec('Tải tập 7 ngày so với 28',loadTag(loadOf().r)[1],chart({type:'line',vals:ld.cur,xs,color:'var(--str)',band:[.8,1.3],fmt:v=>v.toFixed(1).replace('.',','),tips:dayTips(ld.cur,n,v=>'×'+v.toFixed(2).replace('.',',')),label:'Tỉ lệ tải tập'})+'<p class="note">Vùng tô nhạt 0,8–1,3 thường được coi là tăng tải vừa sức. Đây là mốc tham khảo, không phải ngưỡng y khoa.</p>');
+ h+=blk('Stress',mk(i=>{const q=stressOf(day(i),i);return q&&q.avg}),R,-1,{type:'bar',color:'var(--hr)',max:100});
+ h+=blk('Bước chân',mk(i=>day(i).steps||null),vn,1,{type:'bar',color:'var(--mv)',R:46,ref:{v:goalSteps(),l:'Mục tiêu '+vn(goalSteps())}});
+ h+=blk('Thời gian ngồi',mk(i=>day(i).sed||null),hm,-1,{type:'bar',color:'var(--mv)',fmt:hh,max:Math.max(720,...series('sed',n).map(p=>p.v||0)),ticks:[360,720]});
+ h+=blk('VO₂max',key('vo2'),d1,1,{type:'line',color:'var(--ink)',gap:14});
+ const ms=(H.meas||[]).slice(-8);if(ms.length)h+=sec('Cân nặng và vòng eo','đo hằng tháng',`<div class="rows">${ms.slice().reverse().map(m=>row(m.d.split('-').reverse().join('/'),m.w+' kg',m.waist+' cm')).join('')}</div>`);
+ const T=[];for(let i=0;i<n;i++){const d=day(i),r=recoveryOf(i);T.push(`<tr><td>${dm(ago(i))}</td>${[r&&r.v,d.sleepMin?hm(d.sleepMin):null,d.hrv,d.rhr,has(d.spo2)?dec(d.spo2):null,strainOf(d),has(d.steps)?vn(d.steps):null,d.azm,has(d.sed)?hm(d.sed):null].map(v=>`<td>${v??'–'}</td>`).join('')}</tr>`)}
+ return h+sec('Bảng số liệu','vuốt ngang để xem hết',`<div class="tb"><table><thead><tr>${['Ngày','Hồi phục','Ngủ','HRV','Nhịp nghỉ','SpO₂','Gắng sức','Bước','Tim mạch','Ngồi'].map(q=>`<th>${q}</th>`).join('')}</tr></thead><tbody>${T.join('')}</tbody></table></div>`)}
 function docLoad(){try{return JSON.parse(localStorage.getItem(LSDOC)||'[]')}catch(e){return[]}}
 function docSaveL(a){try{localStorage.setItem(LSDOC,JSON.stringify(a.slice(-40)))}catch(e){}}
-const QS=['Hôm nay mình nên tập gì?','Vì sao HRV của mình thấp?','Đánh giá giấc ngủ 7 ngày qua','Stress của mình hôm nay thế nào?','Làm sao giảm vòng eo về 86 cm?','Ăn gì trước khi bơi buổi tối?','Mình có đang tập quá sức không?'];
-function vDoc(){const a=docLoad();return `<div class="chat" id="chat">${a.length?a.map(m=>`<div class="msg ${m.role==='model'?'ai':'me'}${m.err?' err':''}">${m.role==='model'?md(m.text):esc(m.text)}</div>`).join(''):`<div class="msg ai">Chào Tuấn 👋 Mình là Bác sĩ AI. Mình đã đọc số liệu ngủ, HRV, nhịp tim, vận động, stress và giáo án của bạn trong 14 ngày qua. Hỏi gì cũng được nhé.</div>`}</div>
+const QS=['Hôm nay mình nên tập gì?','Đánh giá giấc ngủ 7 ngày qua','Vì sao HRV của mình thấp?','Mình có đang tập quá sức không?','Mình ngồi nhiều quá không?','Ăn gì trước khi bơi buổi tối?'];
+function vDoc(){const a=docLoad();return `<div class="day"><h1>Bác sĩ AI</h1>${a.length?'<button id="docClear" style="width:auto;font-size:14px">Xoá hội thoại</button>':''}</div><div class="chat" id="chat">${a.length?a.map(m=>`<div class="msg ${m.role==='model'?'ai':'me'}${m.err?' err':''}">${m.role==='model'?md(m.text):esc(m.text)}</div>`).join(''):`<div class="msg ai">Chào Tuấn. Mình đã đọc số liệu ngủ, HRV, nhịp tim, vận động, stress và giáo án của bạn trong 14 ngày qua. Bạn muốn hỏi gì?</div>`}</div>
  <div class="chips" id="chips">${QS.map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
- <p class="note" style="margin:12px 4px 70px">⚠️ Chỉ để tham khảo, không thay thế bác sĩ. Khẩn cấp (đau ngực, khó thở, ngất…) gọi 115. Câu hỏi và số liệu tóm tắt được gửi tới Gemini API (gói miễn phí, Google có thể dùng để cải thiện dịch vụ). ${a.length?'<button class="btn" id="docClear" style="padding:6px 10px;margin-left:6px">Xoá hội thoại</button>':''}</p>`}
+ <p class="note" style="margin:16px 0 76px">Chỉ để tham khảo, không thay thế bác sĩ. Khẩn cấp (đau ngực, khó thở, ngất) gọi 115. Câu hỏi và số liệu tóm tắt được gửi tới Gemini API (gói miễn phí, Google có thể dùng để cải thiện dịch vụ).</p>`}
 function vMe(){const p=prof(),pi=planInfo(H,new Date()),w=H.weekly,m=(H.meas||[]).slice(-1)[0],tok=localStorage.getItem('health-push-tok'),pushOn=tok&&window.Notification&&Notification.permission==='granted';
- const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
- let wkGrid='';if(pi&&!pi.over&&pi.wk>=0){const st=new Date(H.tplan.start+'T12:00:00');wkGrid='<div class="wk">'+[1,3,5,0].map(g=>{const x=new Date(st);x.setDate(st.getDate()+pi.wk*7+(g===0?6:g-1));const ok=planDone(H,x),it=K(x)===K(new Date());return `<i class="${ok?'ok':''} ${it?'today':''}">${['CN','T2','','T4','','T6'][g]} ${ok?'✓':TPL8[g].type==='swim'?'🏊':'🏃'}</i>`}).join('')+'</div>'}
- return `<div class="card"><h3>Tài khoản</h3><div class="list"><div><span>Google</span><b>${esc(user?user.email:'Chưa đăng nhập')}</b></div><div><span>Đồng bộ lần cuối</span><b>${H.auto&&H.auto.last?new Date(H.auto.last).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'–'}</b></div><div><span>Đồng hồ có số tới</span><b>${H.auto&&H.auto.dev?new Date(H.auto.dev).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'–'}</b></div><div><span>Nguồn</span><b>Google Health · Fitbit</b></div></div></div>
- <div class="card"><h3>Thông báo</h3><p class="note" style="margin:0 0 10px">8:30 bản tin · 9h sức khoẻ · 17h gợi ý tập · 21h tổng kết · CN 20h báo cáo tuần.</p>${pushOn?'<b style="color:var(--rec)">✓ Đã bật trên máy này</b>':ios&&!standalone?'<p class="note">Trên iPhone: bấm Chia sẻ → Thêm vào MH chính, mở app từ biểu tượng rồi bật ở đây (iOS 16.4+).</p>':`<button class="btn pri full" id="pushOn">🔔 Bật thông báo trên máy này</button>`}</div>
- ${pi&&!pi.over?`<div class="card"><h3>Giáo án 8 tuần <span>${pi.wk<0?'sắp bắt đầu':'Tuần '+(pi.wk+1)+'/8'}</span></h3>${wkGrid}<p class="note" style="margin:8px 0 0">T2 chạy nền · T4 bơi kỹ thuật · T6 chạy chất lượng · CN bơi dài. Tuần 8 kiểm tra 5 km & 1.500m.</p></div>`:''}
- ${w?`<div class="card"><h3>Báo cáo tuần <span>${esc(w.end.slice(8)+'/'+w.end.slice(5,7))} · ${w.score}/100</span></h3><b>${esc(w.title)}</b><ul style="margin:6px 0;padding-left:18px;font-size:13.5px">${w.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p style="margin:0;font-size:13.5px">🎯 ${esc(w.goal)}</p></div>`:''}
- <div class="card"><h3>Cơ thể</h3><div class="list"><div><span>Tuổi · chiều cao</span><b>${age()} · ${p.h} cm</b></div><div><span>Cân nặng</span><b>${p.w} kg · BMI ${(p.w/(p.h/100)**2).toFixed(1)}</b></div><div><span>Vòng eo</span><b>${p.waist} cm · eo/cao ${(p.waist/p.h).toFixed(2)}</b></div><div><span>Lần đo cuối</span><b>${m?esc(m.d):'–'}</b></div></div><p class="note" style="margin:8px 0 0">Đo hàng tháng và sửa hồ sơ trong Học viện → Quầy sức khoẻ → Cơ thể.</p></div>
- <a class="btn full" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px" href="${ACAD}?room=health">Mở Học viện 3D</a>
- ${user?'<button class="btn full" id="signout" style="margin-bottom:12px">Đăng xuất</button>':''}
- <p class="note">Số liệu là ước tính từ đồng hồ, chỉ để theo dõi thói quen. Stress ước tính từ nhịp tim lúc ngồi yên so với nhịp nghỉ của bạn; Năng lượng = hồi phục buổi sáng trừ gắng sức và stress trong ngày.</p>`}
-function render(){const h=new Date().getHours(),p=prof();$('#hello').textContent=(h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối')+', Tuấn';
- $('#today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'numeric'});
- $('#sync').innerHTML=H.auto&&H.auto.last?`<i style="background:${Date.now()-H.auto.last<13*3600e3?'var(--ok)':'var(--warn)'}"></i>${pulling?'đang kéo…':new Date(H.auto.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ↻'}`:'';
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,when=t=>{const x=new Date(t);return hhmm(x.getHours()*60+x.getMinutes())+' ngày '+dm(x)};
+ let wkGrid='';if(pi&&!pi.over&&pi.wk>=0){const st=new Date(H.tplan.start+'T12:00:00');wkGrid='<div class="wk">'+[1,3,5,0].map(g=>{const x=new Date(st);x.setDate(st.getDate()+pi.wk*7+(g===0?6:g-1));const ok=planDone(H,x),it=K(x)===K(new Date());return `<i class="${ok?'ok':''} ${it?'today':''}"><b>${['CN','T2','','T4','','T6'][g]}</b>${ok?'Đã tập':TPL8[g].type==='swim'?'Bơi':'Chạy'}</i>`}).join('')+'</div>'}
+ let th='auto';try{th=localStorage.getItem('health-theme')||'auto'}catch(e){}
+ return `<div class="day" style="margin-bottom:16px"><h1>Cá nhân</h1></div>`
+ +(w?sec('Báo cáo tuần',esc(w.end.slice(8)+'/'+w.end.slice(5,7)),`<div class="big">${w.score}<small>/ 100 · ${esc(w.title)}</small></div><div class="rows" style="margin-top:10px">${w.lines.map(l=>`<div>${esc(l)}</div>`).join('')}</div><div class="call" style="margin:12px 0 0"><h2>Mục tiêu tuần tới</h2><p>${esc(w.goal)}</p></div>`):'')
+ +(pi&&!pi.over?sec('Giáo án 8 tuần',pi.wk<0?'sắp bắt đầu':'tuần '+(pi.wk+1)+' / 8',wkGrid+'<p class="note">T2 chạy nền, T4 bơi kỹ thuật, T6 chạy chất lượng, CN bơi dài. Tuần 8 kiểm tra 5 km và 1.500 m.</p>'):'')
+ +sec('Cơ thể','',`<div class="rows">${row('Tuổi, chiều cao',age()+' · '+p.h+' cm')}${row('Cân nặng',p.w+' kg','BMI '+(p.w/(p.h/100)**2).toFixed(1).replace('.',','))}${row('Vòng eo',p.waist+' cm','eo/cao '+(p.waist/p.h).toFixed(2).replace('.',','))}${row('Lần đo cuối',m?m.d.split('-').reverse().join('/'):'–')}</div><p class="note">Đo hằng tháng và sửa hồ sơ trong Học viện, Quầy sức khoẻ, mục Cơ thể.</p>`)
+ +sec('Dữ liệu','',`<div class="rows">${row('Kéo lần cuối',H.auto&&H.auto.last?when(H.auto.last):'–')}${row('Đồng hồ có số tới',H.auto&&H.auto.dev?when(H.auto.dev):'–')}${row('Nguồn','Google Health')}${H.auto&&H.auto.errs&&H.auto.errs.length?row('Chỉ số chưa đọc được',H.auto.errs.map(q=>esc(q.split(':')[0])).join(', ')):''}</div><button class="btn full" data-act="pull">${pulling?'Đang kéo…':'Kéo số ngay'}</button>`)
+ +sec('Thông báo',pushOn?'đã bật':'',(pushOn?'':ios&&!standalone?'<p class="note" style="margin-top:0">Trên iPhone: bấm Chia sẻ, chọn Thêm vào MH chính, mở app từ biểu tượng rồi bật ở đây (iOS 16.4 trở lên).</p>':'<button class="btn pri full" id="pushOn">Bật thông báo trên máy này</button>')+'<p class="note">8:30 bản tin, 9h sức khoẻ, 17h gợi ý tập, 21h tổng kết, Chủ nhật 20h báo cáo tuần.</p>')
+ +sec('Giao diện','',`<div class="seg">${[['auto','Theo máy'],['light','Sáng'],['dark','Tối']].map(q=>`<button data-theme="${q[0]}" class="${th===q[0]?'on':''}">${q[1]}</button>`).join('')}</div>`)
+ +sec('Tài khoản',esc(user?user.email:'chưa đăng nhập'),`<a class="btn full" href="${ACAD}?room=health">Mở Học viện 3D</a>${user?'<button class="btn full" id="signout">Đăng xuất</button>':''}<p class="note">Số liệu là ước tính từ đồng hồ, chỉ để theo dõi thói quen. Stress ước tính từ nhịp tim lúc ngồi yên so với nhịp nghỉ của bạn.</p>`)}
+function render(){$('#today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long'});
+ $('#sync').innerHTML=H.auto&&H.auto.last?`<i style="background:${H.auto.err?'var(--hr)':Date.now()-H.auto.last<13*3600e3?'var(--rec)':'var(--str)'}"></i>${pulling?'đang kéo…':'Kéo lúc '+new Date(H.auto.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}`:'';
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  $('#view').innerHTML=tab==='trend'?vTrend():tab==='doc'?vDoc():tab==='me'?vMe():vToday();$('#composer').hidden=tab!=='doc';
- if(tab==='doc'){const c=$('#chat');requestAnimationFrame(()=>scrollTo(0,document.body.scrollHeight))}}
+ if(tab==='doc')requestAnimationFrame(()=>{if(docLoad().length)scrollTo(0,document.body.scrollHeight)})}
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;if(tab!=='doc')render()}});
 /* ===== chi tiết ===== */
-function sheet(id){const r=recoveryOf(0),d=day(0),Z=zones();let h='';const b2=(l,v,c)=>`<div class="bar2"><span>${l}</span><i><u style="width:${v||0}%;background:${c}"></u></i><b>${v??'–'}</b></div>`;
- if(id==='rec')h=`<h2>Hồi phục ${r?r.v+'%':''}</h2><p class="note">Cho biết cơ thể đã sẵn sàng tới đâu cho căng thẳng thể chất & tinh thần hôm nay.</p>${r?b2('Giấc ngủ',r.ss,'#a78bfa')+b2('HRV',r.pH,'#3ddc84')+b2('Nhịp nghỉ',r.pR,'#ff6b81')+b2('Tải hôm qua',r.pL,'#ff9f0a'):''}<p class="note">≥75 tốt: tập chất lượng được · 55–74 vừa: tập đều · &lt;55 thấp: tập nhẹ, ngủ sớm. Nhiệt độ da tăng ≥0,5°C sẽ trừ điểm.</p>`;
- else if(id==='str'){const z=d.hz||{};h=`<h2>Gắng sức ${strainOf(d)??'–'}%</h2><p class="note">Tổng tải tim mạch trong ngày từ phút ở các vùng nhịp tim và số bước (thang 0–100, càng lên cao càng khó tăng).</p><div class="list"><div><span>Đốt mỡ</span><b>${z.l||0}′</b></div><div><span>Tim mạch (×2)</span><b>${z.m||0}′</b></div><div><span>Đỉnh (×3)</span><b>${z.p||0}′</b></div><div><span>Bước</span><b>${(d.steps||0).toLocaleString('vi-VN')}</b></div></div><p class="note">Mục tiêu theo hồi phục: ${r?(r.v>=75?'60–80% (ngày tập chất lượng)':r.v>=55?'40–60% (tập vừa)':'dưới 35% (hồi phục)'):'–'}.</p>`}
- else if(id==='slp'){const ss=sleepScore(d);h=`<h2>Giấc ngủ ${hm(d.sleepMin)}</h2><p class="note">Điểm ${ss??'–'}/100 = thời lượng (50) + ngủ sâu & REM (25) + hiệu quả và thời gian vào giấc (25).</p><div class="list"><div><span>Lên giường → dậy</span><b>${esc((d.bed||'–')+' → '+(d.wake||'–'))}</b></div><div><span>Ngủ sâu</span><b>${d.deep??'–'}′</b></div><div><span>REM</span><b>${d.rem??'–'}′</b></div><div><span>Thức giấc</span><b>${d.awake??'–'}′</b></div><div><span>Mục tiêu</span><b>${hm(goalSleep())}</b></div></div><p class="note">Người trưởng thành cần 7–9 giờ. Ngủ sâu ~13–23%, REM ~20–25%. Giữ giờ lên giường lệch dưới ±30′ để nhịp sinh học ổn định.</p>`}
- else if(id==='energy')h=`<h2>Năng lượng ${energyNow()??'–'}%</h2><p class="note">Bắt đầu ngày từ mức hồi phục, giảm dần theo gắng sức và các giờ căng thẳng, hồi lại một chút khi bạn thư giãn. Dưới 30%: nên nghỉ, tránh quyết định quan trọng và tập nặng.</p>`;
- else if(id==='stress'){const s=stressOf(d);h=`<h2>Stress hôm nay ${s&&s.avg!=null?s.avg:'–'}</h2><p class="note">Ước tính từng giờ: nhịp tim lúc bạn ngồi yên cao hơn nhịp nghỉ bao nhiêu. Giờ có vận động (≥600 bước) được tô sọc cam và không tính là stress.</p>${s?`<div class="list">${s.pts.map(p=>`<div><span>${p.h}h · ♥${p.hr}</span><b style="color:${p.act?'#ff9f0a':stressCol(p.v)}">${p.act?'vận động':p.v+' · '+stressLbl(p.v)}</b></div>`).join('')}</div>`:''}<p class="note">Giảm nhanh: thở 4-6 (hít 4s, thở ra 6s) trong 5 phút, đi bộ 10 phút, uống nước, tránh cà phê sau 14h.</p>`}
- else if(id.startsWith('v-')){const k=id.slice(2),names={hrv:'HRV',rhr:'Nhịp tim nghỉ',spo2:'SpO₂',br:'Nhịp thở',tempD:'Nhiệt độ da'},info={hrv:'Độ biến thiên nhịp tim khi ngủ. Cao hơn mức nền = hệ thần kinh thư giãn, hồi phục tốt; thấp kéo dài = thiếu ngủ, căng thẳng, tập quá sức hoặc sắp ốm.',rhr:'Nhịp tim lúc nghỉ. Tăng ≥5 bpm so với nền thường do thiếu ngủ, rượu bia, mất nước, căng thẳng hoặc sắp ốm. Giảm dần theo tháng = tim khoẻ hơn.',spo2:'Độ bão hoà oxy trung bình khi ngủ. Bình thường 95–100%. Thấp kéo dài (<92%) nên đi khám.',br:'Số lần thở/phút khi ngủ, thường 12–20. Tăng so với nền có thể là dấu hiệu nhiễm trùng hô hấp.',tempD:'Chênh lệch nhiệt độ da ban đêm so với nền của bạn. Tăng ≥0,5°C vài đêm liền: có thể sắp ốm.'};
-  h=`<h2>${names[k]}</h2><p class="note">${info[k]}</p>${lineChart(k,'#3ddc84',v=>k==='tempD'?(v>0?'+':'')+v.toFixed(2):k==='spo2'||k==='br'?v.toFixed(1):Math.round(v),30)}`}
- $('#sheetIn').innerHTML='<div class="grab"></div>'+h;$('#sheet').classList.add('on')}
+function sheet(id){const i=off,r=recoveryOf(i),d=day(i),b2=(l,v,c)=>`<div class="b2"><span>${l}</span>${meter(v,c)}<b>${v??'–'}</b></div>`,n=30;let t='',h='';
+ if(id==='rec'){t='Hồi phục '+(r?r.v:'');h=`<p class="note">Cơ thể đã sẵn sàng tới đâu. Điểm gộp từ bốn phần dưới đây, so với nền 30 ngày của bạn.</p>${r?b2('Giấc ngủ',r.ss,'var(--slp)')+b2('HRV',r.pH,'var(--rec)')+b2('Nhịp nghỉ',r.pR,'var(--hr)')+b2('Tải hôm trước',r.pL,'var(--str)'):''}<p class="note">Từ 75: tập chất lượng được. 55–74: tập đều. Dưới 55: tập nhẹ, ngủ sớm. Nhiệt độ da tăng từ 0,5°C sẽ trừ điểm.</p>`}
+ else if(id==='str'){const z=d.hz||{};t='Gắng sức '+(strainOf(d)??'');h=`<p class="note">Tổng tải tim mạch trong ngày, tính từ phút ở các vùng nhịp tim và số bước. Càng lên cao càng khó tăng.</p><div class="rows">${row('Đốt mỡ',(z.l||0)+'′')}${row('Tim mạch, nhân 2',(z.m||0)+'′')}${row('Đỉnh, nhân 3',(z.p||0)+'′')}${row('Bước',vn(d.steps||0))}</div>${r?`<p class="note">Mức hợp với hồi phục ngày này: ${r.v>=75?'60–80':r.v>=55?'40–60':'dưới 35'}.</p>`:''}`}
+ else if(id==='slp'){const ss=sleepScore(d);t='Giấc ngủ '+(ss??'');h=`<p class="note">Điểm = thời lượng (50) + ngủ sâu và REM (25) + hiệu quả và thời gian vào giấc (25). Ngủ dưới 7 giờ thì điểm bị chặn trần.</p><div class="rows">${row('Lên giường, dậy',esc((d.bed||'–')+' – '+(d.wake||'–')))}${row('Vào giấc sau',d.toSleep!=null?d.toSleep+'′':'–')}${row('Ngủ sâu',(d.deep??'–')+'′')}${row('REM',(d.rem??'–')+'′')}${row('Thức giấc',(d.awake??'–')+'′')}</div><p class="note">Người trưởng thành cần 7–9 giờ. Giữ giờ lên giường lệch dưới 30′ để nhịp sinh học ổn định.</p>`}
+ else if(id==='energy'){t='Năng lượng '+(energyNow()??'–')+'%';h='<p class="note">Bắt đầu ngày từ mức hồi phục, giảm dần theo gắng sức và các giờ căng thẳng, hồi lại một chút khi bạn thư giãn. Dưới 30%: nên nghỉ, tránh tập nặng.</p>'}
+ else if(id==='load'){const l=loadOf(i);t='Tải tập';h=`<p class="note">So phút tim mạch trung bình 7 ngày với 28 ngày, để thấy bạn đang tăng tải nhanh hay chậm.</p><div class="rows">${row('7 ngày gần nhất',Math.round(l.ac)+'′','mỗi ngày')}${row('28 ngày',Math.round(l.ch)+'′','mỗi ngày')}${row('Tỉ lệ',l.r==null?'–':'×'+l.r.toFixed(2).replace('.',','),loadTag(l.r)[1].toLowerCase())}</div><p class="note">0,8–1,3 thường là vừa sức; trên 1,5 nên giảm bớt. Mốc này chỉ để tham khảo.</p>`}
+ else if(id==='stress'){const s=stressOf(d,i);t='Stress '+(s&&has(s.avg)?s.avg:'');h=`<p class="note">Ước tính từ nhịp tim lúc ngồi yên cao hơn nhịp nghỉ bao nhiêu. Giờ có từ 600 bước tính là vận động, không tính stress.</p>${s?`<div class="rows">${s.pts.map(p=>row(p.h+'h',p.act?'vận động':p.v+' <small>'+stressLbl(p.v).toLowerCase()+'</small>',p.hr+' bpm')).join('')}</div>`:''}<p class="note">Giảm nhanh: thở 4–6 trong 5 phút, đi bộ 10 phút, uống nước, tránh cà phê sau 14h.</p>`}
+ else if(id.startsWith('v-')){const k=id.slice(2),q=VIT[k],v=series(k,n).map(p=>p.v),b=base(k,0),f=x=>k==='hrv'||k==='rhr'?String(Math.round(x)):q[3](x).replace('.',',');t=q[0];h=`<p class="note">${q[4]}</p>${chart({type:'line',vals:v,xs:dayXs(n),color:k==='rhr'?'var(--hr)':k==='hrv'?'var(--rec)':'var(--mv)',band:b&&k!=='vo2'?[b.m-b.sd,b.m+b.sd]:null,gap:k==='vo2'?14:2,fmt:f,tips:dayTips(v,n,x=>f(x)+' '+q[1]),label:q[0]})}${b&&k!=='vo2'?`<p class="note">Vùng bình thường của bạn: ${f(b.m-b.sd)} đến ${f(b.m+b.sd)} ${q[1]}.</p>`:k==='vo2'&&day(0).vo2lvl?'':''}`}
+ $('#sheetIn').innerHTML=`<div class="x"><h2>${t}</h2><button data-act="close">Đóng</button></div>`+h;$('#sheet').classList.add('on')}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.currentTarget.classList.remove('on')});
 /* ===== bác sĩ AI ===== */
 let busy=false;
@@ -246,8 +322,10 @@ async function ask(text){text=(text||'').trim();if(!text||busy)return;if(!user){
 $('#docSend').onclick=()=>ask($('#docIn').value);
 $('#docIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(e.target.value)}});
 $('#docIn').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-range],[data-sheet],[data-q],#pushOn,#signout,#docClear');if(!t)return;
- if(t.dataset.tab){tab=t.dataset.tab;history.replaceState(null,'','?tab='+tab);render();scrollTo(0,0)}else if(t.dataset.range){range=+t.dataset.range;render()}else if(t.dataset.sheet)sheet(t.dataset.sheet);else if(t.dataset.q)ask(t.dataset.q);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-range],[data-sheet],[data-q],[data-day],[data-act],button[data-theme],#pushOn,#signout,#docClear');if(!t)return;
+ if(t.dataset.day){off=clamp(off+ +t.dataset.day,0,44);render();return}if(t.dataset.act==='close'){$('#sheet').classList.remove('on');return}if(t.dataset.act==='pull'){pullNow(true);return}
+ if(t.dataset.theme){const v=t.dataset.theme,R=document.documentElement;try{localStorage.setItem('health-theme',v)}catch(e){}if(v==='auto')delete R.dataset.theme;else R.dataset.theme=v;render();return}
+ if(t.dataset.tab){tab=t.dataset.tab;off=0;history.replaceState(null,'','?tab='+tab);render();scrollTo(0,0)}else if(t.dataset.range){range=+t.dataset.range;render()}else if(t.dataset.sheet)sheet(t.dataset.sheet);else if(t.dataset.q)ask(t.dataset.q);
  else if(t.id==='pushOn')pushEnable();else if(t.id==='signout'&&fb){fb.auth.signOut(fb.A);localStorage.removeItem(LS)}else if(t.id==='docClear'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Bấm lần nữa để xoá';return}localStorage.removeItem(LSDOC);render()}});
 /* ===== thông báo đẩy ===== */
 let swReg=null;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
@@ -259,7 +337,7 @@ async function pushEnable(){try{if(!user){toast('Cần đăng nhập trước');
  await fb.fs.runTransaction(fb.D,async tx=>{const sn=await tx.get(ref);const dd=sn.exists()?sn.data():{};let st=dd.s?JSON.parse(dd.s):null;if(!st)st={v:1,cards:{},days:{},newLog:{},updated:0};if(st.v!==1)throw new Error('state');
   const acad=st.acad&&st.acad.v===1?st.acad:{v:1};acad.push=acad.push||{tokens:[]};acad.push.tokens=(acad.push.tokens||[]).filter(x=>x.t!==tk);acad.push.tokens.push({t:tk,at:Date.now(),ua:ua+' · Sức khoẻ',app:'health'});acad.push.tokens=acad.push.tokens.slice(-8);
   acad.updatedAt=Math.max(Date.now(),(acad.updatedAt||0)+1);st.acad=acad;st.updated=Math.max(Date.now(),(st.updated||0)+1);tx.set(ref,{s:JSON.stringify(st),v:1,updated:fb.fs.serverTimestamp()},{merge:true})});
- localStorage.setItem('health-push-tok',tk);reg.showNotification('Sức khoẻ · đã bật thông báo',{body:'Bắp sẽ báo lúc 8:30 · 9h · 17h · 21h 🐱',icon:'icon-192.png',tag:'h-test'});toast('Đã bật thông báo trên '+ua);render()}
+ localStorage.setItem('health-push-tok',tk);reg.showNotification('Sức khoẻ · đã bật thông báo',{body:'Bắp sẽ báo lúc 8:30 · 9h · 17h · 21h',icon:'icon-192.png',tag:'h-test'});toast('Đã bật thông báo trên '+ua);render()}
  catch(e){toast('Bật thông báo lỗi: '+String(e&&e.message||e).slice(0,80))}}
 /* ===== kéo số ngay (không chờ lịch) ===== */
 async function pullNow(manual){if(pulling)return;if(!user){if(manual)toast('Cần đăng nhập Google trước');return}
@@ -269,7 +347,7 @@ async function pullNow(manual){if(pulling)return;if(!user){if(manual)toast('Cầ
   msg=!j.ok?'Chưa kéo được: '+(j.msg||j.error||'lỗi'):(j.auto||{}).err?'Google Health báo lỗi: '+j.auto.err:j.night?'Đã cập nhật số mới':'Google vẫn chưa có số đêm qua. Mở app Google Health để đồng bộ.'}
  catch(e){msg='Không kết nối được, thử lại sau.'}
  pulling=false;if(tab!=='doc')render();if(manual)toast(msg)}
-$('#sync').style.cursor='pointer';$('#sync').addEventListener('click',()=>pullNow(true));
+$('#sync').addEventListener('click',()=>pullNow(true));
 /* ===== Firebase ===== */
 function adopt(st){const a=st&&st.acad;if(!a||a.v!==1)return;A=a;H=a.health||{days:{}};H.days=H.days||{};try{localStorage.setItem(LS,JSON.stringify({acad:{health:H,push:a.push},at:Date.now()}))}catch(e){}render()}
 if(H.days&&Object.keys(H.days).length){$('#gate').hidden=true;render()}

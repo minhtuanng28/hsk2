@@ -42,7 +42,7 @@ function doctorCtx_() {
   if (s.hb || s.rb) L.push('Mức nền 30 ngày: ' + (s.hb ? 'HRV ' + Math.round(s.hb.m) + '±' + Math.round(s.hb.sd) + ' ms' : '') + (s.rb ? ', nhịp nghỉ ' + Math.round(s.rb.m) + '±' + s.rb.sd.toFixed(1) + ' bpm' : '') + '.');
   if (s.R != null) L.push('Điểm sẵn sàng hôm nay (ước tính): ' + s.R + '/100. Tải tập 7 ngày/28 ngày: ' + (s.ratio != null ? s.ratio.toFixed(2) : 'chưa đủ dữ liệu') + '.');
   const fmt = d => { const p = []; if (d.sleepMin) p.push('ngủ ' + Math.floor(d.sleepMin / 60) + 'h' + ('0' + d.sleepMin % 60).slice(-2) + (d.bed ? ' (' + d.bed + '→' + d.wake + ')' : '') + (d.deep != null ? ' sâu ' + d.deep + '′ REM ' + d.rem + '′ thức ' + (d.awake || 0) + '′' : ''));
-    ['hrv:HRV', 'rhr:nhịp nghỉ', 'spo2:SpO2', 'br:nhịp thở', 'tempD:nhiệt da lệch', 'steps:bước', 'azm:AZM', 'cal:kcal'].forEach(x => { const [k, n] = x.split(':'); if (d[k] != null) p.push(n + ' ' + d[k]); });
+    ['hrv:HRV', 'rhr:nhịp nghỉ', 'spo2:SpO2', 'br:nhịp thở', 'tempD:nhiệt da lệch', 'steps:bước', 'azm:AZM', 'cal:kcal', 'acal:kcal vận động', 'km:km', 'floors:tầng', 'sed:phút ngồi', 'hrMin:tim thấp nhất', 'hrMax:tim cao nhất', 'vo2:VO2max'].forEach(x => { const [k, n] = x.split(':'); if (d[k] != null) p.push(n + ' ' + d[k]); });
     if (d.ex && d.ex.length) p.push('tập: ' + d.ex.map(e => e.t + ' ' + e.min + '′' + (e.km ? ' ' + e.km + 'km' : '') + (e.hr ? ' HR' + e.hr : '')).join(', '));
     return p.join(', '); };
   L.push('14 ngày gần nhất (mới nhất trước):');
