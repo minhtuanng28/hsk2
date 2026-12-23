@@ -34,7 +34,7 @@ const CFG = {
 const SHEET = { BAI: 'Bai_dang', PAGE: 'Page', TUYEN: 'Tuyen_bai', RSS: 'Nguon_RSS', TAY: 'Nguon_tay', LOG: 'Log' };
 const COT_BAI = ['id', 'ngay', 'page_key', 'tuyen_id', 'trang_thai', 'tieu_de_nguon', 'link_nguon', 'ten_nguon',
   'kieu_dang', 'noi_dung', 'anh_id', 'gio_dang', 'ghi_chu_sua', 'so_lan_sua', 'fb_post_id', 'fb_link', 'loi', 'cap_nhat',
-  'video_id', 'anh_bia_id', 'thoi_luong', 'ti_le', 'binh_luan', 'che_do'];
+  'video_id', 'anh_bia_id', 'thoi_luong', 'ti_le', 'binh_luan', 'che_do', 'tiktok'];
 const COT_PAGE = ['page_key', 'ten_page', 'fb_page_id', 'tat (x)'];
 const COT_TUYEN = ['tuyen_id', 'page_key', 'ten_tuyen', 'gio_tao (0-23)', 'gio_dang (HH:mm)', 'thu_muc_anh (ID Drive)',
   'huong_dan_chon_tin', 'huong_dan_viet', 'tat (x)'];
@@ -637,7 +637,7 @@ function danhSach_() {
 function rutGon_(b, kemAnh) {
   const o = {};
   ['id', 'ngay', 'page_key', 'tuyen_id', 'trang_thai', 'tieu_de_nguon', 'link_nguon', 'ten_nguon', 'kieu_dang',
-    'noi_dung', 'gio_dang', 'so_lan_sua', 'fb_link', 'loi', 'binh_luan', 'che_do'].forEach(k => o[k] = b[k]);
+    'noi_dung', 'gio_dang', 'so_lan_sua', 'fb_link', 'loi', 'binh_luan', 'che_do', 'tiktok'].forEach(k => o[k] = b[k]);
   o.co_anh = !!(b.anh_id || b.anh_bia_id);
   if (b.video_id) {
     o.video_xem = 'https://drive.google.com/file/d/' + b.video_id + '/preview';

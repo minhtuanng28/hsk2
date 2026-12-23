@@ -1,10 +1,12 @@
 /**
- * REPO CRUSH - YOUTUBE
+ * REPO CRUSH - YOUTUBE + TIKTOK
  * Chạy trong tài khoản Google sở hữu kênh YouTube. Mỗi 10 phút đọc bảng Bai_dang của agent đăng bài,
- * lấy video ĐÃ DUYỆT và tới giờ của kênh này, đăng lên YouTube rồi ghi link lại vào bảng.
- * Không có web app, không có khoá bí mật. Chỉ động vào các dòng của kênh này.
+ * lấy video ĐÃ DUYỆT và tới giờ của kênh này, đăng lên YouTube và TikTok (qua Buffer) rồi ghi link lại vào bảng.
+ * Không có web app. Chỉ động vào các dòng của kênh này.
  *
  * Cài: 1) chia sẻ Google Sheet của agent cho tài khoản này (quyền sửa)  2) điền SHEET_ID  3) chạy batDau() một lần và cấp quyền.
+ * TikTok: Cài đặt dự án → Thuộc tính tập lệnh → thêm BUFFER_KEY (khoá tạo ở publish.buffer.com/settings/api), rồi chạy noiTikTok().
+ * Chưa có khoá thì phần TikTok tự nghỉ, YouTube vẫn chạy. Không bao giờ ghi khoá vào mã nguồn hay vào bảng.
  */
 const SHEET_ID = '';
 const KENH = 'UCXnU1vx4mx7myzJNAF1H8lg';   // youtube.com/@repocrush
@@ -25,7 +27,10 @@ function batDau() {
 function chay() {
   const khoa = LockService.getScriptLock();
   if (!khoa.tryLock(1000)) return;
-  try { baiToiGio_(bang_()).slice(0, TOI_DA_MOI_LUOT).forEach(dangMot_); } finally { khoa.releaseLock(); }
+  try {
+    baiToiGio_(bang_()).slice(0, TOI_DA_MOI_LUOT).forEach(dangMot_);
+    if (khoaBuffer_()) tiktok_();
+  } finally { khoa.releaseLock(); }
 }
 
 function kenhCuaToi_() {
@@ -44,10 +49,11 @@ function bang_() {
   return { s, cot, dong: v.slice(1).map((r, i) => { const o = { _row: i + 2 }; cot.forEach((c, j) => o[c] = String(r[j]).trim()); return o; }) };
 }
 
-function baiToiGio_(b) {
+function toiGio_(x) {
   const now = new Date(), ngay = Utilities.formatDate(now, TZ, 'yyyy-MM-dd'), gio = Utilities.formatDate(now, TZ, 'HH:mm');
-  return b.dong.filter(x => x.page_key === PAGE_KEY && x.trang_thai === 'Đã duyệt' && x.video_id && (x.ngay < ngay || (x.ngay === ngay && ('0' + x.gio_dang).slice(-5) <= gio)));
+  return x.ngay < ngay || (x.ngay === ngay && ('0' + x.gio_dang).slice(-5) <= gio);
 }
+const baiToiGio_ = b => b.dong.filter(x => x.page_key === PAGE_KEY && x.trang_thai === 'Đã duyệt' && x.video_id && toiGio_(x));
 
 /** Chỉ ghi các ô cần ghi, sau khi đọc lại đúng dòng và đúng trạng thái. */
 function ghi_(id, tuTrangThai, o) {
@@ -100,3 +106,130 @@ function taiLen_(b) {
   return j.id;
 }
 function loi_(r) { try { const e = JSON.parse(r.getContentText()).error; return e.message + ' (' + ((e.errors && e.errors[0] && e.errors[0].reason) || r.getResponseCode()) + ')'; } catch (e) { return 'HTTP ' + r.getResponseCode(); } }
+
+/* ============================ TIKTOK (qua Buffer) ============================ */
+
+const TIKTOK_TEN = 'repocrush';
+const TIKTOK_TU = '2026-12-24';   // bài trước ngày này không tự đẩy lên TikTok
+const COT_TT = 'tiktok';          // '' chờ · 'Đang gửi' · 'buffer:<id>' chờ TikTok xử lý · link hoặc 'Đã đăng' · 'Lỗi: …'
+
+const khoaBuffer_ = () => PropertiesService.getScriptProperties().getProperty('BUFFER_KEY');
+
+/** Chạy tay một lần sau khi dán BUFFER_KEY: chỉ kiểm tra, không đăng gì. */
+function noiTikTok() {
+  if (!khoaBuffer_()) throw new Error('Chưa có BUFFER_KEY trong Thuộc tính tập lệnh');
+  PropertiesService.getScriptProperties().deleteProperty('BUFFER_KENH');
+  const k = kenhTikTok_();
+  cotTikTok_(bang_());
+  Logger.log('Xong. TikTok @' + k.ten + ' đã nối, video đã duyệt từ ngày ' + TIKTOK_TU + ' sẽ tự lên.');
+}
+
+function buffer_(query, variables) {
+  const r = UrlFetchApp.fetch('https://api.buffer.com', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + khoaBuffer_() }, payload: JSON.stringify({ query, variables: variables || {} }),
+  });
+  let j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) { }
+  if (j.errors && j.errors.length) throw new Error(j.errors[0].message);
+  if (!j.data) throw new Error('Buffer trả về HTTP ' + r.getResponseCode());
+  return j.data;
+}
+
+function kenhTikTok_() {
+  const props = PropertiesService.getScriptProperties(), nho = props.getProperty('BUFFER_KENH');
+  if (nho) return JSON.parse(nho);
+  for (const o of buffer_('query { account { organizations { id } } }').account.organizations) {
+    const ds = buffer_('query($i: ChannelsInput!) { channels(input: $i) { id name service isDisconnected } }', { i: { organizationId: o.id } }).channels;
+    const k = ds.find(c => c.service === 'tiktok' && c.name.toLowerCase().replace(/^@/, '') === TIKTOK_TEN);
+    if (!k) continue;
+    if (k.isDisconnected) throw new Error('Buffer đã mất kết nối với TikTok, hãy nối lại trong Buffer');
+    const v = { org: o.id, id: k.id, ten: k.name };
+    props.setProperty('BUFFER_KENH', JSON.stringify(v));
+    return v;
+  }
+  throw new Error('Buffer chưa nối TikTok @' + TIKTOK_TEN);
+}
+
+/** Bảng cũ chưa có cột tiktok thì thêm tiêu đề ở cuối. */
+function cotTikTok_(b) {
+  if (b.cot.includes(COT_TT)) return b;
+  b.s.getRange(1, b.cot.length + 1).setValue(COT_TT);
+  SpreadsheetApp.flush();
+  return bang_();
+}
+
+/** Ghi ô tiktok khi ô đó vẫn đang là giá trị cũ. */
+function ghiTT_(id, tu, den) {
+  const b = bang_(), x = b.dong.find(d => d.id === id);
+  if (!x || x[COT_TT] !== tu) return null;
+  b.s.getRange(x._row, b.cot.indexOf(COT_TT) + 1).setValue(den);
+  SpreadsheetApp.flush();
+  return x;
+}
+
+function tiktok_() {
+  const b = cotTikTok_(bang_()), ds = b.dong.filter(x => x.page_key === PAGE_KEY && x.video_id && x.ngay >= TIKTOK_TU);
+  ds.filter(x => /^buffer:/.test(x[COT_TT])).slice(0, 3).forEach(xemTikTok_);
+  // YouTube lỗi không chặn TikTok, vì bài đó đã được duyệt.
+  const cho = ds.filter(x => !x[COT_TT] && toiGio_(x) && (['Đã duyệt', 'Đang đăng', 'Đã đăng'].includes(x.trang_thai) || (x.trang_thai === 'Lỗi' && /^YouTube:/.test(x.loi))));
+  if (cho.length) guiTikTok_(cho.sort((p, q) => (p.ngay + p.gio_dang < q.ngay + q.gio_dang ? -1 : 1))[0]);   // mỗi lượt một bài
+}
+
+function guiTikTok_(b0) {
+  const b = ghiTT_(b0.id, '', 'Đang gửi'); if (!b) return;
+  const props = PropertiesService.getScriptProperties(), dem = 'ttlan_' + b.id;
+  let daGui = false;
+  try {
+    const k = kenhTikTok_(), asset = taiBuffer_(b, k);
+    const i = {
+      channelId: k.id, schedulingType: 'automatic', mode: 'shareNow', text: chuTikTok_(b.noi_dung),
+      assets: [{ video: { id: asset, metadata: { thumbnailOffset: 1200 } } }], metadata: { tiktok: { isAiGenerated: true } },
+    };
+    let r;
+    for (let lan = 0; lan < 4; lan++) {
+      daGui = true;
+      r = buffer_('mutation($i: CreatePostInput!) { createPost(input: $i) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', { i }).createPost;
+      if (r.post) break;
+      daGui = false;   // Buffer báo từ chối nên chắc chắn chưa đăng
+      if (!/process|ready|pending/i.test(r.message || '')) break;
+      Utilities.sleep(15000);
+    }
+    if (!r.post) throw new Error(r.message || r.__typename);
+    ghiTT_(b.id, 'Đang gửi', 'buffer:' + r.post.id);
+    props.deleteProperty(dem);
+  } catch (e) {
+    const n = Number(props.getProperty(dem) || 0) + 1, loi = String(e.message || e).slice(0, 200);
+    props.setProperty(dem, String(n));
+    // Mất mạng đúng lúc bấm đăng thì không biết bài đã lên chưa: dừng để khỏi đăng trùng. Lỗi trước đó thì tự thử lại tối đa 3 lần.
+    ghiTT_(b.id, 'Đang gửi', daGui ? 'Lỗi: ' + loi + ' (xem TikTok trước khi gửi lại)' : n < 3 ? '' : 'Lỗi: ' + loi);
+    Logger.log('TikTok ' + b.id + ' lần ' + n + ': ' + loi);
+  }
+}
+
+function taiBuffer_(b, k) {
+  const blob = DriveApp.getFileById(b.video_id).getBlob(), bytes = blob.getBytes(), ma = s => Utilities.base64Encode(s);
+  const r = UrlFetchApp.fetch('https://uploads.buffer.com/uploads', {
+    method: 'post', contentType: 'application/offset+octet-stream', payload: bytes, muteHttpExceptions: true,
+    headers: {
+      Authorization: 'Bearer ' + khoaBuffer_(), 'Tus-Resumable': '1.0.0', 'Upload-Length': String(bytes.length),
+      'Upload-Metadata': 'filename ' + ma('repo-crush-' + b.id + '.mp4') + ',organizationId ' + ma(k.org),
+    },
+  });
+  let j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) { }
+  if (!j.id) throw new Error('Tải video lên Buffer lỗi HTTP ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 120));
+  return j.id;
+}
+
+function xemTikTok_(b) {
+  try {
+    const p = buffer_('query($i: PostInput!) { post(input: $i) { status externalLink error { message } } }', { i: { id: b[COT_TT].slice(7) } }).post;
+    if (p.status === 'sent') ghiTT_(b.id, b[COT_TT], p.externalLink || 'Đã đăng');
+    else if (p.status === 'error') ghiTT_(b.id, b[COT_TT], 'Lỗi: ' + ((p.error && p.error.message) || 'TikTok từ chối').slice(0, 200));
+  } catch (e) { Logger.log('Xem trạng thái TikTok ' + b.id + ': ' + e.message); }
+}
+
+/** Buffer chỉ nhận 5 hashtag cho TikTok, tối đa 2.200 ký tự. */
+function chuTikTok_(s) {
+  let n = 0;
+  return String(s || '').replace(/#shorts\b/gi, '').replace(/#[\p{L}\p{N}_]+/gu, h => (++n <= 5 ? h : '')).replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').trim().slice(0, 2200);
+}
