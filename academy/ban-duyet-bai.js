@@ -271,13 +271,22 @@
       ${st.chonLich ? hopLich(st.bai.find(b => String(b.id) === st.chonLich)) : ''}</div>`;
   }
 
+  /** Tình trạng TikTok của video kênh YouTube; bảng cũ chưa có cột tiktok thì không hiện gì. */
+  function dongTikTok(b) {
+    if (b.tiktok === undefined) return '';
+    const t = String(b.tiktok), link = safeUrl(t);
+    if (link) return `<div class="bdb-row"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Xem trên TikTok</a></div>`;
+    if (/^Lỗi/.test(t)) return `<div class="bdb-err">TikTok: ${esc(t.replace(/^Lỗi:\s*/, ''))}</div>`;
+    return `<div class="bdb-vhint">🎵 TikTok: ${t === 'Đã đăng' ? 'đã đăng' : t ? 'đang gửi' : b.trang_thai === TT.CHO ? 'duyệt xong sẽ lên cùng giờ với YouTube' : 'sẽ lên cùng giờ với YouTube'}</div>`;
+  }
+
   function hopLich(b) {
     if (!b) return '';
     const sua = DANG_CHO.includes(b.trang_thai), w = canhBao(b), xem = driveXem(b.video_xem), fb = safeUrl(b.fb_link);
     return `<div class="bdb-nen" data-bdb="dong_lich"><div class="bdb-hop" role="dialog" aria-modal="true" aria-label="Lịch đăng của bài" data-id="${esc(b.id)}">
       <div class="bdb-row" style="flex-wrap:nowrap;align-items:flex-start">${anhAnToan(b.anh) ? `<img alt="" src="${esc(anhAnToan(b.anh))}">` : ''}<div style="flex:1;min-width:0"><b class="bdb-ht">${esc(ten(b))}</b><div class="bdb-chu" style="margin:4px 0 0">${esc(b.ten_page)} · ${esc(b.ten_tuyen)} · ${esc(b.trang_thai)}${b.thoi_luong ? ' · ' + esc(b.thoi_luong) + ' giây' : ''}</div>${w.length ? `<div class="bdb-canh">⚠ Bị ${esc(w.join(' và '))} với bài khác trên page này</div>` : ''}${b.loi ? `<div class="bdb-err">${esc(b.loi)}</div>` : ''}</div></div>
       ${sua ? `<div class="bdb-row"><label>Ngày đăng <input type="date" name="ngay" min="${homNayIso()}" value="${esc(b.ngay)}"></label><label>Giờ đăng <input type="time" name="gio_dang" value="${esc(b.gio_dang)}"></label><button class="bdb-pri" data-bdb="luu_lich">Lưu lịch</button></div>` : `<div class="bdb-chu">${esc(docNgay(b.ngay))} lúc ${esc(b.gio_dang)}</div>`}
-      <div class="bdb-row">${b.trang_thai !== TT.DANG ? `<button data-bdb="mo_bai" data-id="${esc(b.id)}">${b.trang_thai === TT.CHO ? 'Mở để xem và duyệt' : 'Mở bài'}</button>` : ''}${xem ? `<a href="${esc(xem)}" target="_blank" rel="noopener noreferrer">Xem video</a>` : ''}${fb ? `<a href="${esc(fb)}" target="_blank" rel="noopener noreferrer">Xem trên ${b.kenh === 'youtube' ? 'YouTube' : 'Facebook'}</a>` : ''}${sua ? '<button class="bdb-danger" data-bdb="bo_lich">Bỏ bài</button>' : ''}<button data-bdb="dong_lich" style="margin-left:auto">Đóng</button></div></div></div>`;
+      <div class="bdb-row">${b.trang_thai !== TT.DANG ? `<button data-bdb="mo_bai" data-id="${esc(b.id)}">${b.trang_thai === TT.CHO ? 'Mở để xem và duyệt' : 'Mở bài'}</button>` : ''}${xem ? `<a href="${esc(xem)}" target="_blank" rel="noopener noreferrer">Xem video</a>` : ''}${fb ? `<a href="${esc(fb)}" target="_blank" rel="noopener noreferrer">Xem trên ${b.kenh === 'youtube' ? 'YouTube' : 'Facebook'}</a>` : ''}${b.kenh === 'youtube' && safeUrl(b.tiktok) ? `<a href="${esc(safeUrl(b.tiktok))}" target="_blank" rel="noopener noreferrer">Xem trên TikTok</a>` : ''}${sua ? '<button class="bdb-danger" data-bdb="bo_lich">Bỏ bài</button>' : ''}<button data-bdb="dong_lich" style="margin-left:auto">Đóng</button></div></div></div>`;
   }
 
   /** Dời lịch: hiện ngay trên bảng, máy chủ báo lỗi thì trả về chỗ cũ. */
@@ -384,7 +393,7 @@
         ? `<button data-bdb="luu">Lưu thay đổi</button><button data-bdb="huy_duyet">Huỷ duyệt</button>`
         : `<button class="bdb-pri" data-bdb="duyet">Duyệt</button><button data-bdb="luu">Lưu nháp</button>`}
     <button class="bdb-danger" data-bdb="bo">Bỏ bài</button>
-  </div>` : (safeUrl(b.fb_link) ? `<div class="bdb-row"><a href="${esc(safeUrl(b.fb_link))}" target="_blank" rel="noopener noreferrer">${yt ? 'Xem trên YouTube' : 'Xem bài trên Facebook'}</a></div>` : '')}
+  </div>` : (safeUrl(b.fb_link) ? `<div class="bdb-row"><a href="${esc(safeUrl(b.fb_link))}" target="_blank" rel="noopener noreferrer">${yt ? 'Xem trên YouTube' : 'Xem bài trên Facebook'}</a></div>` : '')}${yt ? dongTikTok(b) : ''}
 </div>`;
   }
 
