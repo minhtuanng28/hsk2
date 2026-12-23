@@ -110,7 +110,7 @@ function loi_(r) { try { const e = JSON.parse(r.getContentText()).error; return 
 /* ============================ TIKTOK (qua Buffer) ============================ */
 
 const TIKTOK_TEN = 'repocrush';
-const TIKTOK_TU = '2026-12-24';   // bài trước ngày này không tự đẩy lên TikTok
+const TIKTOK_TU = '2026-12-23';   // bài trước ngày này không tự đẩy lên TikTok
 const COT_TT = 'tiktok';          // '' chờ · 'Đang gửi' · 'buffer:<id>' chờ TikTok xử lý · link hoặc 'Đã đăng' · 'Lỗi: …'
 
 const khoaBuffer_ = () => PropertiesService.getScriptProperties().getProperty('BUFFER_KEY');
