@@ -244,6 +244,16 @@ code.pm{font-family:ui-monospace,Menlo,monospace;background:var(--soft);border:1
 .guide ol{margin:0;padding-left:20px;font-size:14.5px}.guide li{margin:5px 0}
 .guide p{font-size:14px;color:var(--muted);margin:6px 0 0}
 textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:10px;font-size:12px;font-family:ui-monospace,monospace}
+/* bài nghe */
+.lspick{position:relative;cursor:pointer}.lspick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.lsseg{flex-wrap:wrap}.lscard{margin-bottom:10px}
+.lsks,.lsctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.lsks button,.lsctl button{background:var(--soft);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;color:var(--ink)}
+.lsks button.on,.lsctl button.on{background:var(--primary);color:#fff}.lsks i{font-style:normal;opacity:.75}
+.lsctl button{padding:8px 10px;font-size:13px}#lstime{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);min-width:84px}
+#lsseek{width:100%;margin:14px 0 0;accent-color:var(--primary)}
+.lsrow{display:flex;gap:12px;align-items:center;padding:12px 0;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}.lsrow:last-child{border:0}
+.lsrow>b{width:28px;text-align:center;color:var(--muted)}.lsrow>span{flex:1;min-width:0}.lsrow small{display:block;color:var(--muted);font-size:13px}.lsrow em{font-style:normal;font-size:12.5px;color:var(--muted);white-space:nowrap}
 /* nav */
 nav.bottom{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 nav.bottom .wrap{display:flex;max-width:560px;width:100%}
@@ -1268,7 +1278,7 @@ function tts(text, onEnd){
 // iOS chỉ cho máy đọc sau lần chạm đầu tiên — mở khoá sẵn để khi mạng chậm chuyển sang giọng máy vẫn kêu
 document.addEventListener('touchend', function unlock(){ try{ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }catch(e){} document.removeEventListener('touchend', unlock); }, {once:true});
 function speak(text, onEnd){
-  stopAll(); const seq = ++spkSeq, steps = plan(text); let i = 0;
+  if (LS.a) LS.a.pause(); stopAll(); const seq = ++spkSeq, steps = plan(text); let i = 0;
   const end = onEnd ? txLineEnd(seq, onEnd, text) : null;
   const next = () => {
     if (seq !== spkSeq) return;
@@ -1309,7 +1319,7 @@ function render(){
   if (!S.onb){ document.body.classList.add('onbmode'); $('#nav').innerHTML = ''; stopStandby(); $('#app').innerHTML = viewOnboarding(); return; }
   document.body.classList.remove('onbmode'); document.documentElement.lang = S.lang==='en'?'en':'vi';
   $('#nav').innerHTML = navHTML();
-  const sub = r.match(/^(bai-.*)\/(gram|text)$/); if (sub){ tab = sub[2]; r = sub[1]; history.replaceState(null,'','#'+r); }
+  const sub = r.match(/^(bai-.*)\/(gram|text|nghe)$/); if (sub){ tab = sub[2]; r = sub[1]; history.replaceState(null,'','#'+r); }
   document.querySelectorAll('nav.bottom a').forEach(a => a.classList.toggle('on', r.startsWith(a.dataset.nav) || (a.dataset.nav==='home' && (/^(bai|hoc|quiz)-/.test(r) || r==='bo-thu'))));
   const due = dueList().length; const nb = $('#navbadge'); nb.style.display = due ? '' : 'none'; nb.textContent = due;
   try { if (navigator.setAppBadge) (due ? navigator.setAppBadge(due) : navigator.clearAppBadge()).catch(()=>{}); } catch(e){}
@@ -1319,6 +1329,7 @@ function render(){
   else if (r.startsWith('bai-')){ app.innerHTML = viewLesson(lu(r.slice(4))); markGram(lu(r.slice(4))); }
   else if (r === 'hon-hop'){ if (!session || session.kind!=='mix' || (session.i >= session.q.length && Date.now() - (session.fin||0) > 5000)) startSession('mix'); app.innerHTML = viewSession(); preSess(); }
   else if (r === 'can-on'){ app.innerHTML = viewWeak(); }
+  else if (r === 'nghe') app.innerHTML = viewListen();
   else if (r === 'luyen'){ app.innerHTML = viewPractice(); }
   else if (r === 'noi-tu'){ app.innerHTML = viewMatch(); }
   else if (r.startsWith('luyen-')){ const m = r.slice(6); if (!drill || drill.mode !== m) startDrill(m); drillShow(); }
@@ -1378,6 +1389,7 @@ function viewHome(){
     ['#luyen','var(--t3)','练', '7 '+tr('kiểu','modes'), tr('Luyện tập','Practice'), tr('Nối từ, điền từ, nghe, nói, thi thử','Match, cloze, listening, speaking, mock test')],
     ['#bo-thu','var(--t1)','部', RADALL.length+' '+tr('bộ','radicals'), tr('Bộ thủ','Radicals'), tr('Hiểu cấu tạo chữ Hán','How characters are built')],
     ['#bai-'+L.u+'/text','var(--t2)','课', (TX[L.u]||[]).length+' '+tr('bài','texts'), tr('Bài khóa','Texts'), tr('Hội thoại · pinyin · Việt · Anh','Dialogue · pinyin · VI · EN')],
+    ['#nghe','var(--learn)','听', LS.idx.size ? LS.idx.size+' file' : tr('nạp file','import'), tr('Bài nghe','Listening'), tr('File nghe giáo trình theo bài','Textbook audio by lesson')],
     ['#go','#7A5CFF','打', tr('trò chơi','game'), tr('Luyện gõ','Typing game'), tr('Gõ pinyin bắn từ đang rơi','Type pinyin to shoot words')],
     ['#treo','var(--muted)','屏', tr('rảnh tay','hands-free'), tr('Màn hình chờ','Standby'), tr('Từ tự đổi khi để bàn','Words rotate on your desk')] ];
   return header() + `
@@ -1502,8 +1514,9 @@ function viewLesson(u){
   }
   if (tab === 'gram') body = L.grammar.map(g => `<div class="card gram"><h3>${esc(g.pt)}</h3><p>${esc(g.note)}</p><div class="zhs zh">${esc(g.ex)} <span class="sp" style="display:inline-grid;width:30px;height:30px;vertical-align:middle" data-say="${esc(g.ex)}">${SPK}</span></div><div style="font-size:14px">${esc(g.exv)}</div></div>`).join('');
   if (tab === 'text') body = viewTexts(L);
+  if (tab === 'nghe') body = lsLesson(L);
   if (tab === 'bcol') body = `<div class="card"><div class="hd2">Cụm từ thường dùng trong sách</div>${(L.bcol||[]).map(([z,pairs])=>sentBox(z,pairs)).join('')}</div>`;
-  const tabs = [['vocab',tr('Từ','Words')+` (${ws.length})`]].concat(TX[L.u] ? [['text',tr('Bài khóa','Texts')]] : []).concat([['rad', L.sim ? tr('Chữ Hán','Characters') : tr('Bộ thủ','Radicals')],['gram',tr('Ngữ pháp','Grammar')]]).concat(L.bcol ? [['bcol',tr('Cụm từ','Phrases')]] : []);
+  const tabs = [['vocab',tr('Từ','Words')+` (${ws.length})`]].concat(TX[L.u] ? [['text',tr('Bài khóa','Texts')]] : []).concat([['nghe',tr('Nghe','Listen')],['rad', L.sim ? tr('Chữ Hán','Characters') : tr('Bộ thủ','Radicals')],['gram',tr('Ngữ pháp','Grammar')]]).concat(L.bcol ? [['bcol',tr('Cụm từ','Phrases')]] : []);
   if (!tabs.find(x=>x[0]===tab)) tab = 'vocab';
   return `<a href="#home" class="back">‹ ${tr('Trang chủ','Home')}</a>
   <div style="color:var(--muted);font-weight:700;font-size:13px">${BOOKNAME[L.book]}${volOf(L)?' · '+volOf(L):''} · ${tr('BÀI','LESSON')} ${L.n} · ${st.k}/${st.n} ${tr('đã thuộc','mastered')}</div>
@@ -1694,6 +1707,7 @@ function viewPractice(){
     ['#viet-trung', '写', tr('Việt → Trung','Vietnamese → Chinese'), tr('Nhìn nghĩa, tự nhớ ra chữ Hán và pinyin. Lịch ôn riêng cho chiều khó này.','See the meaning, recall hanzi + pinyin. Its own review schedule.'), rvn ? rvn+' '+tr('thẻ hôm nay','cards today') : tr('học thêm từ để mở','learn words to unlock'), 'var(--t3)'],
     ['#luyen-cloze', '填', tr('Điền từ vào câu','Fill in the blank'), tr('Câu ví dụ bị che một từ, chọn từ đúng. Luyện dùng từ trong ngữ cảnh.','Pick the missing word in a real sentence.'), '12 '+tr('câu','Qs'), 'var(--learn)'],
     ['#luyen-dict', '听', tr('Nghe - chép chính tả','Dictation'), tr('Nghe đọc, gõ lại pinyin (không cần dấu). Luyện tai.','Listen and type the pinyin (no tones needed).'), '12 '+tr('từ','words'), 'var(--t4)'],
+    ['#nghe', '音', tr('Bài nghe giáo trình','Textbook audio'), tr('Nghe file của sách theo từng bài, chỉnh tốc độ, lặp lại.','Listen by lesson, adjust speed, loop.'), LS.idx.size ? LS.idx.size+' file' : tr('nạp file','import'), 'var(--learn)'],
     ['#noi-tu', '连', tr('Nối từ','Word match'), tr('Chạm chữ Hán và nghĩa của nó để dọn bàn, có tính giờ và điểm.','Tap a word and its meaning to clear the board — timed, with a score.'), mOpt().best ? '🏆 '+mOpt().best : '6 '+tr('cặp mỗi bàn','pairs per board'), 'var(--t2)'],
     ['#luyen-speak', '说', tr('Luyện nói','Speaking'), SRok ? tr('Đọc to, máy nhận giọng và chấm từng chữ.','Say it aloud — graded per character.') : tr('Trình duyệt này chưa nhận giọng nói; vẫn ghi âm để tự so được.','No speech recognition here; you can still record and compare.'), '10 '+tr('từ','words'), 'var(--again, #E5484D)'],
     ['#quiz-'+L.u, '测', tr('Trắc nghiệm bài '+L.n,'Lesson '+L.n+' quiz'), tr('Nghĩa, chữ, nghe, pinyin của bài đang học.','Meaning, hanzi, audio, pinyin.'), '12 '+tr('câu','Qs'), 'var(--accent)']];
@@ -2084,6 +2098,133 @@ function viewSettings(){
   </div>
   <div class="sync" id="sync"></div>`;
 }
+
+/* ---------- bài nghe giáo trình: người dùng tự nạp ZIP/MP3, lưu trong IndexedDB của máy (không đưa file lên web) ---------- */
+const LS = {idx:new Map(), ready:false, err:false, busy:'', book:null, type:'t', list:[], i:-1, a:null, url:null, seq:0, rate:1, loop:0, heard:{}};
+try { const o = JSON.parse(localStorage.getItem('hsk-nghe')||'{}'); LS.rate = o.rate||1; LS.loop = o.loop||0; LS.heard = o.heard||{}; } catch(e){}
+function lsSave(){ try { localStorage.setItem('hsk-nghe', JSON.stringify({rate:LS.rate, loop:LS.loop, heard:LS.heard})); } catch(e){} }
+let lsDBp = null;
+function lsDB(){ return lsDBp || (lsDBp = new Promise((ok, no) => { const r = indexedDB.open('hsk-nghe', 1); r.onupgradeneeded = () => r.result.createObjectStore('tracks'); r.onsuccess = () => ok(r.result); r.onerror = () => { lsDBp = null; no(r.error); }; })); }
+async function lsTx(mode, fn){ const db = await lsDB(); return new Promise((ok, no) => { const t = db.transaction('tracks', mode), q = fn(t.objectStore('tracks')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error || new Error('IndexedDB')); }); }
+async function lsLoad(){ try { const ks = await lsTx('readonly', s => s.getAllKeys()); LS.idx = new Map(ks.map(k => [k, 1])); } catch(e){ LS.err = true; } LS.ready = true; lsRefresh(); }
+// khóa: sách|t (giáo trình) hoặc w (bài tập)|bài (0 = đề thi thử)|số file
+function lsParse(path, src, fb){
+  const clean = s => s.toLowerCase().replace(/hsk\s*3\.0/g, ' ');
+  const all = clean(src) + '/' + clean(path);
+  const m = all.match(/hsk[\s_-]*([1-4])/) || all.match(/level[\s_-]*([1-4])/);
+  const book = m ? 'hsk'+m[1] : fb.book;
+  const type = /workbook|练习册/.test(all) ? 'w' : /textbook|课本/.test(all) ? 't' : fb.type;
+  const parts = clean(path).split('/'), base = parts.pop().replace(/\.mp3$/, '').replace(/\s*\(\d+\)$/, '');
+  if (/mock|模拟/.test(base)) return [book, type, 0, +((base.match(/[-_ ](\d+)$/)||[])[1]||1)].join('|');
+  let L, n; const p = base.match(/(\d+)\s*[-_.]\s*(\d+)$/);
+  if (p){ L = +p[1]; n = +p[2]; }
+  else { const d = parts.join('/').match(/(?:lesson|bai|第)[\s_-]*(\d+)/), k = base.match(/(\d+)$/); if (!d || !k) return null; L = +d[1]; n = +k[1]; }
+  return LBYU[book+'-'+L] ? [book, type, L, n].join('|') : null;
+}
+async function lsUnzip(file, each){ // đọc từng phần của ZIP, không nạp cả file vào bộ nhớ
+  const tail = new DataView(await file.slice(Math.max(0, file.size-65557)).arrayBuffer());
+  let e = tail.byteLength-22; while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('zip');
+  const count = tail.getUint16(e+10, true), size = tail.getUint32(e+12, true), off = tail.getUint32(e+16, true);
+  const buf = await file.slice(off, off+size).arrayBuffer(), cd = new DataView(buf);
+  for (let p = 0, i = 0; i < count && p+46 <= size; i++){
+    if (cd.getUint32(p, true) !== 0x02014b50) throw new Error('zip');
+    const method = cd.getUint16(p+10, true), cs = cd.getUint32(p+20, true), nl = cd.getUint16(p+28, true), lo = cd.getUint32(p+42, true);
+    const name = new TextDecoder().decode(new Uint8Array(buf, p+46, nl));
+    p += 46 + nl + cd.getUint16(p+30, true) + cd.getUint16(p+32, true);
+    if (!/\.mp3$/i.test(name) || /(^|\/)(__MACOSX|\._)/.test(name)) continue;
+    await each(name, async () => {
+      const h = new DataView(await file.slice(lo, lo+30).arrayBuffer()), st = lo + 30 + h.getUint16(26, true) + h.getUint16(28, true), b = file.slice(st, st+cs);
+      if (method === 0) return b.arrayBuffer();
+      if (method === 8) return new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      throw new Error('zip');
+    }, i+1, count);
+  }
+}
+async function lsImport(files, fb){
+  if (LS.busy) return;
+  let ok = 0, skip = 0, bad = 0, full = false; LS.busy = tr('Đang nạp…','Importing…'); lsRefresh();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); } catch(e){}
+  const put = async (name, src, get) => { const k = lsParse(name, src, fb); if (!k){ skip++; return; }
+    const blob = new Blob([await get()], {type:'audio/mpeg'}); await lsTx('readwrite', s => s.put(blob, k)); LS.idx.set(k, 1); ok++; };
+  for (const f of files){
+    try {
+      if (/\.zip$/i.test(f.name)) await lsUnzip(f, async (name, get, i, n) => { await put(name, f.name, get); if (i%5 === 0 || i === n){ LS.busy = f.name+' · '+i+'/'+n; const el = $('#lsbusy'); if (el) el.textContent = LS.busy; } });
+      else if (/\.mp3$/i.test(f.name)) await put(f.name, '', () => f.arrayBuffer());
+      else skip++;
+    } catch(e){ if (e && e.name === 'QuotaExceededError'){ full = true; break; } bad++; }
+  }
+  LS.busy = ''; lsRefresh();
+  toast(full ? tr('Máy hết chỗ trống. Đã nạp '+ok+' file.','Storage is full. Imported '+ok+' files.')
+    : tr('Đã nạp '+ok+' file nghe','Imported '+ok+' audio files') + (skip ? tr(' · bỏ qua '+skip+' file không rõ bài',' · skipped '+skip+' unrecognised') : '') + (bad ? tr(' · '+bad+' file bị lỗi',' · '+bad+' unreadable') : ''));
+}
+function lsTracks(book, type, L){ return [...LS.idx.keys()].map(k => k.split('|')).filter(k => k[0]===book && k[1]===type && +k[2]===L).sort((a,b) => a[3]-b[3]).map(k => k.join('|')); }
+function lsName(k){ const [b,t,L,n] = k.split('|'); return +L ? L+'-'+n : tr('Đề thi thử','Mock test')+(+n>1?' '+n:''); }
+function lsFmt(s){ s = Math.floor(s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function lsStop(){ LS.seq++; if (LS.a) LS.a.pause(); LS.i = -1; }
+async function lsPlay(k){
+  if (LS.list[LS.i] === k && LS.a && LS.a.src){ if (LS.a.paused){ txStop(); LS.a.play().catch(()=>{}); } else LS.a.pause(); return; }
+  txStop(); const seq = ++LS.seq; const [b,t,L] = k.split('|'); LS.list = lsTracks(b, t, +L); LS.i = LS.list.indexOf(k);
+  if (!LS.a){ const a = LS.a = new Audio();
+    a.ontimeupdate = lsTick; a.onplay = a.onpause = lsRefresh;
+    a.onended = () => { const c = LS.list[LS.i]; if (!c) return; LS.heard[c] = 1; lsSave();
+      if (LS.loop){ a.currentTime = 0; a.play().catch(()=>{}); } else if (LS.list[LS.i+1]) lsPlay(LS.list[LS.i+1]); else lsRefresh(); }; }
+  let blob; try { blob = await lsTx('readonly', s => s.get(k)); } catch(e){}
+  if (seq !== LS.seq) return;
+  if (!blob){ LS.i = -1; toast(tr('Không đọc được file này, hãy nạp lại','Cannot read this file, please import it again')); lsRefresh(); return; }
+  if (LS.url) URL.revokeObjectURL(LS.url);
+  LS.a.src = LS.url = URL.createObjectURL(blob); LS.a.defaultPlaybackRate = LS.a.playbackRate = LS.rate;
+  lsRefresh(); LS.a.play().catch(e => { if (e.name !== 'AbortError') toast(tr('Chạm nút phát lần nữa để nghe','Tap play again to listen')); });
+}
+function lsTick(){ const s = $('#lsseek'), a = LS.a; if (s && a && !s.dataset.hold){ s.max = a.duration||0; s.value = a.currentTime; } const t = $('#lstime'); if (t && a) t.textContent = lsFmt(a.currentTime)+' / '+lsFmt(isFinite(a.duration)?a.duration:0); }
+function lsPick(){ return `<label class="btn line lspick">＋ ${tr('Nạp file nghe (ZIP hoặc MP3)','Import audio (ZIP or MP3)')}<input type="file" id="lsfile" multiple accept=".zip,.mp3,application/zip,audio/mpeg"></label>`; }
+function lsList(book, type, L){
+  const ks = lsTracks(book, type, L); if (!ks.length) return '';
+  const cur = LS.list[LS.i], on = ks.includes(cur), playing = on && LS.a && !LS.a.paused;
+  return `<div class="card lscard"><b>${type==='w'?tr('Sách bài tập','Workbook'):tr('Giáo trình','Textbook')}</b>
+    <div class="lsks">${ks.map(k => `<button data-lsplay="${k}" class="${k===cur?'on':''}">${k===cur&&playing?'❚❚':'▶'} ${lsName(k)}${LS.heard[k]?' <i>✓</i>':''}</button>`).join('')}</div>
+    ${on ? `<input type="range" id="lsseek" min="0" step="0.1" max="${LS.a.duration||0}" value="${LS.a.currentTime||0}" aria-label="${tr('Tua','Seek')}">
+    <div class="lsctl"><span id="lstime">${lsFmt(LS.a.currentTime)} / ${lsFmt(isFinite(LS.a.duration)?LS.a.duration:0)}</span><button data-lsskip="-3">−3s</button><button data-lsskip="3">+3s</button><button data-lsloop class="${LS.loop?'on':''}">↻ ${tr('Lặp','Loop')}</button>${[0.75,1,1.25].map(r=>`<button data-lsrate="${r}" class="${LS.rate===r?'on':''}">${r}×</button>`).join('')}</div>` : ''}</div>`;
+}
+function lsLesson(L){
+  const h = LS.ready ? lsList(L.book,'t',L.n) + lsList(L.book,'w',L.n) : '';
+  if (h) return h + `<div style="font-size:12.5px;color:var(--muted);margin-top:8px">${tr('Nghe hết một file sẽ tự sang file tiếp theo. Bật Lặp để nghe đi nghe lại một file.','Plays on to the next track. Turn on Loop to repeat one track.')}</div>`;
+  return `<div class="card">${LS.busy ? `<span id="lsbusy">${esc(LS.busy)}</span>` : !LS.ready ? tr('Đang mở…','Loading…') : `<p style="margin:0 0 12px">${tr('Bài này chưa có file nghe trên máy.','No audio for this lesson on this device yet.')}</p><a href="#nghe" class="btn" style="text-decoration:none">${tr('Nạp file nghe','Import audio')}</a>`}</div>`;
+}
+function viewListen(){
+  if (!LS.book) LS.book = S.book;
+  const b = bookOf(LS.book), n = (t, L) => lsTracks(b.key, t, L).length;
+  const has = [...LS.idx.keys()].some(k => k.startsWith(b.key+'|'));
+  const rows = b.lessons.map(L => [L, n('t',L.n), n('w',L.n)]).filter(x => x[1]+x[2]);
+  return header() + `<div class="narrow"><h1 style="margin:0 0 4px;font-size:24px">${tr('Bài nghe','Listening')}</h1>
+  <p style="color:var(--muted);margin:0 0 12px;font-size:14px">${tr('File nghe của giáo trình, xếp theo từng bài. Nạp một lần, sau đó nghe được cả khi không có mạng.','Textbook audio sorted by lesson. Import once, then listen offline.')}</p>
+  <div class="seg lsseg">${BOOKS.map(x=>`<button data-lsbook="${x.key}" class="${x.key===b.key?'on':''}">${x.name}</button>`).join('')}</div>
+  <div class="card" style="margin:12px 0">${LS.err ? tr('Trình duyệt này không cho lưu file (có thể do đang ở chế độ riêng tư).','This browser does not allow storing files (private mode?).') : LS.busy ? `<b id="lsbusy">${esc(LS.busy)}</b><div style="font-size:13px;color:var(--muted);margin-top:4px">${tr('Giữ trang mở đến khi xong.','Keep this page open until it finishes.')}</div>` : `${lsPick()}
+    <div style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5">${tr('Chọn được nhiều ZIP cùng lúc, không cần giải nén. File chỉ nằm trên máy này, không tải lên mạng; mỗi thiết bị cần nạp riêng. File MP3 lẻ mà tên không ghi sách sẽ được xếp vào:','You can pick several ZIPs at once, no need to unzip. Files stay on this device only; import separately on each device. Loose MP3s with no book in the name go to:')} <b>${b.name}</b></div>
+    <div class="seg lsseg" style="margin-top:8px">${[['t',tr('Giáo trình','Textbook')],['w',tr('Sách bài tập','Workbook')]].map(([k,l])=>`<button data-lstype="${k}" class="${LS.type===k?'on':''}">${l}</button>`).join('')}</div>`}</div>
+  ${rows.length ? `<div class="card" style="padding:4px 14px">${rows.map(([L,t,w])=>`<a class="lsrow" href="#bai-${L.u}/nghe"><b>${L.n}</b><span><span class="zh">${esc(L.zh)}</span><small>${esc(lt(L))}</small></span><em>${t+w} file</em></a>`).join('')}</div>` : LS.ready && !LS.busy ? `<div class="card" style="color:var(--muted)">${tr('Chưa có file nghe nào cho '+b.name+'.','No audio for '+b.name+' yet.')}</div>` : ''}
+  ${['t','w'].map(t => { const h = lsList(b.key, t, 0); return h ? `<div class="sec"><h2>${tr('Đề thi thử','Mock test')}</h2></div>`+h : ''; }).join('')}
+  ${has && !LS.busy ? `<button class="btn line" style="margin-top:12px" data-lsdel="${b.key}">${LS.arm===b.key ? tr('Bấm lần nữa để xóa file nghe '+b.name,'Tap again to delete '+b.name+' audio') : tr('Xóa file nghe '+b.name+' khỏi máy','Remove '+b.name+' audio from this device')}</button>` : ''}</div>`;
+}
+function lsRefresh(){ const r = route(); if (!S.onb) return; const y = window.scrollY;
+  if (r === 'nghe') $('#app').innerHTML = viewListen(); else if (r.startsWith('bai-') && tab === 'nghe') $('#app').innerHTML = viewLesson(lu(r.slice(4))); else return;
+  window.scrollTo(0, y); }
+document.addEventListener('change', e => { if (e.target.id === 'lsfile' && e.target.files.length) lsImport([...e.target.files], {book:LS.book||S.book, type:LS.type}); if (e.target.id === 'lsseek') delete e.target.dataset.hold; });
+document.addEventListener('input', e => { if (e.target.id === 'lsseek' && LS.a){ e.target.dataset.hold = 1; LS.a.currentTime = +e.target.value; } });
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+  if (d.lsplay) lsPlay(d.lsplay);
+  else if (d.lsskip && LS.a) LS.a.currentTime = Math.max(0, Math.min(LS.a.duration||0, LS.a.currentTime + +d.lsskip));
+  else if (d.lsloop !== undefined){ LS.loop = LS.loop ? 0 : 1; lsSave(); lsRefresh(); }
+  else if (d.lsrate){ LS.rate = +d.lsrate; if (LS.a) LS.a.defaultPlaybackRate = LS.a.playbackRate = LS.rate; lsSave(); lsRefresh(); }
+  else if (d.lsbook){ LS.book = d.lsbook; LS.arm = null; lsRefresh(); }
+  else if (d.lstype){ LS.type = d.lstype; lsRefresh(); }
+  else if (d.lsdel){ if (LS.arm !== d.lsdel){ LS.arm = d.lsdel; lsRefresh(); return; }
+    LS.arm = null; lsStop(); const ks = [...LS.idx.keys()].filter(k => k.startsWith(d.lsdel+'|'));
+    try { await lsTx('readwrite', s => { ks.forEach(k => s.delete(k)); }); ks.forEach(k => LS.idx.delete(k)); toast(tr('Đã xóa '+ks.length+' file nghe','Removed '+ks.length+' files')); } catch(x){ toast(tr('Chưa xóa được, thử lại','Could not delete, try again')); } lsRefresh(); }
+});
+window.addEventListener('hashchange', () => { lsStop(); LS.arm = null; });
+setTimeout(lsLoad, 0);
 
 /* ---------- events ---------- */
 let resetArm = 0;
