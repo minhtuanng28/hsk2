@@ -94,6 +94,9 @@ rt{font-family:"Be Vietnam Pro",sans-serif;font-size:.42em;font-weight:500;lette
 .gram{margin-bottom:10px}.gram h3{margin:0 0 4px;font-size:16px;font-family:var(--zh)}
 .gram p{margin:0 0 8px;color:var(--muted);font-size:14px}
 .gram .zhs{font-size:19px;line-height:2}
+.txtown{text-decoration:none;width:auto;padding:9px 14px;font-size:13.5px;margin:0}
+.gram .gsd{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:0 0 10px}.gram .gsd>div{border-radius:12px;padding:6px 12px 8px;background:var(--soft)}.gram .gsd small{display:block;font-size:12px;font-weight:700}.gram .gsd .n small{color:var(--again,#E5484D)}.gram .gsd .y small{color:var(--t3)}.gram .gsd .zh{font-size:18px;line-height:1.9}
+.gram .gq{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.gram .gq .seg{flex-wrap:wrap;margin-top:8px}.gram .gq .seg button{font-family:var(--zh);font-size:17px;padding:8px 14px}.gram .gq .seg button.y{background:var(--t3);color:#fff}.gram .gq .seg button.n{background:var(--again,#E5484D);color:#fff}.gram .gq p{margin:8px 0 0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 /* study */
 .studyhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
@@ -885,6 +888,9 @@ function mergeState(a, b){
     for (const id of Object.keys(o.weak)) if ((o.weakOff[id]||0) > last(o.weak[id])) delete o.weak[id];
     o.weakDone = Math.max(a.weakDone||0, b.weakDone||0); o.weakInit = 1; }
   if (a.sto || b.sto) o.sto = Object.assign({}, a.sto||{}, b.sto||{});
+  /* Thị trấn Hán ngữ: sao, chuyện đã nghe, đồ đã mua và độ thân lấy mức cao nhất; xu, nhà, bộ đồ theo máy dùng gần nhất */
+  if (a.tg || b.tg){ const x = a.tg||{}, y = b.tg||{}, W = (y.u||0) > (x.u||0) ? y : x, V = W === y ? x : y, top = k => { const m = Object.assign({}, V[k]||{}); for (const [i,n] of Object.entries(W[k]||{})) m[i] = Math.max(+m[i]||0, +n||0); return m; };
+    o.tg = Object.assign({}, V, W, {nho: Object.assign({}, V.nho||{}, W.nho||{}), q: Math.max(x.q||0, y.q||0), nb: Math.max(x.nb||0, y.nb||0), tem: Math.max(x.tem||0, y.tem||0)}); for (const k of ['stars','found','own','bk','tim','ke','td','ct']) o.tg[k] = top(k); }
   if (a.mt || b.mt){ o.mt = Object.assign({}, (nb?a:b).mt||{}, N.mt||{}); o.mt.best = Math.max((a.mt||{}).best||0, (b.mt||{}).best||0); }
   o.planDays = Math.max(a.planDays||0, b.planDays||0); o.perfect = a.perfect || b.perfect; o.onb = a.onb || b.onb;
   o.updated = Math.max(a.updated||0, b.updated||0);
@@ -1180,6 +1186,18 @@ function txLineEnd(seq, cb, text){ // gọi cb khi đọc xong 1 câu (kèm hạ
   const t = setTimeout(go, 2500 + [...text].length * 450);
   return go;
 }
+/* ---------- ngữ pháp HSK 3 chuyên sâu: cách dùng, lỗi hay gặp, ví dụ, câu điền (hsk3-sau.json) ---------- */
+let SAU = null; const sauPick = {};
+function sauLoad(){ if (sauLoad.on) return; sauLoad.on = 1; fetch('hsk3-sau.json').then(r => r.ok ? r.json() : Promise.reject()).then(d => { SAU = d; if (tab === 'gram') render(); }).catch(() => { sauLoad.on = 0; }); }
+function sauPairs(z, p){ const sy = p.split(' '); let i = 0; return [...z].map(c => /[\u4e00-\u9fff]/.test(c) ? [c, sy[i++] || ''] : [c, '']); }
+function sauBox(L, gi){ const d = L.book === 'hsk3' && SAU && SAU[L.n] && SAU[L.n].g[gi]; if (!d) return ''; const [dz, dp] = d.d.split('|'), k = L.n+'-'+gi, q = d.q, c = sauPick[k], ord = [[1,2,3],[2,1,3],[3,2,1]][(L.n+gi)%3];
+  return `<p style="margin-top:8px">${esc(d.g)}</p><div class="gsd"><div class="n"><small>${tr('Hay sai','Common mistake')}</small><span class="zh">${esc(d.s)}</span></div><div class="y"><small>${tr('Đúng','Correct')}</small><span class="zh">${rubySent(sauPairs(dz, dp))}</span></div></div>
+  ${d.e.map(x => { const [z, p, v] = x.split('|'); return `<div class="zhs zh">${rubySent(sauPairs(z, p))} <span class="sp" style="display:inline-grid;width:30px;height:30px;vertical-align:middle" data-say="${esc(z)}">${SPK}</span></div><div style="font-size:14px">${esc(v)}</div>`; }).join('')}
+  <div class="gq"><div class="zh" style="font-size:18px">${esc(q[0]).replace('__', `<u>${c ? esc(q[1]) : '&emsp;&emsp;'}</u>`)}</div><div class="seg">${ord.map(n => `<button data-sauq="${k}|${n}" ${c ? 'disabled' : ''} class="${c ? (n === 1 ? 'y' : n === c ? 'n' : '') : ''}">${esc(q[n])}</button>`).join('')}</div>${c ? `<p>${c === 1 ? tr('Đúng. ','Correct. ') : ''}${esc(q[4])}</p>` : ''}</div>`; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-sauq]'); if (!b) return; const [k, n] = b.dataset.sauq.split('|'); sauPick[k] = +n; if (+n === 1){ addXP(1); save(); } render(); });
+/* quay lại từ thị trấn: trình duyệt có thể dựng lại trang cũ trong bộ nhớ, đọc lại tiến độ mới để không ghi đè */
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; try { const n = JSON.parse(e.newValue); if (n && n.v === 1 && ((n.tg||{}).u||0) > ((S.tg||{}).u||0)){ S = mergeState(S, n); fixState(); } } catch(x){} });
 function viewTexts(L){
   const ts = TX[L.u] || []; if (!ts.length) return `<div class="card">${tr('Bài này chưa có bài khóa.','No texts for this lesson yet.')}</div>`;
   const dn = doneToday(), done = (dn.tx||{})[L.u];
@@ -1191,7 +1209,7 @@ function viewTexts(L){
     <div class="txhd"><span class="txk">${t.k==='d'?tr('Hội thoại','Dialogue'):tr('Đoạn văn','Passage')}</span>
       <div class="zh txttl">${txOpt('py')?rubySent(t.zp):esc(t.zh)}</div><div class="txsub">${esc(S.lang==='en'?t.en:t.vi)}${(c=>c.n?` · ${tr('đã học','known')} ${c.k}/${c.n} ${tr('từ','words')}`:'')(coverage(t.lines.map(l=>l.p)))}</div></div>
     <div class="txctl">${playing ? `<button class="btn" data-txstop>■ ${tr('Dừng','Stop')}</button>` : `<button class="btn" data-txplay="${ti}">▶ ${tr('Nghe cả bài','Play all')}</button>`}
-      ${t.k==='d' ? `<div class="seg txrole"><span style="font-size:12.5px;color:var(--muted);padding:6px 4px 6px 6px">${tr('Nhập vai','Role-play')}:</span>${sps.slice(0,3).map(s=>`<button data-txrole="${ti}|${esc(s)}" class="${playing&&txPlay.role===s?'on':''}">${esc(s)}</button>`).join('')}</div>` : ''}</div>
+      ${t.k==='d' ? `<div class="seg txrole"><span style="font-size:12.5px;color:var(--muted);padding:6px 4px 6px 6px">${tr('Nhập vai','Role-play')}:</span>${sps.slice(0,3).map(s=>`<button data-txrole="${ti}|${esc(s)}" class="${playing&&txPlay.role===s?'on':''}">${esc(s)}</button>`).join('')}</div>` : ''}<a class="btn line txtown" href="the-gioi/#bai=${L.book.slice(3)}-${L.n}-${ti}">${tr('Diễn trong phố 3D','Act it out in 3D')}</a></div>
     <div class="txlines ${t.k==='d'?'dlg':''}">${t.lines.map((x,li)=>{ const si = sps.indexOf(x.sp), mine = playing && txPlay.role && txPlay.role===x.sp, cur = playing && txPlay.li===li;
       return `<div class="txl ${si%2?'r':''} ${cur?'cur':''}" data-txline="${ti}|${li}" id="txl-${ti}-${li}">
         ${x.sp?`<span class="txsp" style="--sc:${SPCOL[si%SPCOL.length]}">${esc(x.sp)}</span>`:''}
@@ -1418,7 +1436,9 @@ function viewHome(){
   const hello = !learnedCount() ? tr('Chào'+(S.name?' '+S.name:'')+', bắt đầu bài đầu tiên nhé.','Hi'+(S.name?' '+S.name:'')+", let's start your first lesson.")
     : away >= 2 ? tr('Mừng bạn quay lại'+(S.name?', '+S.name:'')+'! '+due+' từ đang chờ ôn.','Welcome back'+(S.name?', '+S.name:'')+'! '+due+' words are waiting.')
     : tr('Chào'+(S.name?' '+S.name:'')+', học tiếp nhé.','Hi'+(S.name?' '+S.name:'')+', keep going.');
+  const tgs = Object.values((S.tg||{}).stars||{}).concat(Object.values((S.tg||{}).bk||{})).reduce((x,n)=>x+n, 0);
   const tiles = [
+    ['the-gioi/','#D8352A','镇', tgs ? tgs+' ★' : tr('mới','new'), tr('Thị trấn Hán ngữ','Hanyu Town'), tr('Phố 3D: nhập vai, làm nhiệm vụ','3D town: role-play and quests')],
     ['#on-tap','var(--t4)','复', due+' '+tr('từ','due'), tr('Ôn tập','Review'), tr('Ôn đúng lúc sắp quên','Right before you forget')],
     ['#hoc-'+L.u,'var(--learn)','词', (st.n-st.k-st.l)+' '+tr('từ mới','new'), tr('Từ vựng','Vocabulary'), tr('Flashcard bài '+L.n,'Lesson '+L.n+' flashcards')],
     ['#bai-'+L.u+'/gram','var(--accent)','法', (L.grammar||[]).length+' '+tr('điểm','points'), tr('Ngữ pháp','Grammar'), tr('Mẫu câu của bài','Patterns in this lesson')],
@@ -1549,7 +1569,8 @@ function viewLesson(u){
     <a href="#bo-thu" class="btn line" style="text-decoration:none;margin:10px 0">Xem bộ thủ phổ biến cả giáo trình</a>
     <div class="card" style="font-size:14px;color:var(--muted)">Mẹo: chạm vào chữ để nghe phát âm. Nhận ra bộ thủ giúp đoán nghĩa chữ mới — ví dụ chữ có bộ 氵 thường liên quan đến nước.</div>`;
   }
-  if (tab === 'gram') body = L.grammar.map(g => `<div class="card gram"><h3>${esc(g.pt)}</h3><p>${esc(g.note)}</p><div class="zhs zh">${esc(g.ex)} <span class="sp" style="display:inline-grid;width:30px;height:30px;vertical-align:middle" data-say="${esc(g.ex)}">${SPK}</span></div><div style="font-size:14px">${esc(g.exv)}</div></div>`).join('');
+  if (tab === 'gram' && L.book === 'hsk3' && !SAU) sauLoad();
+  if (tab === 'gram') body = L.grammar.map((g, gi) => `<div class="card gram"><h3>${esc(g.pt)}</h3><p>${esc(g.note)}</p><div class="zhs zh">${esc(g.ex)} <span class="sp" style="display:inline-grid;width:30px;height:30px;vertical-align:middle" data-say="${esc(g.ex)}">${SPK}</span></div><div style="font-size:14px">${esc(g.exv)}</div>${sauBox(L, gi)}</div>`).join('');
   if (tab === 'text') body = viewTexts(L);
   if (tab === 'nghe') body = lsLesson(L);
   if (tab === 'bcol') body = `<div class="card"><div class="hd2">Cụm từ thường dùng trong sách</div>${(L.bcol||[]).map(([z,pairs])=>sentBox(z,pairs)).join('')}</div>`;
@@ -1741,6 +1762,7 @@ function viewPractice(){
   const src = drillSrc(), L = curL(), nl = learnedCount(), nw = Object.keys(S.weak||{}).length, rvn = rcDue().length + rcNewQueue().length, lv = S.exLv || S.book;
   const SRok = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   const it = [
+    ['the-gioi/', '镇', tr('Thị trấn Hán ngữ','Hanyu Town'), tr('Đi dạo phố 3D, diễn lại bài khóa và nói chuyện với 14 nhân vật.','Walk a 3D town, act out textbook dialogues, talk to 14 characters.'), tr('nhập vai','role-play'), '#D8352A'],
     ['#noi-ai', '聊', tr('Nói với AI','Talk with AI'), tr('Đóng vai theo tình huống, AI trả lời đúng trình độ và sửa câu.','Role-play at your level with corrections.'), tr('cần mạng','online'), 'var(--primary)'],
     ['#truyen', '读', tr('Truyện ngắn','Short stories'), tr('Đọc và nghe cả câu chuyện, chạm từ để tra.','Read and listen, tap words to look up.'), STO.length+AIS.length+' '+tr('truyện','stories'), 'var(--t2)'],
     ['#viet-trung', '写', tr('Việt → Trung','Vietnamese → Chinese'), tr('Nhìn nghĩa, tự nhớ ra chữ Hán và pinyin. Lịch ôn riêng cho chiều khó này.','See the meaning, recall hanzi + pinyin. Its own review schedule.'), rvn ? rvn+' '+tr('thẻ hôm nay','cards today') : tr('học thêm từ để mở','learn words to unlock'), 'var(--t3)'],
