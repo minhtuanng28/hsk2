@@ -3587,6 +3587,7 @@ setInterval(finTick,60000);setTimeout(finTick,12000);
 
 /* ================= Quầy sáng tạo · Tin → Video (cùng trang minhtuanng28.github.io nên dùng chung bộ nhớ) ================= */
 var CRE_APP=new URL('/tin-video/',location.origin).href;
+var CRE_TALK=new URL('/tin-video/loi-noi/?from=academy',location.origin).href;
 function C0(){if(!S.cre||typeof S.cre!=='object')S.cre={};const C=S.cre;C.ideas=Array.isArray(C.ideas)?C.ideas:[];C.goal=+C.goal||5;return C}
 var creProj=[];
 function creLoad(){return new Promise(res=>{try{const rq=indexedDB.open('tinvideo',1);rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('kv')}catch(e){}};rq.onsuccess=()=>{try{const q=rq.result.transaction('kv').objectStore('kv').get('projects');q.onsuccess=()=>{creProj=Array.isArray(q.result)?q.result:[];res(creProj)};q.onerror=()=>res(creProj)}catch(e){res(creProj)}};rq.onerror=()=>res(creProj)}catch(e){res(creProj)}})}
@@ -3725,7 +3726,7 @@ async function studioCloud(button) {
 
 function crePanel(){const r=RM.cre,C=C0(),wk=creWeek().length,pct=Math.min(100,Math.round(wk/C.goal*100));
  let h=head(r.hex,'🎬',tr(r.title),V('Tin → Video · kho ý tưởng · giọng của tôi','News → Video · idea bank · my voice'))+`<div class="pb" style="--c:${r.hex}">`;
- h+=`<div class="crehero"><div><b>${wk}/${C.goal}</b> ${V('video tuần này','videos this week')}<div class="bar"><i style="width:${pct}%"></i></div></div><div class="creact"><button class="btn pri" data-act="creApp">🎬 ${V('Mở Tin → Video trong quầy','Open News → Video here')}</button><button class="btn" data-act="creTab">${V('Mở tab riêng','New tab')} ↗</button>${panelState.view==='control'?'<button class="btn" data-act="creBack">← Quầy sáng tạo</button>':'<button class="btn" data-act="creControl">Quầy AI &amp; đồng bộ</button>'}</div></div>`;
+ h+=`<div class="crehero"><div><b>${wk}/${C.goal}</b> ${V('video tuần này','videos this week')}<div class="bar"><i style="width:${pct}%"></i></div></div><div class="creact"><button class="btn pri" data-act="creApp">🎬 ${V('Mở Tin → Video trong quầy','Open News → Video here')}</button><button class="btn" data-act="creTalk">🎙 ${V('Dựng lời nói','Edit a talking clip')}</button><button class="btn" data-act="creTab">${V('Mở tab riêng','New tab')} ↗</button>${panelState.view==='control'?'<button class="btn" data-act="creBack">← Quầy sáng tạo</button>':'<button class="btn" data-act="creControl">Quầy AI &amp; đồng bộ</button>'}</div></div>`;
  if(panelState.view==='control'){
   h+=studioAI();
   h+=`<div class="sec" id="cloudDrafts"><h3>Bản sao trên Học viện</h3>
@@ -3754,7 +3755,7 @@ function crePanel(){const r=RM.cre,C=C0(),wk=creWeek().length,pct=Math.min(100,M
  return h}
 function creAppPanel(){const st=panelState,src=st.src||creUrl({});panel.classList.add('wide');
  if(panel.dataset.cresrc===src&&panel.querySelector('#creFrame'))return;panel.dataset.cresrc=src;
- panel.innerHTML=head(RM.cre.hex,'🎬','Tin → Video',V('Đang chạy trong Quầy sáng tạo','Running inside the studio'))+`<div class="pb" style="--c:${RM.cre.hex}"><div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">${st.mkt?mktBackButton():`<button class="btn sm" data-act="creBack">← ${esc(tr(RM.cre.title))}</button><button class="btn sm" data-act="creTab">${V('Mở tab riêng (màn hình rộng)','Open in a new tab')} ↗</button>`}</div><div class="creframe"><iframe id="creFrame" src="${esc(src)}" allow="microphone; clipboard-read; clipboard-write; autoplay; fullscreen" title="Tin → Video"></iframe></div></div>`}
+ const talk=src===CRE_TALK;panel.innerHTML=head(RM.cre.hex,talk?'🎙':'🎬',talk?V('Dựng lời nói','Edit a talking clip'):'Tin → Video',V('Đang chạy trong Quầy sáng tạo','Running inside the studio'))+`<div class="pb" style="--c:${RM.cre.hex}"><div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">${st.mkt?mktBackButton():`<button class="btn sm" data-act="creBack">← ${esc(tr(RM.cre.title))}</button><button class="btn sm" data-act="creTab">${V('Mở tab riêng (màn hình rộng)','Open in a new tab')} ↗</button>`}</div><div class="creframe"><iframe id="creFrame" src="${esc(src)}" allow="microphone; clipboard-read; clipboard-write; autoplay; fullscreen" title="Tin → Video"></iframe></div></div>`}
 function creAct(a,b){if(!a.startsWith('cre'))return false;const C=C0(),id=b.dataset.id,go=p=>openPanel({kind:'cre',view:'app',src:creUrl(p)});
  if(a==='creControl'){
   openPanel({kind:'cre',view:'control'});
@@ -3765,6 +3766,7 @@ function creAct(a,b){if(!a.startsWith('cre'))return false;const C=C0(),id=b.data
  if(a==='creOwn'){go({mode:'own'});return true}
  if(['creUpload','creRemove','creList','creDownload'].includes(a)){studioCloud(b);return true}
  if(a==='creApp'){go({});return true}
+ if(a==='creTalk'){openPanel({kind:'cre',view:'app',src:CRE_TALK});return true}
  if(a==='creTab'){const fr=$('#creFrame');let u=panelState&&panelState.src||creUrl({});try{if(fr&&fr.contentWindow){
  const app=fr.contentWindow, project=app.__tv?.state?.projectId;
  u=project ? creUrl({project}) : app.location.href;
