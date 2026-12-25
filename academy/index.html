@@ -462,7 +462,7 @@ body.eco #hud-tl,body.eco #pomo,body.eco .ib,body.eco #dockbtn,body.eco #dockgri
 <div id="toast" role="status"></div>
 <div id="gate"><div class="card"><div class="logo"></div><h2 data-i="brand">Học viện của Tuấn</h2><p data-i="gateSub">Đăng nhập bằng tài khoản Google để vào học viện. Dữ liệu chỉ tài khoản của bạn xem được.</p><button class="btn pri" id="gateIn" data-i="signIn">Đăng nhập bằng Google</button><small id="gateMsg"></small></div></div>
 <div id="loading">Đang dựng học viện…</div>
-<script>setTimeout(function(){var e=document.getElementById('loading');if(e&&!e.classList.contains('off'))e.innerHTML='<div style="text-align:center;padding:0 24px">Học viện tải lâu hơn bình thường.<br><button onclick="location.reload()" style="margin-top:14px;padding:11px 20px;border:0;border-radius:12px;background:#f05a3c;color:#fff;font:inherit;cursor:pointer">Tải lại</button></div>'},20000)</script>
+<script>(function(){var c=document.createElement('canvas'),ok=0;try{ok=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}if(!ok)document.getElementById('loading').innerHTML='<div style="text-align:center;padding:0 24px;max-width:420px">Trình duyệt này chưa bật đồ họa 3D (WebGL). Bạn mở bằng Chrome hoặc Safari bản mới nhé.</div>';window.__gl=ok})();setTimeout(function(){var e=document.getElementById('loading');if(!window.__gl)return;if(e&&!e.classList.contains('off'))e.innerHTML='<div style="text-align:center;padding:0 24px">Học viện tải lâu hơn bình thường.<br><button onclick="location.reload()" style="margin-top:14px;padding:11px 20px;border:0;border-radius:12px;background:#f05a3c;color:#fff;font:inherit;cursor:pointer">Tải lại</button></div>'},20000)</script>
 
 <script type="module">
 var BDB_N=null;
