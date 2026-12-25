@@ -86,6 +86,11 @@ body.touch #act{left:auto;right:calc(18px + var(--sr));transform:none;bottom:cal
 <button id="ms"></button><button id="act"></button><div id="joy"><i></i></div>
 <div id="dlg"></div><div id="sheet"></div><div id="bld"></div><div id="pop"></div><div id="toast" role="status"></div>
 <div id="start"><h1>汉语小镇</h1><p id="stp">Thị trấn Hán ngữ. Đi dạo, gặp người bản xứ, gọi món, hỏi đường, mặc cả bằng tiếng Trung.</p><div id="bar"><i></i></div><button class="btn a" id="go" style="display:none">Vào phố</button><small id="tip"></small></div>
+<script>/* máy không dựng được 3D, hoặc tải quá lâu: báo rõ thay vì đứng ở thanh tải */
+(function(){var c=document.createElement('canvas'),ok=0;try{ok=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}
+function bao(t){document.getElementById('bar').style.display='none';document.getElementById('stp').textContent=t;var b=document.createElement('button');b.className='btn a';b.textContent='Tải lại';b.onclick=function(){location.reload()};document.getElementById('start').appendChild(b)}
+if(!ok)bao('Trình duyệt này chưa bật đồ họa 3D (WebGL). Bạn mở bằng Chrome hoặc Safari bản mới, đừng mở trong Zalo hay Facebook nhé.');
+else setTimeout(function(){if(document.getElementById('go').style.display==='none')bao('Phố tải lâu hơn bình thường. Bạn kiểm tra mạng rồi tải lại nhé.')},30000)})()</script>
 <script type="module" src="chinh.js"></script>
 </body>
 </html>
