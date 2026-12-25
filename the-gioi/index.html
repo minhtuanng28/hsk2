@@ -5,6 +5,7 @@
 <title>Thị trấn Hán ngữ</title>
 <meta name="claude:search" content="Thị trấn Hán ngữ (汉语小镇): trò chơi 3D hình hộp để luyện hội thoại tiếng Trung HSK 1–4. Người chơi đi dạo trong phố, nói chuyện với đầu bếp, bác sĩ, tài xế, cô bán trà sữa, chọn câu, ghép câu hoặc tự nói, chạm đồ vật để học từ, mặc đồ cho nhân vật và trang trí sân nhà. A voxel virtual world language-learning game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1f2a5c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -92,6 +93,7 @@ body.touch #act{left:auto;right:calc(18px + var(--sr));transform:none;bottom:cal
 function bao(t){document.getElementById('bar').style.display='none';document.getElementById('stp').textContent=t;var b=document.createElement('button');b.className='btn a';b.textContent='Tải lại';b.onclick=function(){location.reload()};document.getElementById('start').appendChild(b)}
 if(!ok)bao('Trình duyệt này chưa bật đồ họa 3D (WebGL). Bạn mở bằng Chrome hoặc Safari bản mới, đừng mở trong Zalo hay Facebook nhé.');
 else setTimeout(function(){if(document.getElementById('go').style.display==='none')bao('Phố tải lâu hơn bình thường. Bạn kiểm tra mạng rồi tải lại nhé.')},30000)})()</script>
+<script src="../am-thanh.js"></script>
 <script type="module" src="chinh.js"></script>
 </body>
 </html>
