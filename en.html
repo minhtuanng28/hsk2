@@ -18,7 +18,7 @@
 a{color:var(--primary)}button{font:inherit;cursor:pointer}
 #app{max-width:860px;margin:0 auto;padding:14px 14px 90px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.brand{display:flex;gap:10px;align-items:center}.logo{width:42px;height:42px;border-radius:13px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
+.brand{display:flex;gap:10px;align-items:center}.logo{flex:none;width:42px;height:42px;border-radius:13px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
 .brand b{display:block;font-size:17px}.brand small{color:var(--muted);font-size:12.5px}
 .lsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);font-size:13px;font-weight:700}
 .lsw{flex:none}.lsw a,.lsw span{white-space:nowrap;padding:6px 12px;text-decoration:none;color:var(--muted)}.lsw span{background:var(--primary);color:#fff}
@@ -328,7 +328,7 @@ function lcsMark(target, typed){ const a = target.map(norm), b = typed.map(norm)
   const mk = Array(n).fill(false); let i = n, j = m; while (i > 0 && j > 0){ if (a[i - 1] && a[i - 1] === b[j - 1] && dp[i][j] === dp[i - 1][j - 1] + 1){ mk[i - 1] = true; i--; j--; } else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--; }
   a.forEach((x, k) => { if (!x) mk[k] = true; }); return mk; }
 function playLine(slow){
-  const z = Dc, it = z.items[z.i]; if (!it) return;
+  const z = Dc, it = z && z.items[z.i]; if (!it) return;
   if (z.yt && ytP && ytP.seekTo){ clearInterval(ytTimer); try { ytP.setPlaybackRate(slow ? 0.75 : 1); } catch (e) {} ytP.seekTo(it.s, true); ytP.playVideo();
     const end = it.e != null ? it.e : it.s + 6; ytTimer = setInterval(() => { try { if (ytP.getCurrentTime() >= end){ ytP.pauseVideo(); clearInterval(ytTimer); } } catch (e) { clearInterval(ytTimer); } }, 120); }
   else if (!z.yt) speak(it.en, 'en', slow ? 0.7 : S.rate || 1);
