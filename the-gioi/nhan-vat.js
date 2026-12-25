@@ -200,6 +200,15 @@ export const LOOKS = {
   zhang: {fem: 1, fit: 'dongphuc', oc: '#24478c', pants: '#1a2f5c', scarf: '#d8352a', hat: 'nhaga', hair: 'bui', hc: '#2a1f1c'},
   he: {fem: 1, fit: 'vest', oc: '#39405a', tie: '#8fd0c8', skirt: '#2b3148', hair: 'bob', hc: '#1c1a22', earring: 1, hold: 'bang', act: 'cam'},
   qian: {fit: 'vest', oc: '#8a7350', tie: '#2f4a3a', hair: 're', hc: '#5a4a42', glass: '#c9a227', hold: 'cap', size: 1.34, skin: '#f3cba8'},
+  /* người ở phố cổ và Tây Hồ */
+  dama: {fem: 1, fit: 'tapde', oc: '#d8748a', top: '#fff3d6', pants: '#5a4a52', hair: 'bui', hc: '#4a3a36', hat: 'daubep', earring: 1},
+  bai: {fem: 1, fit: 'hanphuc', oc: '#eef3f7', hair: 'dai', hc: '#14121a', earring: 1},
+  hanfu: {fem: 1, fit: 'hanphuc', oc: '#f08aa8', hair: 'haibim', hc: '#2a1c22', earring: 1},
+  hu: {fit: 'hanphuc', oc: '#4a5a52', hair: 'ong', hc: '#c9c7c2', beard: '#c9c7c2', glass: '#6b4a2f', hold: 'sach', act: 'cam'},
+  cha: {fit: 'taiji', hair: 'ngan', hc: '#5a5a62', mus: '#5a5a62', hat: 'noi', hatc: '#3a4256', skin: '#eec3a2'},
+  chuan: {fit: 'canhat', oc: '#3f7f9a', top: '#f4efe2', pants: '#4a4038', hair: 'ngan', hc: '#2a2624', hat: 'nonla', mus: '#2a2624', skin: '#dfae88', size: 1.32},
+  dao: {fem: 1, fit: 'hoodie', oc: '#f2a02e', pants: '#3a4a6b', hair: 'duoi', hc: '#2a1f1c', hat: 'luoitrai', hatc: '#2f8f8a', bag: '#e8553a', hold: 'bang', act: 'cam'},
+  lou: {fit: 'vest', oc: '#7a1f1a', tie: '#e9b93c', pants: '#22252e', hair: 'ngan', hc: '#1c1a1f'},
 };
 /* nhân vật trong giáo trình 新HSK教程, ngoại hình bám theo mô tả trong bài (Lý Văn cao, áo đen, tóc ngắn…) */
 export const CAST = {
