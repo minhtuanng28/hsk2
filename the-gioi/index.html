@@ -5,6 +5,7 @@
 <title>Thị trấn Hán ngữ</title>
 <meta name="claude:search" content="Thị trấn Hán ngữ (汉语小镇): trò chơi 3D hình hộp để luyện hội thoại tiếng Trung HSK 1–4. Người chơi đi dạo trong phố, nói chuyện với đầu bếp, bác sĩ, tài xế, cô bán trà sữa, chọn câu, ghép câu hoặc tự nói, chạm đồ vật để học từ, mặc đồ cho nhân vật và trang trí sân nhà. A voxel virtual world language-learning game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1f2a5c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -40,6 +41,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .pill{height:46px;border-radius:15px;background:var(--card);display:flex;align-items:center;gap:6px;padding:0 13px;font-weight:800;box-shadow:0 3px 0 rgba(20,24,44,.28)}.pill#vi{gap:12px}.pill#vi>span{display:flex;gap:6px;align-items:center}@media (max-width:520px){.hud{gap:6px}.pill#vi{flex-direction:column;gap:0;justify-content:center;align-items:flex-start;padding:0 10px;font-size:13px;line-height:1.35}.pill#vi .coin{width:13px;height:13px}.pill#vi .star{font-size:13px}}.coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#f2b632 60%,#c98a1a);display:inline-block;flex:none}
 #ms{position:fixed;left:calc(12px + var(--sl));top:calc(68px + var(--st));max-width:min(290px,64vw);background:rgba(20,24,44,.74);color:#fff;border-radius:14px;padding:8px 12px;text-align:left;font-size:13px;line-height:1.35;z-index:4}#ms b{display:block;font-size:12px;color:#ffd76a}#ms i{display:block;font-style:normal;font-weight:500;opacity:.88;font-size:12.5px;margin-top:2px}
 #act{position:fixed;left:50%;bottom:calc(26px + var(--sb));transform:translateX(-50%);background:var(--acc);color:#fff;border-radius:18px;padding:13px 20px;font-weight:800;font-size:16px;box-shadow:0 4px 0 #b8411a;z-index:5;display:none;white-space:nowrap;max-width:min(76vw,420px);overflow:hidden;text-overflow:ellipsis}#act:active{transform:translate(-50%,3px);box-shadow:0 1px 0 #b8411a}#act.on{display:block}#act kbd{font:inherit;font-size:12px;background:#0003;border-radius:6px;padding:2px 7px;margin-left:8px}
+#bCam{position:fixed;right:calc(18px + var(--sr));bottom:calc(150px + var(--sb));z-index:4;opacity:.9}body:not(.touch) #bCam{bottom:calc(26px + var(--sb))}@media(max-height:480px){body.touch #bCam{bottom:calc(132px + var(--sb))}}
 #joy{position:fixed;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);left:calc(22px + var(--sl));bottom:calc(30px + var(--sb));pointer-events:none;display:none;z-index:3}#joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 3px 10px #0003}body.touch #joy{display:block}body:not(.vao) #joy,body:not(.vao) #ms,body:not(.vao) .hud,body.busy #joy,body.busy #ms,body.busy #act,body.busy .hud{display:none!important}body.ride #act{display:block!important}
 body.touch #act{left:auto;right:calc(18px + var(--sr));transform:none;bottom:calc(56px + var(--sb));max-width:52vw;white-space:normal;text-align:center}body.touch #act:active{transform:translateY(3px)}body.touch #act kbd{display:none}
 #cap{position:fixed;left:50%;bottom:calc(96px + var(--sb));transform:translate(-50%,16px);background:rgba(255,255,255,.95);color:#23263a;border-radius:18px;padding:12px 18px;opacity:0;transition:.35s;pointer-events:none;z-index:6;text-align:center;width:max-content;max-width:min(92vw,560px);box-shadow:0 6px 22px #0003}#cap.on{opacity:1;transform:translate(-50%,0)}#cap .zh{font-size:21px;line-height:1.9}#cap .vi{font-size:14px}body.touch #cap{bottom:calc(128px + var(--sb))}
@@ -84,7 +86,7 @@ body.touch #act{left:auto;right:calc(18px + var(--sr));transform:none;bottom:cal
 <button class="ib" id="bMap" aria-label="Bản đồ"><svg viewBox="0 0 24 24"><path d="M9 4L3 6.5v13L9 17l6 2.5 6-2.5V4l-6 2.500z"/><path d="M9 4v13M15 6.500v13"/></svg></button>
 <button class="ib" id="bChar" aria-label="Nhân vật và tủ đồ"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="13" rx="4"/><path d="M9 10v1M15 10v1M9 17v3M15 17v3"/></svg></button>
 <button class="ib" id="bSet" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
-<button id="ms"></button><button id="act"></button><div id="joy"><i></i></div>
+<button id="ms"></button><button id="act"></button><button class="ib hud" id="bCam" aria-label="Về góc nhìn sau lưng"><svg viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="3"/></svg></button><div id="joy"><i></i></div>
 <div id="dlg"></div><div id="sheet"></div><div id="bld"></div><div id="pop"></div><div id="cap"></div><div id="toast" role="status"></div>
 <div id="start"><h1>汉语小镇</h1><p id="stp">Thị trấn Hán ngữ. Đi dạo, gặp người bản xứ, gọi món, hỏi đường, mặc cả bằng tiếng Trung.</p><div id="bar"><i></i></div><button class="btn a" id="go" style="display:none">Vào phố</button><small id="tip"></small></div>
 <script>/* máy không dựng được 3D, hoặc tải quá lâu: báo rõ thay vì đứng ở thanh tải */
@@ -92,6 +94,7 @@ body.touch #act{left:auto;right:calc(18px + var(--sr));transform:none;bottom:cal
 function bao(t){document.getElementById('bar').style.display='none';document.getElementById('stp').textContent=t;var b=document.createElement('button');b.className='btn a';b.textContent='Tải lại';b.onclick=function(){location.reload()};document.getElementById('start').appendChild(b)}
 if(!ok)bao('Trình duyệt này chưa bật đồ họa 3D (WebGL). Bạn mở bằng Chrome hoặc Safari bản mới, đừng mở trong Zalo hay Facebook nhé.');
 else setTimeout(function(){if(document.getElementById('go').style.display==='none')bao('Phố tải lâu hơn bình thường. Bạn kiểm tra mạng rồi tải lại nhé.')},30000)})()</script>
+<script src="../am-thanh.js"></script>
 <script type="module" src="chinh.js"></script>
 </body>
 </html>
