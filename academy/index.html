@@ -89,6 +89,7 @@ body.popen #hud-tr{right:min(450px,calc(100vw - 60px))}
 #ytbox .x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;color:inherit}
 #panel.wide{width:min(1040px,calc(100vw - 24px))}
 #panel.wide.xwide{width:min(1360px,calc(100vw - 24px))}
+body:has(#panel.open #nhipFrame) #sticky{display:none}
 .aiStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .aiStats div{border-radius:12px;background:#252345;color:#e4dfff;padding:12px;font-size:11px;overflow-wrap:anywhere}
 .aiStats b{display:block;color:#90f6e0;font-size:18px;margin-bottom:4px}
@@ -580,7 +581,7 @@ const AI_CLASSES=['me1','me2','me3','me4'];
 const CAMPUS_GROUPS=[
  [['Làm việc & sáng tạo','Work & create'],['work','plan','cre','news','crm']],
  [['Học tập','Learning'],['aiHub','zh','cert','board','tower']],
- [['Cá nhân','Personal'],['health','fin','bank']]
+ [['Cá nhân','Personal'],['nhip','health','fin','bank']]
 ];
 const THEME0=(()=>{try{const th=(JSON.parse(localStorage.getItem('tuan-academy-v1')||'{}').settings||{}).theme;return th==='beach'||th==='library'||th==='museum'?th:'campus'}catch(e){return 'campus'}})(),BEACH=THEME0==='beach',MUS=THEME0==='museum',LIB=THEME0==='library'||MUS;
 if(BEACH){RM.tower.title={vi:'Đồng hồ trung tâm',en:'Central clock'};RM.tower.dates={vi:'Giờ thực · Pomodoro',en:'Real time · Pomodoro'};RM.tower.short='⏱';for(const id of ['me1','me2','me3','me4'])RM[id].dates2={vi:'Quầy nước',en:'Drinks bar'}}
@@ -2068,10 +2069,10 @@ function renderDock(){
  $('#dockn').textContent=CAMPUS_GROUPS.reduce((count,[,ids])=>count+ids.length,0);
  $('#dockgrid').innerHTML=CAMPUS_GROUPS.map(([label,ids])=>`<b class="campus-group">${V(...label)}</b>`+ids.map(id=>{
   const r=RM[id];
-  return `<button data-room="${id}" style="--c:${r?.hex||'#8b5cf6'}"><i></i>${esc(r?tr(r.title):V('Bàn học AI','AI Learning Desk'))}</button>`;
+  return `<button data-room="${id}" style="--c:${r?.hex||'#8b5cf6'}"><i></i>${esc(r?tr(r.title):id==='nhip'?V('Nhịp sống 2027','Life planner 2027'):V('Bàn học AI','AI Learning Desk'))}</button>`;
  }).join('')).join('');
 }
-$('#dock').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#dockbtn')){$('#dock').classList.toggle('open');return}const b=e.target.closest('[data-room]');if(!b)return;$('#dock').classList.remove('open');if(b.dataset.room==='aiHub'){openPanel({kind:'aiHub'});return}const r=RM[b.dataset.room];if(Math.hypot(P.x-r.door[0],P.z-r.door[1])<11)walkToRoom(r.id);else goRoom(r.id)});
+$('#dock').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#dockbtn')){$('#dock').classList.toggle('open');return}const b=e.target.closest('[data-room]');if(!b)return;$('#dock').classList.remove('open');if(b.dataset.room==='aiHub'||b.dataset.room==='nhip'){openPanel({kind:b.dataset.room});return}const r=RM[b.dataset.room];if(Math.hypot(P.x-r.door[0],P.z-r.door[1])<11)walkToRoom(r.id);else goRoom(r.id)});
 $('#b-more').addEventListener('click',e=>{e.stopPropagation();const o=$('#hud-tr').classList.toggle('open');$('#b-more').setAttribute('aria-expanded',o)});
 addEventListener('pointerdown',e=>{if(!e.target.closest('#dock'))$('#dock').classList.remove('open');if(!e.target.closest('#hud-tr'))$('#hud-tr').classList.remove('open')},true);
 {const UIK='tuan-academy-ui';let U={};try{U=JSON.parse(localStorage.getItem(UIK))||{}}catch(e){}const tl=$('#hud-tl'),ST=['full','mini','hide'];const ap=()=>{tl.classList.toggle('mini',U.tl==='mini');tl.classList.toggle('hide',U.tl==='hide')};if(!U.tl)U.tl='mini';ap();
@@ -2662,6 +2663,7 @@ function renderPanel(){
  const lich=k==='duyet'&&panelState.nhom==='lich',nhomFb=k==='duyet'&&panelState.nhom==='nhom';panel.classList.toggle('xwide',lich);
  if(k==='duyet'){panel.classList.add('wide');const bdbKey=(panelState.focusId||'')+(lich?'|lich':nhomFb?'|nhom':'');if(panel.dataset.bdbFocus!==bdbKey||!panel.querySelector('#bdbHost')){panel.dataset.bdbFocus=bdbKey;panel.innerHTML=head(RM.work.hex,'MKT',lich?V('Lịch đăng','Posting calendar'):nhomFb?V('Chia sẻ nhóm','Share to groups'):V('Bàn duyệt bài','Post review desk'),lich?V('Chọn page, xem và kéo thả để sắp lịch','Pick a page, then drag posts to reschedule'):nhomFb?V('Chọn nhóm hợp, chép lời dẫn, bạn tự đăng','Pick groups, copy the intro, post it yourself'):V('Bài agent viết sẵn, chỉ đăng khi bạn duyệt','Agent drafts, posted only after you approve'))+`<div class="pb" style="--c:${RM.work.hex}">${panelState.mkt?mktBackButton():''}<div id="bdbHost"></div></div>`;if(window.BanDuyetBai)BanDuyetBai.init({container:panel.querySelector('#bdbHost'),onBadge:setBdbN,focusId:panelState.focusId,nhom:lich?'lich':nhomFb?'nhom':'',tinVideoUrl:CRE_APP,onLamVideo:(b,u)=>{const x=new URL(u);x.searchParams.set('from','academy');openPanel({kind:'cre',view:'app',src:x.toString()})}});else panel.querySelector('#bdbHost').innerHTML='<div class="empty">Chưa tải được ban-duyet-bai.js</div>'}return}
  if(k==='cre'&&panelState.view==='app'){creAppPanel();return}
+ if(k==='nhip'){nhipPanel();return}
  delete panel.dataset.cresrc;
  panel.innerHTML=k==='cre'?crePanel():k==='class'||k==='zh'?classPanel():k==='work'?renderMarketingRoom({pages:S.plan.pages,state:panelState,esc,V,reviewCount:BDB_N,adsUrl:MKT_ADS_URL}):k==='workTools'?workPanel():k==='aiHub'?aiHubPanel():k==='health'?healthPanel():k==='news'?newsPanel():k==='fin'?finPanel():k==='bank'?bankPanel():k==='plan'?planPanel():k==='crm'?crmPanel():k==='board'?boardPanel():k==='pomo'?pomoPanel():k==='certs'?certsPanel():k==='acct'?acctPanel():k==='find'?findPanel():settingsPanel();
  panel.scrollTop=y;
@@ -3753,6 +3755,9 @@ function crePanel(){const r=RM.cre,C=C0(),wk=creWeek().length,pct=Math.min(100,M
  h+=`<div class="sec"><h3>${V('Mục tiêu mỗi tuần','Weekly goal')}</h3><div class="row" style="align-items:center;gap:8px"><input class="inp" type="number" min="1" max="50" value="${C.goal}" data-act="creGoal" style="max-width:90px"><span class="note" style="margin:0">${V('video / tuần · Bắp nhắc nếu 3 ngày chưa ra video','videos / week · the cat nudges you after 3 quiet days')}</span></div></div>`;
  h+=`<p class="note">${V('Tin → Video nằm cùng trang với Học viện nên dùng chung lịch sử video, giọng của tôi, logo, key Gemini đã lưu trong app. Mọi thứ chạy trong trình duyệt.','News → Video shares storage with the Academy (same site).')}</p></div>`;
  return h}
+/* Nhịp sống 2027: chạy ngay trong Học viện, cùng tài khoản Google và cùng kho dữ liệu */
+function nhipPanel(){panel.classList.add('wide','xwide');if(panel.querySelector('#nhipFrame'))return;delete panel.dataset.cresrc;
+ panel.innerHTML=head('#8b5cf6','✦',V('Nhịp sống 2027','Life planner 2027'),V('Ngày, tuần, thói quen, mục tiêu năm','Day, week, habits, year goals'))+`<div class="pb"><div class="row" style="gap:6px;margin-bottom:8px"><a class="btn sm" href="../nhip/" target="_blank" rel="noopener" style="text-decoration:none">${V('Mở tab riêng','Open in a new tab')} ↗</a></div><div class="creframe"><iframe id="nhipFrame" src="../nhip/?from=academy" allow="clipboard-write" title="Nhịp sống 2027"></iframe></div></div>`}
 function creAppPanel(){const st=panelState,src=st.src||creUrl({});panel.classList.add('wide');
  if(panel.dataset.cresrc===src&&panel.querySelector('#creFrame'))return;panel.dataset.cresrc=src;
  const talk=src===CRE_TALK;panel.innerHTML=head(RM.cre.hex,talk?'🎙':'🎬',talk?V('Dựng lời nói','Edit a talking clip'):'Tin → Video',V('Đang chạy trong Quầy sáng tạo','Running inside the studio'))+`<div class="pb" style="--c:${RM.cre.hex}"><div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">${st.mkt?mktBackButton():`<button class="btn sm" data-act="creBack">← ${esc(tr(RM.cre.title))}</button><button class="btn sm" data-act="creTab">${V('Mở tab riêng (màn hình rộng)','Open in a new tab')} ↗</button>`}</div><div class="creframe"><iframe id="creFrame" src="${esc(src)}" allow="microphone; clipboard-read; clipboard-write; autoplay; fullscreen" title="Tin → Video"></iframe></div></div>`}
@@ -3850,7 +3855,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||typeof e.
  if(d.type==='tv-fail'){try{window.BanDuyetBai&&BanDuyetBai.xongVideo(d.post)}catch(_){}try{notify(V('Dựng video chưa xong','Video build stopped'),String(d.msg||'').slice(0,160))}catch(_){}}});
 addEventListener('focus',()=>creLoad().then(()=>{updateTags();drawCreBoard()}));
 
-{const q=new URLSearchParams(location.search).get('room');if(q==='aiHub')setTimeout(()=>openPanel({kind:'aiHub'}),900);else if(q&&RM[q])setTimeout(()=>goRoom(q),900)}
+{const q=new URLSearchParams(location.search).get('room');if(q==='aiHub'||q==='nhip')setTimeout(()=>openPanel({kind:q}),900);else if(q&&RM[q])setTimeout(()=>goRoom(q),900)}
 catInit();setTimeout(()=>{try{if(!NAV.g)navBuild()}catch(e){}},1200);
 requestAnimationFrame(frame);
 setTimeout(()=>$('#loading').classList.add('off'),300);
