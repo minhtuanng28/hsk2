@@ -1,5 +1,5 @@
 /* Thị trấn Hán ngữ: mạng trước, mất mạng thì dùng bản đã lưu */
-const C = 'the-gioi-v2', SHELL = ['./', './chinh.js', './canh.js', './nhan-vat.js', './du-lieu.js', './giao-trinh.js', './nhiem-vu.js', './chuyen.js', './bai-khoa-3.json', '../hsk3-sau.json', './three.module.min.js', '../words.json'];
+const C = 'the-gioi-v3', SHELL = ['./', './chinh.js', './canh.js', './nhan-vat.js', './du-lieu.js', './giao-trinh.js', './nhiem-vu.js', './chuyen.js', './bai-khoa-3.json', '../hsk3-sau.json', './three.module.min.js', '../words.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('the-gioi-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
