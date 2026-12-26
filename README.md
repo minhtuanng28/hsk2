@@ -14,6 +14,7 @@ App học tiếng Trung theo bài (1894 từ: 1645 từ trong sách + 249 từ m
 - Bài nghe: tự nạp ZIP/MP3 của giáo trình, app xếp theo bài và lưu trên máy (không kèm file nghe trong repo); chỉnh tốc độ, lặp, nghe offline.
 - Phát âm: ghi âm người bản xứ → giọng Google (khi có mạng) → giọng tiếng Trung của máy.
 - [Nhịp sống 2027](https://minhtuanng28.github.io/hsk2/nhip/) (`nhip/`): kế hoạch ngày, lịch tuần kéo thả, thói quen, mục tiêu năm, sơ đồ trọng tâm. `noi.js` nối với Học viện: đọc giấc ngủ, buổi tập, lượt ôn HSK, phút học; tick được việc hôm nay, thẻ kế hoạch và lịch content. Dữ liệu riêng ở trường `nhip` của `users/{uid}`. Mở trong Học viện: Phòng → Nhịp sống, hoặc `academy/?room=nhip`.
+- [Tủ ba trăm ngăn](https://minhtuanng28.github.io/hsk2/tu/) (`tu/`): 300 mẩu kiến thức thuộc 15 chủ đề (`ngan.json`), mỗi ngày mở một ngăn, chạm để lật, ôn lại sau 1, 3, 7, 16, 35 ngày; tranh động ở `scenes.js`. `noi.js` lưu tiến độ ở trường `tu300` của `users/{uid}`, chạy được khi mất mạng; "Kể sâu hơn" dùng khóa Gemini chung với app HSK. Mở trong Học viện: Phòng → Tủ ba trăm ngăn, hoặc `academy/?room=tu`.
 - Đăng nhập Google / email (Firebase) để đồng bộ tiến độ giữa các thiết bị và lên bảng xếp hạng.
 - `widget-hsk.js` + `words.json` + `capy-*.png`: widget màn hình khoá và màn hình chính cho app Scriptable, có bé capybara.
 
