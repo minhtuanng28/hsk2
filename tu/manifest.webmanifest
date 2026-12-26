@@ -1,7 +1,7 @@
 {
-  "name": "Tủ ba trăm ngăn · Học viện của Tuấn",
-  "short_name": "Tủ 300 ngăn",
-  "description": "Mỗi ngày kéo ra một ngăn kiến thức, ôn tập ngắt quãng, nối với Học viện",
+  "name": "Tủ kiến thức · Học viện của Tuấn",
+  "short_name": "Tủ kiến thức",
+  "description": "Tủ 300 ngăn và tủ 1000 ngăn, mỗi ngày kéo ra vài mẩu kiến thức, ôn tập ngắt quãng, nối với Học viện",
   "start_url": "./?source=app",
   "scope": "./",
   "display": "standalone",
