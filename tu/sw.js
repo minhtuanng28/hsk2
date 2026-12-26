@@ -1,5 +1,5 @@
-const C='tu300-v1',F='tu300-fonts';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./noi.js','./scenes.js','./ngan.json','./manifest.webmanifest','./icon-192.png'])).then(()=>self.skipWaiting()))});
+const C='tu300-v2',F='tu300-fonts';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./noi.js','./scenes.js','./scenes2.js','./am.js','./ngan.json','./ngan2.json','./manifest.webmanifest','./icon-192.png'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>/^tu300-v\d+$/.test(k)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);
  // phông chữ và Firebase SDK có số phiên bản trong địa chỉ: lấy bản đã lưu trước để mở được khi mất mạng

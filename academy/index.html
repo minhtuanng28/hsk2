@@ -2069,7 +2069,7 @@ function renderDock(){
  $('#dockn').textContent=CAMPUS_GROUPS.reduce((count,[,ids])=>count+ids.length,0);
  $('#dockgrid').innerHTML=CAMPUS_GROUPS.map(([label,ids])=>`<b class="campus-group">${V(...label)}</b>`+ids.map(id=>{
   const r=RM[id];
-  return `<button data-room="${id}" style="--c:${r?.hex||(id==='tu'?'#c9342f':'#8b5cf6')}"><i></i>${esc(r?tr(r.title):id==='nhip'?V('Nhịp sống 2027','Life planner 2027'):id==='tu'?V('Tủ ba trăm ngăn','300-drawer cabinet'):V('Bàn học AI','AI Learning Desk'))}</button>`;
+  return `<button data-room="${id}" style="--c:${r?.hex||(id==='tu'?'#c9342f':'#8b5cf6')}"><i></i>${esc(r?tr(r.title):id==='nhip'?V('Nhịp sống 2027','Life planner 2027'):id==='tu'?V('Tủ kiến thức','Knowledge cabinets'):V('Bàn học AI','AI Learning Desk'))}</button>`;
  }).join('')).join('');
 }
 $('#dock').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#dockbtn')){$('#dock').classList.toggle('open');return}const b=e.target.closest('[data-room]');if(!b)return;$('#dock').classList.remove('open');if(['aiHub','nhip','tu'].includes(b.dataset.room)){openPanel({kind:b.dataset.room});return}const r=RM[b.dataset.room];if(Math.hypot(P.x-r.door[0],P.z-r.door[1])<11)walkToRoom(r.id);else goRoom(r.id)});
@@ -3756,9 +3756,9 @@ function crePanel(){const r=RM.cre,C=C0(),wk=creWeek().length,pct=Math.min(100,M
  h+=`<div class="sec"><h3>${V('Mục tiêu mỗi tuần','Weekly goal')}</h3><div class="row" style="align-items:center;gap:8px"><input class="inp" type="number" min="1" max="50" value="${C.goal}" data-act="creGoal" style="max-width:90px"><span class="note" style="margin:0">${V('video / tuần · Bắp nhắc nếu 3 ngày chưa ra video','videos / week · the cat nudges you after 3 quiet days')}</span></div></div>`;
  h+=`<p class="note">${V('Tin → Video nằm cùng trang với Học viện nên dùng chung lịch sử video, giọng của tôi, logo, key Gemini đã lưu trong app. Mọi thứ chạy trong trình duyệt.','News → Video shares storage with the Academy (same site).')}</p></div>`;
  return h}
-/* Tủ ba trăm ngăn: mỗi ngày một mẩu kiến thức, tiến độ ở trường tu300 của cùng tài khoản */
+/* Tủ kiến thức (300 và 1000 ngăn): mỗi ngày vài mẩu kiến thức, tiến độ ở trường tu300 của cùng tài khoản */
 function tuPanel(){panel.classList.add('wide','xwide');if(panel.querySelector('#tuFrame'))return;delete panel.dataset.cresrc;
- panel.innerHTML=head('#c9342f','300',V('Tủ ba trăm ngăn','300-drawer cabinet'),V('Mỗi ngày kéo ra một ngăn kiến thức','One drawer of knowledge a day'))+`<div class="pb"><div class="row" style="gap:6px;margin-bottom:8px"><a class="btn sm" href="../tu/" target="_blank" rel="noopener" style="text-decoration:none">${V('Mở tab riêng','Open in a new tab')} ↗</a></div><div class="creframe"><iframe id="tuFrame" src="../tu/?from=academy" allow="clipboard-write" title="${V('Tủ ba trăm ngăn','300-drawer cabinet')}"></iframe></div></div>`}
+ panel.innerHTML=head('#c9342f','▤',V('Tủ kiến thức','Knowledge cabinets'),V('Tủ 300 ngăn và tủ 1000 ngăn','300 and 1000 drawers'))+`<div class="pb"><div class="row" style="gap:6px;margin-bottom:8px"><a class="btn sm" href="../tu/" target="_blank" rel="noopener" style="text-decoration:none">${V('Mở tab riêng','Open in a new tab')} ↗</a></div><div class="creframe"><iframe id="tuFrame" src="../tu/?from=academy" allow="clipboard-write; autoplay" title="${V('Tủ kiến thức','Knowledge cabinets')}"></iframe></div></div>`}
 /* Nhịp sống 2027: chạy ngay trong Học viện, cùng tài khoản Google và cùng kho dữ liệu */
 function nhipPanel(){panel.classList.add('wide','xwide');if(panel.querySelector('#nhipFrame'))return;delete panel.dataset.cresrc;
  panel.innerHTML=head('#8b5cf6','✦',V('Nhịp sống 2027','Life planner 2027'),V('Ngày, tuần, thói quen, mục tiêu năm','Day, week, habits, year goals'))+`<div class="pb"><div class="row" style="gap:6px;margin-bottom:8px"><a class="btn sm" href="../nhip/" target="_blank" rel="noopener" style="text-decoration:none">${V('Mở tab riêng','Open in a new tab')} ↗</a></div><div class="creframe"><iframe id="nhipFrame" src="../nhip/?from=academy" allow="clipboard-write" title="Nhịp sống 2027"></iframe></div></div>`}
