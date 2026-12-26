@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tủ ba trăm ngăn</title>
+<meta name="claude:search" content="Tủ ba trăm ngăn: chiếc tủ sơn mài đỏ có 300 ngăn kéo, mỗi ngày mở một ngăn để đọc một mẩu kiến thức. Có 15 chủ đề với tranh tương tác riêng, chạm để lật đáp án, ôn tập ngắt quãng, đánh dấu yêu thích và ghi chú. Giống lịch đếm ngày, flashcard, daily knowledge drawer.">
+<meta name="theme-color" content="#176c70"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tủ 300 ngăn">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Paytone+One&display=swap">
+<style>
+:root{color-scheme:light dark;--wall:light-dark(#176c70,#0b3437);--deep:light-dark(#0f5356,#072528);--lac:light-dark(#a81d22,#7f1519);--face:light-dark(#c9342f,#9c2523);--gold:#ffd05a;--paper:light-dark(#fffaf2,#1d1a1c);--ink:light-dark(#241414,#f6ece4);--mute:light-dark(#6d5752,#bba9a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--wall);color:#fff;font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Paytone One","Be Vietnam Pro",sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+button,input,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;min-height:44px;border-radius:999px;padding:9px 20px;font-weight:600;color:#fff;background:rgba(255,255,255,.16)}
+.go{background:var(--gold);color:#2a1500}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:26px 0 20px}header h1{font-size:clamp(34px,8vw,56px)}
+header p{margin:10px 0 16px;max-width:56ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+#bar{height:12px;border-radius:9px;background:var(--deep);display:flex;overflow:hidden;margin:20px 0 6px}#bar i{flex:none;width:.3334%}
+.sm{font-size:14px;margin:0}
+</style>
+<header class="w"><h1>Tủ ba trăm ngăn</h1><p id="lead">Mỗi ngày kéo ra một ngăn. Bên trong là chủ đề nào thì mở ra mới biết.</p>
+<div class="acts"><button class="go" id="bT">Kéo ngăn đầu tiên</button><button id="bR">Ôn tập</button><button id="bL">Ngẫu nhiên</button><button id="bS">Cài đặt</button><button id="bG" hidden>Đăng nhập Google</button></div>
+<div id="bar" aria-hidden="true"></div><p class="sm" id="cnt" role="status">Đang mở tủ…</p><p class="sm" id="dn"></p></header>
+<style>
+#cab{background:var(--lac);border-top:14px solid light-dark(#7d1216,#5b0d10);border-bottom:22px solid light-dark(#7d1216,#5b0d10);box-shadow:0 18px 0 -4px var(--deep)}
+#cab>div{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-block:18px;scrollbar-width:thin;scrollbar-color:var(--gold) transparent;scroll-padding-inline:max(16px,4vw)}
+.tier{flex:0 0 min(330px,86vw);scroll-snap-align:start}
+.tier p{margin:0 0 8px;font-weight:600;font-size:14px;color:#ffe3b0}
+.tier div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:#3d080b;padding:6px;border-radius:5px}
+@media(min-width:1000px){#cab>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.tier:last-child{grid-column:2}}
+.d{position:relative;min-height:50px;padding:0 0 12px;border-radius:4px;font-size:15px;font-weight:700;color:#ffdcae;background:var(--face);box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(60,0,0,.35);transition:transform .15s}
+.d::after{content:"";position:absolute;left:50%;bottom:8px;width:12px;height:8px;margin-left:-6px;border:2.5px solid #f3bf56;border-top:0;border-radius:0 0 9px 9px}
+.d:hover{transform:translateY(2px)}.d.l{color:#f0a48d;background:light-dark(#b22a29,#851d1d)}.d.l::after{border-color:#d08a45}
+.d.n{background:var(--gold);color:#3d1500}.d.n::after{border-color:#a33a10}
+.d.r{box-shadow:inset 0 9px 0 rgba(255,255,255,.88),inset 0 -4px 0 rgba(0,0,0,.2);padding-top:7px}.d.r::after{border-color:currentColor;opacity:.75}
+.d.u::before{content:"";position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #ff2e63;z-index:1}
+.d.x{opacity:.28}
+</style>
+<section id="cab" aria-label="Tủ 300 ngăn"><div class="w" id="tiers"></div></section>
+<style>
+#fd{padding-block:44px 34px}h2{font-size:clamp(27px,5vw,38px)}
+#q{width:100%;min-height:48px;border:0;border-radius:12px;padding:10px 16px;background:var(--paper);color:var(--ink);margin:14px 0 10px}
+#ch{display:flex;gap:8px;flex-wrap:wrap}#ch button{padding:7px 15px;font-size:14px}#ch button[aria-pressed=true]{box-shadow:0 0 0 3px var(--wall),0 0 0 6px #fff}
+#ls{display:grid;gap:8px;margin-top:18px}@media(min-width:760px){#ls{grid-template-columns:1fr 1fr}}
+#ls button{border-radius:10px;text-align:start;display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 16px}#ls b{font:400 22px "Paytone One",sans-serif;min-width:46px}
+#ls p{margin:0}
+</style>
+<section class="w" id="fd"><h2>Tìm trong những ngăn đã đọc</h2><input id="q" type="search" placeholder="Ví dụ: sao Kim, Hội An, lãi suất" aria-label="Tìm trong ngăn đã đọc"><div id="ch"></div><div id="ls"></div></section>
+<style>
+#tp{background:var(--deep);padding-top:42px}#tp h2,#tp .w>p{margin-bottom:8px}
+#tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}@media(min-width:700px){#tg{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){#tg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#tg button{border-radius:0;padding:0 0 18px;text-align:start;display:flex;flex-direction:column}#tg canvas{width:100%;aspect-ratio:1;display:block}
+#tg h3{font-size:19px;padding:12px 16px 4px}#tg span{padding:0 16px;font-size:14px;font-weight:500}
+#tg button:last-child:nth-child(odd){grid-column:auto}
+footer{padding:26px 0 44px;font-size:14px;background:var(--deep)}footer p{margin:0;max-width:75ch}
+</style>
+<section id="tp"><div class="w"><h2>15 chủ đề, mỗi chủ đề 20 ngăn</h2><p>Chạm một ô để xem các ngăn bạn đã tìm thấy.</p></div><div id="tg"></div></section>
+<footer><div class="w"><p>300 mẩu kiến thức do Claude viết từ hiểu biết phổ thông, chưa đối chiếu nguồn từng mẩu. Trước khi trích dẫn hay làm nội dung, bấm "Kể sâu hơn" trong ngăn để kiểm tra lại với nguồn trên web.</p></div></footer>
+<style>
+dialog{border:0;padding:0;margin:0;color:var(--ink)}dialog::backdrop{background:rgba(3,22,24,.75)}
+#rd{width:100vw;max-width:none;height:100dvh;max-height:none;background:var(--bg);color:var(--fg);overflow:auto}
+#rd[open]{display:grid;grid-template-rows:auto auto 1fr}
+#rt{display:flex;align-items:center;gap:8px;padding:12px max(16px,4vw)}#rt p{margin:0;flex:1;font-weight:600;line-height:1.3}#rt small{display:block;font-weight:500;font-size:14px}
+#rd button{color:var(--fg);background:color-mix(in srgb,var(--fg) 14%,transparent)}#rd .go{background:var(--fg);color:var(--bg)}
+#cv{display:block;width:min(100%,42dvh);aspect-ratio:1;margin:0 auto;touch-action:pan-y;cursor:pointer}
+#sl{background:var(--paper);color:var(--ink);border-radius:22px 22px 0 0;padding:26px max(20px,5vw) 34px;animation:up .4s cubic-bezier(.2,.8,.3,1)}
+@keyframes up{from{transform:translateY(60px)}}
+@media(min-width:860px){#rd[open]{grid-template:auto 1fr/1fr 1fr}#rt{grid-column:1/-1}#cv{width:min(46vw,78dvh);align-self:center}#sl{border-radius:22px 0 0 0;padding:44px 4vw;overflow:auto}}
+#sl button:not(.go):not(.cz){color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}#sl .go{background:var(--ac);color:var(--ai)}
+#st{font-size:15px;color:var(--mute);margin:0 0 8px}
+#cl{font:400 clamp(24px,4.6vw,34px)/1.35 "Paytone One","Be Vietnam Pro",sans-serif;margin:0 0 16px}
+.cz{display:inline-block;min-height:44px;border-radius:9px;padding:5px 22px;font-size:15px!important;vertical-align:middle;background:var(--ac)!important;color:var(--ai)!important}
+mark{background:var(--ac);color:var(--ai);border-radius:7px;padding:0 9px;box-decoration-break:clone;-webkit-box-decoration-break:clone;animation:fl .35s}@keyframes fl{from{opacity:0}}
+.bt{font-size:18px;max-width:60ch;margin:0 0 14px;animation:fl .5s}
+#sl .acts{margin-top:20px}#ms{font-size:14px;color:var(--mute);margin:12px 0 0}#ms:empty{display:none}
+#dp{margin-top:22px;max-width:64ch;overflow-wrap:anywhere}#dp h3{font-size:20px;margin:20px 0 8px}#dp p{margin:0 0 12px}#dp a{color:inherit}#dp li{margin-bottom:6px}
+#nt{width:100%;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:12px;padding:10px 14px;background:transparent;color:inherit;margin-top:6px}
+#nw{margin-top:22px;font-weight:600;font-size:14px;display:block}
+#se{margin:auto;width:min(480px,94vw);background:var(--paper);border-radius:18px;padding:24px}#se button{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}#se label{display:block;font-weight:600;margin:16px 0 6px}#se input{width:100%;min-height:46px;border:1.5px solid var(--mute);border-radius:10px;padding:8px 12px;background:transparent;color:inherit}#se .acts{margin-top:18px}
+#to{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#241414;color:#fff;padding:12px 20px;border-radius:14px;width:max-content;max-width:90vw;z-index:9}
+</style>
+<dialog id="rd" aria-labelledby="ti"><div id="rt"><p><span id="ti"></span><small id="su"></small></p><button id="bF" aria-pressed="false">Thích</button><button id="bX">Đóng</button></div>
+<canvas id="cv" role="img" aria-label="Tranh tương tác, chạm để đổi"></canvas>
+<div id="sl"><p id="st"></p><p id="cl"></p><div id="bd"></div><div class="acts" id="ac"></div><p id="ms" role="status"></p><div id="dp"></div><label id="nw" hidden>Ghi chú của mình<textarea id="nt" rows="3" maxlength="600" placeholder="Ngăn này dùng được vào việc gì?"></textarea></label></div></dialog>
+<dialog id="se" aria-label="Cài đặt"><h2>Cài đặt</h2><label for="sd">Ngày bắt đầu</label><input type="date" id="sd"><p class="sm" style="margin-top:6px">Bảy ngăn đầu mở sẵn, sau đó mỗi ngày mở thêm một ngăn.</p><div class="acts"><button id="bA"></button><button id="bM">Sao chép ngăn đã đọc</button><button id="bE">Đóng</button></div><p class="sm" id="sm" role="status" style="margin-top:12px"></p></dialog>
+<div id="to" role="status" hidden></div>
+<script src="noi.js"></script>
+<script src="scenes.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// id, tên, nền, chữ trên nền, màu nhấn, chữ trên màu nhấn
+const TP=[['vutru','Vũ trụ','#2a1460','#fff','#ffb84d','#2a1460'],['vatly','Vật lý đời thường','#ffcf33','#22180a','#2f3cc9','#fff'],['cothe','Cơ thể người','#ffb9b0','#4a0a1c','#c81f3b','#fff'],['sinhvat','Sinh vật lạ','#0d5fa8','#fff','#ff7f9f','#3a0616'],['suviet','Lịch sử Việt Nam','#7c1d12','#ffe9c4','#e9b04a','#3a1605'],['suthegioi','Lịch sử thế giới','#a5e3ea','#0a3a48','#d8342f','#fff'],['ngonngu','Ngôn ngữ','#7fd6bd','#0f3d3e','#0f3d3e','#fff'],['tamly','Tâm lý học','#ff9cc0','#3d0a35','#6a1b9a','#fff'],['tien','Tiền và tài chính','#1a9a70','#fff','#ffc93c','#3a2300'],['quangcao','Quảng cáo','#ff7a2f','#1b1b3a','#1b1b3a','#fff'],['kientruc','Kiến trúc','#c4e2fb','#1b2559','#1f4fd1','#fff'],['maytinh','Máy tính và AI','#10183f','#fff','#7df9d6','#0b2a2a'],['toan','Toán và trò chơi','#4c7dff','#fff','#ffd23f','#14225e'],['nghethuat','Nghệ thuật','#d9d3ea','#23121a','#c62a35','#fff'],['triethoc','Triết học','#4a1a24','#ffe7d0','#ffc46b','#3a1216']];
+const GAP=[1,3,7,16,35],P=n=>D[n-1],TO=n=>TP[P(n)[4]];
+let D=[],S={read:{},start:null,all:false},db=null,ai=null,F={k:'all'},cur=0,step=0,mode='read',Q=[],tap=0,px=200,py=200,raf=0,flip=false,okRes;
+const ready=new Promise(r=>okRes=r);let isReady=false;
+const day=(n=0,b)=>{const d=b?new Date(b+'T12:00'):new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const since=()=>S.start?Math.round((new Date(day()+'T12:00')-new Date(S.start+'T12:00'))/864e5):0;
+const opened=()=>S.all?300:Math.max(7,Math.min(300,7+since()));
+const vn=d=>new Date(d+'T12:00').toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const rd=n=>S.read[n],done=n=>!!rd(n)?.at,due=()=>Object.keys(S.read).map(Number).filter(n=>done(n)&&rd(n).due<=day()).sort((a,b)=>rd(a).due.localeCompare(rd(b).due)||a-b);
+const nrm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const toast=m=>{$('to').textContent=m;$('to').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('to').hidden=true,3600)};
+// lưu trữ: kho của trang, hoặc máy này nếu không có kho
+const KEY='tu300';let chain=Promise.resolve();
+const write=(path,data)=>{if(!db){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('Máy này không cho lưu, tiến độ sẽ mất khi đóng trang.')}return}
+  const v=JSON.parse(JSON.stringify(data));chain=chain.then(()=>db.doc(path).set(v)).catch(()=>toast('Chưa lưu được. Kiểm tra mạng rồi thử lại.'))};
+const put=async(n,p)=>{await ready;if(!S.start){S.start=day();write('state/main',{start:S.start,all:S.all})}S.read[n]={...(S.read[n]||{}),...p};write('read/'+n,S.read[n]);draw()};
+const putMain=async p=>{await ready;Object.assign(S,p);write('state/main',{start:S.start,all:S.all});draw()};
+const nextN=()=>{const o=opened();for(let i=1;i<=o;i++)if(!done(i))return i;return 0};
+
+function draw(){
+  if(!D.length)return;const o=opened(),R=Object.keys(S.read).map(Number).filter(done).sort((a,b)=>a-b),u=new Set(due()),nx=nextN(),hit=match(R);
+  $('bar').innerHTML=R.map(n=>`<i style="background:${TO(n)[2]}"></i>`).join('');
+  $('cnt').textContent=!isReady?'Đang mở tủ…':`Đã đọc ${R.length} trên 300. ${o-R.length>0?`${o-R.length} ngăn đang chờ bạn kéo ra.`:o<300?`Hết ngăn mở rồi, ngăn ${o+1} mở ngày mai.`:'Bạn đã đọc hết cả tủ.'}`;
+  $('bT').textContent=nx?`Kéo ngăn số ${nx}`:'Đọc lại một ngăn';$('bR').textContent=u.size?`Ôn tập (${u.size})`:'Ôn tập';
+  const on=F.k!=='all'||$('q').value.trim();
+  for(const b of document.querySelectorAll('.d')){const n=+b.dataset.n,r=done(n),t=TO(n);b.className='d '+(r?'r':n<=o?'n':'l')+(r&&u.has(n)?' u':'')+(on&&!hit.has(n)?' x':'');b.style.cssText=r?`background:${t[2]};color:${t[3]}`:'';b.setAttribute('aria-label',`Ngăn ${n}, ${r?P(n)[0]:n<=o?'chưa đọc':'chưa mở'}`)}
+  const cb=(k,l,st='')=>`<button data-k="${k}" aria-pressed="${F.k===k}"${st?` style="${st}"`:''}>${l}</button>`;
+  const foc=document.activeElement?.dataset?.k;
+  $('ch').innerHTML=cb('all','Tất cả')+cb('fav','Đã thích')+cb('due','Cần ôn')+TP.map((t,i)=>cb('t'+i,t[1],`background:${t[2]};color:${t[3]}`)).join('');if(foc)document.querySelector(`#ch [data-k="${foc}"]`)?.focus();
+  const L=[...hit].sort((a,b)=>b-a);
+  $('ls').innerHTML=L.slice(0,on?300:8).map(n=>`<button data-n="${n}" style="background:${TO(n)[2]};color:${TO(n)[3]}"><b>${n}</b>${E(P(n)[0])}</button>`).join('')||`<p>${R.length?'Chưa có ngăn đã đọc nào khớp.':'Ngăn bạn đọc xong sẽ nằm ở đây.'}</p>`;
+  document.querySelectorAll('#tg span').forEach((s,i)=>s.textContent=`Đã tìm thấy ${R.filter(n=>P(n)[4]===i).length} trên 20`);
+}
+function match(R){const w=nrm($('q').value).split(/\s+/).filter(Boolean),u=due();return new Set(R.filter(n=>(F.k==='all'||F.k==='fav'&&rd(n).fav||F.k==='due'&&u.includes(n)||F.k==='t'+P(n)[4])&&w.every(x=>nrm([...P(n).slice(0,4),TO(n)[1],rd(n).note||''].join(' ')).includes(x))))}
+// tranh
+const ctxOf=(cv,s)=>{const r=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(s*r)){cv.width=cv.height=Math.round(s*r)}const c=cv.getContext('2d');c.setTransform(cv.width/400,0,0,cv.width/400,0,0);c.clearRect(0,0,400,400);return c};
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const frame=ms=>{const cv=$('cv');if(!$('rd').open)return;const c=ctxOf(cv,cv.clientWidth||300);c.save();SCENES[TO(cur)[0]](c,still.matches?2:ms/1000,tap,px,py);c.restore();if(!still.matches)raf=requestAnimationFrame(frame)};
+const play=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)};
+$('cv').onpointermove=e=>{const r=e.currentTarget.getBoundingClientRect();px=(e.clientX-r.left)/r.width*400;py=(e.clientY-r.top)/r.height*400;if(still.matches)play()};
+$('cv').onclick=()=>{tap++;if(still.matches)play()};
+// đọc một ngăn
+function pull(n,m='read'){
+  if(n>opened()&&!done(n)){const d=day(n-7,S.start||day());return toast(`Ngăn ${n} mở vào ${vn(d)}. Muốn xem ngay, vào Cài đặt và mở khoá cả tủ.`)}
+  hush();cur=n;mode=m;tap=0;px=py=200;flip=m!=='rev'&&done(n);step=flip?2:0;const t=TO(n),x=$('rd');
+  x.style.cssText=`--bg:${t[2]};--fg:${t[3]};--ac:${t[4]};--ai:${t[5]}`;$('ti').textContent=`Ngăn ${n}`;$('su').textContent=t[1];$('ms').textContent='';
+  if(!x.open)x.showModal();x.scrollTop=0;$('sl').scrollTop=0;page();play();
+}
+function page(){
+  const p=P(cur),m=p[1].match(/^(.*?)\[(.+?)\](.*)$/s),r=rd(cur),fin=done(cur);
+  $('st').textContent=mode==='rev'?`Ôn tập, còn ${Q.length} ngăn`:p[0];
+  $('cl').innerHTML=E(m[1])+(flip?`<mark>${E(m[2])}</mark>`:`<button class="cz" id="cz">chạm để lật</button>`)+E(m[3]);
+  $('bd').innerHTML=(mode==='rev'?(flip?[p[2]]:[]):[p[2],p[3]].slice(0,step)).map(s=>`<p class="bt">${E(s)}</p>`).join('');
+  const b=(id,l,g)=>`<button id="${id}"${g?' class="go"':''}>${l}</button>`;
+  $('ac').innerHTML=mode==='rev'?(flip?b('aY','Nhớ rồi',1)+b('aN','Quên mất'):b('aK','Lật đáp án',1)):step<2?b('aK',flip?'Kể tiếp':'Lật đáp án',1)+b('aV','Nghe'):(fin?b('aC',nextN()?'Kéo ngăn tiếp':'Về tủ',1):b('aC','Cất vào tủ',1))+b('aV','Nghe')+(ai&&!r?.deep?b('aD','Kể sâu hơn'):'');
+  $('bF').textContent=r?.fav?'Đã thích':'Thích';$('bF').setAttribute('aria-pressed',!!r?.fav);$('bF').hidden=!fin;
+  $('nw').hidden=!fin||mode==='rev';if(document.activeElement!==$('nt'))$('nt').value=r?.note||'';deepShow(mode==='rev'?null:r?.deep);
+  const on=(i,f)=>{if($(i))$(i).onclick=f};
+  on('cz',()=>{flip=true;page()});on('aK',()=>{if(!flip)flip=true;else step++;page();$('ac').scrollIntoView({block:'nearest',behavior:'smooth'})});
+  on('aV',speak);on('aD',deep);
+  on('aC',async()=>{if(fin){const n=nextN();return n?pull(n):$('rd').close()}$('aC').disabled=true;await put(cur,{at:new Date().toISOString(),step:0,due:day(1)});toast(`Đã cất ngăn ${cur}. Ngày mai ôn lại một lần.`);page()});
+  const g=ok=>async()=>{const s=ok?Math.min((r.step||0)+1,GAP.length-1):0;$('aY').disabled=$('aN').disabled=true;await put(cur,{step:s,due:day(ok?GAP[s]:1)});Q.shift();Q.length?pull(Q[0],'rev'):($('rd').close(),toast('Ôn xong rồi.'))};on('aY',g(true));on('aN',g(false));
+}
+const paras=s=>String(s||'').split(/\n+/).map(x=>x.replace(/[*#_]/g,'').trim()).filter(Boolean).map(x=>`<p>${E(x)}</p>`).join('');
+const deepShow=d=>$('dp').innerHTML=d?`<h3>Kể sâu hơn</h3>${paras(d.vi)}${d.en?`<h3>In English</h3><div lang="en">${paras(d.en)}</div>`:''}${d.src?.length?`<h3>Nguồn</h3><ul>${d.src.filter(s=>/^https?:\/\//.test(s.url)).map(s=>`<li><a href="${E(s.url)}" target="_blank" rel="noopener">${E(s.title||s.url)}</a></li>`).join('')}</ul>`:'<p>Phần này chưa có nguồn web kèm theo.</p>'}`:'';
+async function deep(){
+  const n=cur,p=P(n),b=$('aD');b.disabled=true;$('ms').textContent='AI đang tìm nguồn và kể…';
+  try{const web=!!(await ai.limits?.())?.webSearch;
+    const r=await ai(`Kiểm tra và kể sâu hơn mẩu kiến thức sau cho người đọc Việt Nam tò mò, thông minh.\nMẩu: ${p[1].replace(/[\[\]]/g,'')} ${p[2]} ${p[3]}\n${web?'Tìm trên web để xác minh trước.':'Bạn không tra web được, hãy nói rõ điều gì chưa chắc.'}\nNếu mẩu có chỗ sai hoặc đang tranh cãi, nói ngay ở câu đầu. Viết văn xuôi, không tiêu đề, không gạch đầu dòng, không markdown. Phần 1: tiếng Việt, 180-250 từ, có một chi tiết ít người biết và một cách liên hệ với đời sống hoặc công việc marketing nếu hợp. Rồi một dòng chỉ có ---EN--- Phần 2: bản tiếng Anh trình độ B2, 100-140 từ. Không viết gì ngoài hai phần đó.`,web?{webSearch:true}:{});
+    const [vi,en]=r.text.split(/-{2,}\s*EN\s*-{2,}/);await put(n,{deep:{vi:vi.trim(),en:(en||'').trim(),src:(r.sources||[]).slice(0,6).map(s=>({url:s.url,title:s.title}))}});if(cur===n){$('ms').textContent='';page()}}
+  catch(e){if(cur===n){$('ms').textContent=e?.vi?e.vi:e?.code==='not_granted'?'Bạn chưa cho phép trang này dùng Claude.':e?.code==='rate_limited'?'Hết lượt hoặc Claude đang bận, thử lại sau.':'Claude chưa kể được, thử lại nhé.';b.disabled=false}}
+}
+const hush=()=>{try{speechSynthesis.cancel()}catch{}};
+function speak(){try{if(speechSynthesis.speaking)return hush();const v=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang)),u=new SpeechSynthesisUtterance([flip?P(cur)[1].replace(/[\[\]]/g,''):P(cur)[1].replace(/\[.+?\]/,'gì đó'),...[P(cur)[2],P(cur)[3]].slice(0,step)].join(' '));u.lang='vi-VN';if(v)u.voice=v;else $('ms').textContent='Nếu nghe không ra tiếng Việt, máy này chưa cài giọng Việt.';speechSynthesis.speak(u)}catch{$('ms').textContent='Máy này không đọc thành tiếng được.'}}
+$('bX').onclick=()=>$('rd').close();$('rd').onclose=()=>{hush();cancelAnimationFrame(raf);draw()};
+$('bF').onclick=async()=>{await put(cur,{fav:!rd(cur)?.fav});page()};
+$('nt').onchange=e=>put(cur,{note:e.target.value.slice(0,600)});
+$('bT').onclick=()=>pull(nextN()||1+Math.floor(Math.random()*300));
+$('bL').onclick=()=>pull(1+Math.floor(Math.random()*opened()));
+$('bR').onclick=()=>{Q=due();Q.length?pull(Q[0],'rev'):toast('Hôm nay chưa có ngăn nào cần ôn.')};
+$('q').oninput=draw;$('ch').onclick=e=>{const b=e.target.closest('[data-k]');if(b){F.k=b.dataset.k;draw()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)pull(+b.dataset.n)});
+const seL=()=>$('bA').textContent=S.all?'Khoá lại theo ngày':'Mở khoá cả tủ';
+$('bS').onclick=()=>{$('sd').value=S.start||day();seL();$('sm').textContent='';$('se').showModal()};$('bE').onclick=()=>$('se').close();
+$('sd').onchange=e=>{if(e.target.value)putMain({start:e.target.value})};
+$('bA').onclick=async()=>{await putMain({all:!S.all});seL();$('sm').textContent=S.all?'Cả 300 ngăn đã mở.':'Đã khoá lại. Ngăn đã đọc vẫn giữ nguyên.'};
+$('bM').onclick=()=>{const t=Object.keys(S.read).map(Number).filter(done).map(n=>{const p=P(n),r=rd(n);return `## ${n}. ${p[0]} (${TO(n)[1]})\n${p[1].replace(/\[(.+?)\]/,'**$1**')} ${p[2]} ${p[3]}${r.deep?'\n\n'+r.deep.vi:''}${r.note?'\n\nGhi chú: '+r.note:''}`}).join('\n\n');navigator.clipboard.writeText(t).then(()=>$('sm').textContent='Đã sao chép dạng Markdown.').catch(()=>$('sm').textContent='Trình duyệt không cho sao chép.')};
+// dựng khung
+const boot=async()=>{
+  D=await(await fetch('ngan.json')).json();
+  $('tiers').innerHTML=Array.from({length:10},(_,i)=>`<div class="tier"><p>Ngăn ${i*30+1} đến ${i*30+30}</p><div>${Array.from({length:30},(_,j)=>`<button class="d l" data-n="${i*30+j+1}">${i*30+j+1}</button>`).join('')}</div></div>`).join('');
+  $('tg').innerHTML=TP.map((t,i)=>`<button data-t="${i}" style="background:${t[2]};color:${t[3]}"><canvas></canvas><h3>${t[1]}</h3><span></span></button>`).join('');
+  $('tg').onclick=e=>{const b=e.target.closest('[data-t]');if(b){F.k='t'+b.dataset.t;$('q').value='';draw();$('fd').scrollIntoView({behavior:'smooth'})}};
+  const pic=()=>document.querySelectorAll('#tg canvas').forEach((v,i)=>{const c=ctxOf(v,Math.max(160,v.clientWidth));c.save();SCENES[TP[i][0]](c,2.2,i==10?0:1,240,210);c.restore()});pic();document.fonts?.ready.then(pic);
+  draw();const h=window.claude?.hot;h?.snapshot?.(()=>({cur,step,flip,mode,Q,on:$('rd').open,q:$('q').value,note:$('nt').value}));
+  const back=async d=>{if(!d)return;$('q').value=d.q||'';await ready;if(d.on&&d.cur){Q=d.Q||[];pull(d.cur,d.mode);step=d.step;flip=d.flip;page();if(d.note)$('nt').value=d.note}draw()};h?.ready?h.ready(back):back(h?.data);
+};
+const local=()=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}};
+const fin=()=>{if(isReady)return;isReady=true;okRes();draw();const n=nextN();if(n>30&&innerWidth<1000){const t=document.querySelectorAll('.tier')[Math.floor((n-1)/30)];$('tiers').scrollLeft=t.offsetLeft-16}};
+const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const slow=setTimeout(()=>{if(!isReady)$('cnt').textContent='Mạng chậm, chưa lấy được tiến độ của bạn. Nếu chờ lâu, mở lại trang.'},10000);
+boot().then(()=>use('db')).then(x=>{
+  if(!x){local();clearTimeout(slow);fin();if(window.claude)toast('Tiến độ chỉ lưu trên máy này vì chưa mở được kho.');return}
+  db=x;let a=0,b=0;const go=()=>{if(a&&b){clearTimeout(slow);fin();draw()}},bad=()=>{if(!isReady)$('cnt').textContent='Chưa đọc được tiến độ. Mở lại trang để thử lại.'};
+  x.collection('read').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;const r={};s.docs.forEach(d=>r[d.id]=d.data());S.read=r;a=1;go()},bad);
+  x.doc('state/main').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;if(s.exists){const d=s.data();S.start=d.start||null;S.all=!!d.all}b=1;go()},bad);
+}).catch(()=>$('cnt').textContent='Chưa tải được nội dung tủ. Mở lại trang để thử lại.');
+use('sample').then(x=>{ai=x;if($('rd').open)page()});
+}
+</script></body></html>
