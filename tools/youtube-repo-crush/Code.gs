@@ -6,6 +6,7 @@
  *
  * Cài: 1) chia sẻ Google Sheet của agent cho tài khoản này (quyền sửa)  2) điền SHEET_ID  3) chạy batDau() một lần và cấp quyền.
  * TikTok: Cài đặt dự án → Thuộc tính tập lệnh → thêm BUFFER_KEY (khoá tạo ở publish.buffer.com/settings/api), rồi chạy noiTikTok().
+ * Kênh "Chuyện Nhỏ Mỗi Ngày" (page_key CC) chỉ có TikTok, cùng nằm trong tài khoản Buffer đó: chạy noiCoChu() một lần sau khi nối kênh trong Buffer.
  * Chưa có khoá thì phần TikTok tự nghỉ, YouTube vẫn chạy. Không bao giờ ghi khoá vào mã nguồn hay vào bảng.
  */
 const SHEET_ID = '';
@@ -29,7 +30,7 @@ function chay() {
   if (!khoa.tryLock(1000)) return;
   try {
     baiToiGio_(bang_()).slice(0, TOI_DA_MOI_LUOT).forEach(dangMot_);
-    if (khoaBuffer_()) tiktok_();
+    if (khoaBuffer_()) KENH_TT.forEach(k => { try { tiktok_(k); } catch (e) { Logger.log('TikTok ' + k.page + ': ' + (e.message || e)); } });   // kênh này lỗi không chặn kênh kia
   } finally { khoa.releaseLock(); }
 }
 
@@ -109,8 +110,13 @@ function loi_(r) { try { const e = JSON.parse(r.getContentText()).error; return 
 
 /* ============================ TIKTOK (qua Buffer) ============================ */
 
-const TIKTOK_TEN = 'repocrush';
-const TIKTOK_TU = '2026-12-23';   // bài trước ngày này không tự đẩy lên TikTok
+// ten: tên kênh trong Buffer. khac: nhận kênh TikTok còn lại, không trùng tên các kênh trên (dùng khi @ có thể đổi).
+// chiTikTok: không có YouTube, nên đăng TikTok xong thì tự chuyển thẻ sang Đã đăng. tu: bài trước ngày này không tự đăng.
+const KENH_TT = [
+  { page: 'RC', ten: 'repocrush', nho: 'BUFFER_KENH', tu: '2026-12-23' },
+  { page: 'CC', khac: true, nho: 'BUFFER_KENH_CC', tu: '2026-12-27', chiTikTok: true },
+];
+const cauHinh_ = page => KENH_TT.find(k => k.page === page);
 const COT_TT = 'tiktok';          // '' chờ · 'Đang gửi' · 'buffer:<id>' chờ TikTok xử lý · link hoặc 'Đã đăng' · 'Lỗi: …'
 
 const khoaBuffer_ = () => PropertiesService.getScriptProperties().getProperty('BUFFER_KEY');
@@ -118,10 +124,18 @@ const khoaBuffer_ = () => PropertiesService.getScriptProperties().getProperty('B
 /** Chạy tay một lần sau khi dán BUFFER_KEY: chỉ kiểm tra, không đăng gì. */
 function noiTikTok() {
   if (!khoaBuffer_()) throw new Error('Chưa có BUFFER_KEY trong Thuộc tính tập lệnh');
-  PropertiesService.getScriptProperties().deleteProperty('BUFFER_KENH');
-  const k = kenhTikTok_();
+  noi_(cauHinh_('RC'));
+}
+/** Chạy tay một lần sau khi nối TikTok "Chuyện Nhỏ Mỗi Ngày" trong Buffer: chỉ kiểm tra, không đăng gì. */
+function noiCoChu() {
+  if (!khoaBuffer_()) throw new Error('Chưa có BUFFER_KEY trong Thuộc tính tập lệnh');
+  noi_(cauHinh_('CC'));
+}
+function noi_(h) {
+  PropertiesService.getScriptProperties().deleteProperty(h.nho);
+  const k = kenhTikTok_(h);
   cotTikTok_(bang_());
-  Logger.log('Xong. TikTok @' + k.ten + ' đã nối, video đã duyệt từ ngày ' + TIKTOK_TU + ' sẽ tự lên.');
+  Logger.log('Xong. TikTok @' + k.ten + ' đã nối, video đã duyệt từ ngày ' + h.tu + ' sẽ tự lên.');
 }
 
 function buffer_(query, variables) {
@@ -135,19 +149,22 @@ function buffer_(query, variables) {
   return j.data;
 }
 
-function kenhTikTok_() {
-  const props = PropertiesService.getScriptProperties(), nho = props.getProperty('BUFFER_KENH');
+function kenhTikTok_(h) {
+  const props = PropertiesService.getScriptProperties(), nho = props.getProperty(h.nho);
   if (nho) return JSON.parse(nho);
   for (const o of buffer_('query { account { organizations { id } } }').account.organizations) {
     const ds = buffer_('query($i: ChannelsInput!) { channels(input: $i) { id name service isDisconnected } }', { i: { organizationId: o.id } }).channels;
-    const k = ds.find(c => c.service === 'tiktok' && c.name.toLowerCase().replace(/^@/, '') === TIKTOK_TEN);
+    const ten = c => c.name.toLowerCase().replace(/^@/, ''), tt = ds.filter(c => c.service === 'tiktok');
+    const hop = h.khac ? tt.filter(c => !KENH_TT.some(x => x.ten === ten(c))) : tt.filter(c => ten(c) === h.ten);
+    if (hop.length > 1) throw new Error('Buffer có nhiều kênh TikTok lạ: ' + hop.map(ten).join(', ') + '. Ghi rõ ten cho kênh ' + h.page);
+    const k = hop[0];
     if (!k) continue;
     if (k.isDisconnected) throw new Error('Buffer đã mất kết nối với TikTok, hãy nối lại trong Buffer');
     const v = { org: o.id, id: k.id, ten: k.name };
-    props.setProperty('BUFFER_KENH', JSON.stringify(v));
+    props.setProperty(h.nho, JSON.stringify(v));
     return v;
   }
-  throw new Error('Buffer chưa nối TikTok @' + TIKTOK_TEN);
+  throw new Error('Buffer chưa nối TikTok ' + (h.ten ? '@' + h.ten : 'cho ' + h.page));
 }
 
 /** Bảng cũ chưa có cột tiktok thì thêm tiêu đề ở cuối. */
@@ -167,8 +184,8 @@ function ghiTT_(id, tu, den) {
   return x;
 }
 
-function tiktok_() {
-  const b = cotTikTok_(bang_()), ds = b.dong.filter(x => x.page_key === PAGE_KEY && x.video_id && x.ngay >= TIKTOK_TU);
+function tiktok_(h) {
+  const b = cotTikTok_(bang_()), ds = b.dong.filter(x => x.page_key === h.page && x.video_id && x.ngay >= h.tu);
   ds.filter(x => /^buffer:/.test(x[COT_TT])).slice(0, 3).forEach(xemTikTok_);
   // YouTube lỗi không chặn TikTok, vì bài đó đã được duyệt.
   const cho = ds.filter(x => !x[COT_TT] && toiGio_(x) && (['Đã duyệt', 'Đang đăng', 'Đã đăng'].includes(x.trang_thai) || (x.trang_thai === 'Lỗi' && /^YouTube:/.test(x.loi))));
@@ -176,11 +193,12 @@ function tiktok_() {
 }
 
 function guiTikTok_(b0) {
+  const h = cauHinh_(b0.page_key);
   const b = ghiTT_(b0.id, '', 'Đang gửi'); if (!b) return;
   const props = PropertiesService.getScriptProperties(), dem = 'ttlan_' + b.id;
   let daGui = false;
   try {
-    const k = kenhTikTok_(), asset = taiBuffer_(b, k);
+    const k = kenhTikTok_(h), asset = taiBuffer_(b, k);
     const i = {
       channelId: k.id, schedulingType: 'automatic', mode: 'shareNow', text: chuTikTok_(b.noi_dung),
       assets: [{ video: { id: asset, metadata: { thumbnailOffset: 1200 } } }], metadata: { tiktok: { isAiGenerated: true } },
@@ -196,12 +214,14 @@ function guiTikTok_(b0) {
     }
     if (!r.post) throw new Error(r.message || r.__typename);
     ghiTT_(b.id, 'Đang gửi', 'buffer:' + r.post.id);
+    if (h.chiTikTok) ghi_(b.id, 'Đã duyệt', { trang_thai: 'Đang đăng' });
     props.deleteProperty(dem);
   } catch (e) {
     const n = Number(props.getProperty(dem) || 0) + 1, loi = String(e.message || e).slice(0, 200);
     props.setProperty(dem, String(n));
     // Mất mạng đúng lúc bấm đăng thì không biết bài đã lên chưa: dừng để khỏi đăng trùng. Lỗi trước đó thì tự thử lại tối đa 3 lần.
     ghiTT_(b.id, 'Đang gửi', daGui ? 'Lỗi: ' + loi + ' (xem TikTok trước khi gửi lại)' : n < 3 ? '' : 'Lỗi: ' + loi);
+    if (h.chiTikTok && (daGui || n >= 3)) ghi_(b.id, 'Đã duyệt', { trang_thai: 'Lỗi', loi: 'TikTok: ' + loi });
     Logger.log('TikTok ' + b.id + ' lần ' + n + ': ' + loi);
   }
 }
@@ -212,7 +232,7 @@ function taiBuffer_(b, k) {
     method: 'post', contentType: 'application/offset+octet-stream', payload: bytes, muteHttpExceptions: true,
     headers: {
       Authorization: 'Bearer ' + khoaBuffer_(), 'Tus-Resumable': '1.0.0', 'Upload-Length': String(bytes.length),
-      'Upload-Metadata': 'filename ' + ma('repo-crush-' + b.id + '.mp4') + ',organizationId ' + ma(k.org),
+      'Upload-Metadata': 'filename ' + ma(b.page_key.toLowerCase() + '-' + b.id + '.mp4') + ',organizationId ' + ma(k.org),
     },
   });
   let j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) { }
@@ -223,8 +243,15 @@ function taiBuffer_(b, k) {
 function xemTikTok_(b) {
   try {
     const p = buffer_('query($i: PostInput!) { post(input: $i) { status externalLink error { message } } }', { i: { id: b[COT_TT].slice(7) } }).post;
-    if (p.status === 'sent') ghiTT_(b.id, b[COT_TT], p.externalLink || 'Đã đăng');
-    else if (p.status === 'error') ghiTT_(b.id, b[COT_TT], 'Lỗi: ' + ((p.error && p.error.message) || 'TikTok từ chối').slice(0, 200));
+    const rieng = (cauHinh_(b.page_key) || {}).chiTikTok;
+    if (p.status === 'sent') {
+      ghiTT_(b.id, b[COT_TT], p.externalLink || 'Đã đăng');
+      if (rieng) ghi_(b.id, 'Đang đăng', { trang_thai: 'Đã đăng', fb_post_id: 'yt:' + b[COT_TT], fb_link: p.externalLink || '', loi: '' });
+    } else if (p.status === 'error') {
+      const loi = 'Lỗi: ' + ((p.error && p.error.message) || 'TikTok từ chối').slice(0, 200);
+      ghiTT_(b.id, b[COT_TT], loi);
+      if (rieng) ghi_(b.id, 'Đang đăng', { trang_thai: 'Lỗi', loi: 'TikTok: ' + loi.slice(5) });
+    }
   } catch (e) { Logger.log('Xem trạng thái TikTok ' + b.id + ': ' + e.message); }
 }
 
