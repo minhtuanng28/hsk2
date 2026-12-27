@@ -48,7 +48,7 @@ svg.g{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 
 /* ---- thanh trên cùng ---- */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(10px + var(--st)) calc(max(0px,(100% - 1880px)/2) + clamp(12px,2vw,28px) + var(--sr)) 10px calc(max(0px,(100% - 1880px)/2) + clamp(12px,2vw,28px) + var(--sl));background:linear-gradient(var(--bg) 78%,transparent)}
-.logo{display:flex;align-items:center;gap:10px;font:600 18px/1 var(--fd);letter-spacing:-.015em;white-space:nowrap;position:relative;flex:1}.logo img{width:40px;height:46px;margin-top:-5px;transition:transform .4s var(--sp-nay)}.tt0{width:8px;height:8px;border-radius:50%;background:transparent;margin-left:-3px}.tt0.off,.tt0.full{background:var(--warn)}.tt0.out{background:var(--off)}
+.logo{display:flex;align-items:center;gap:10px;font:600 18px/1 var(--fd);letter-spacing:-.015em;white-space:nowrap;position:relative;flex:1}.logo img{width:40px;height:46px;margin-top:-5px;transition:transform .4s var(--sp-nay)}.tt0{width:8px;height:8px;border-radius:50%;background:transparent;margin-left:-3px}.tt0.off,.tt0.full,.tt0.cam{background:var(--warn)}.tt0.out{background:var(--off)}
 @media(hover:hover){.logo:hover img{transform:rotate(-6deg) scale(1.06)}}
 .nav{position:relative;background:var(--card);border-radius:999px;padding:4px;box-shadow:var(--sh);flex:none}.pill-items{display:flex;gap:2px}.nav a{padding:8px 17px;border-radius:999px;font-weight:600;font-size:14px;color:var(--mute);display:flex;gap:7px;align-items:center;white-space:nowrap}.nav a svg{font-size:18px}.pill-on{position:absolute;inset:0;padding:4px;display:flex;gap:2px;background:var(--blue);border-radius:999px;pointer-events:none;clip-path:inset(0 100% 0 0)}.pill-on a{color:#fff}
 @media(hover:hover){.pill-items a:hover{color:var(--ink)}}
@@ -200,6 +200,7 @@ dialog{border:0;color:var(--ink);background:var(--card);box-shadow:var(--sh2);pa
 #ban.vao :is(.lop,.nuoc i,.nc i::before){animation:none!important}#ban.vao .lat{transform-style:flat}#ban.vao .mt2{display:none}#ban.vao .scr{overflow:hidden}
 /* không ai chạm máy một lúc thì các chuyển động nền tạm nghỉ cho đỡ tốn pin */
 .nghi #ban *,.nghi #ban *::before,.nghi .qt *::after,.dang-keo-the #ban .ci,.dang-keo-the .lop,.dang-keo-the .nuoc i{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.lop,.nuoc i{animation:none!important}}
+/* máy đang tắt hiệu ứng và người dùng chưa bật riêng cho app */
+[data-yen] :is(*,*::before,*::after){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}[data-yen] :is(.lop,.nuoc i){animation:none!important}
 @media(forced-colors:active){.ck,.ch,.btn,.ib,.seg button{border:1px solid ButtonText}}
 @media print{body{background:#fff;color:#000}.top,.nl,.pt,.cv,.tay,.themd,#toast,#thanhsua,.lk{display:none!important}.nt{display:block}.pp{box-shadow:none;min-height:0}.pi{max-width:none;padding:0}main{padding:0}}

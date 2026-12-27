@@ -4,11 +4,13 @@
 import { $, morph, clamp, store } from './util.js';
 
 const RM = matchMedia('(prefers-reduced-motion:reduce)');
-export const motion = { mode: store.get('ban-cd', 'day') };           // 'day' đầy đủ · 'nhe' nhẹ
-export const still = () => RM.matches;                                // người dùng tắt chuyển động trong hệ điều hành
-export const calm = () => RM.matches || motion.mode === 'nhe';
-export const setMotion = m => { motion.mode = m; store.set('ban-cd', m); document.documentElement.toggleAttribute('data-nhe', calm()); };
-document.documentElement.toggleAttribute('data-nhe', calm());
+export const motion = { mode: store.get('ban-cd', '') };              // '' theo máy · 'day' đầy đủ · 'nhe' nhẹ
+export const mayTat = () => RM.matches;                               // Windows, macOS hay iOS đang tắt hiệu ứng
+export const still = () => RM.matches && !motion.mode;                // máy tắt mà người dùng chưa chọn riêng cho app
+export const calm = () => still() || motion.mode === 'nhe';
+const dat = () => { const r = document.documentElement; r.toggleAttribute('data-nhe', calm()); r.toggleAttribute('data-yen', still()); };
+export const setMotion = m => { motion.mode = m; store.set('ban-cd', m); dat(); };
+RM.addEventListener?.('change', dat); dat();
 
 /* ---- đường cong lò xo cho CSS và Web Animations ---- */
 const hasLinear = (() => { try { return CSS.supports('transition-timing-function', 'linear(0,1)'); } catch { return false; } })();
