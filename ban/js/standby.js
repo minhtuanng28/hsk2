@@ -11,7 +11,7 @@ import { anim, SP } from './motion.js';
 let e = $('#cho'), khoa = null, s = null, an = 0;
 export const dangCho = () => !e.hidden;
 export async function cho(v) {
-  if (!v) { khoa?.release?.().catch?.(() => { }); khoa = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); if (!e.hidden) { const a = anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out' }); a ? (a.onfinish = () => { e.hidden = true; }) : (e.hidden = true); } document.documentElement.classList.remove('dang-cho'); return; }
+  if (!v) { khoa?.release?.().catch?.(() => { }); khoa = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); if (!e.hidden) { const a = anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out' }); const het = () => { e.hidden = true; A.doRong?.(); }; a ? (a.onfinish = het) : het(); } document.documentElement.classList.remove('dang-cho'); return; }
   e.hidden = false; document.documentElement.classList.add('dang-cho'); if (!s) { e.innerHTML = '<div class="cho-c"></div><div class="cho-n"></div>'; s = new Sky($('.cho-c', e), innerWidth > innerHeight ? '-330 -127 920 517' : '-10 -330 460 720'); } veCho(); anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); $('.cho-x', e)?.focus({ preventScroll: true });
   try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch { } try { khoa = await navigator.wakeLock?.request('screen'); } catch { }
 }
@@ -33,6 +33,7 @@ export async function pip() {
   d.addEventListener('submit', v => { v.preventDefault(); const i = v.target.querySelector('input'), t = i.value.trim(); if (t) { import('./tasks.js').then(m => { m.add(t); vePip(); }); i.value = ''; } });
   W.addEventListener('pagehide', () => { W = null; });
 }
+export const coPip = () => !!W && !W.closed;
 export function vePip() {
   if (!W || W.closed) return; const e = W.document.getElementById('noi'), L = nay(), m = L.filter(t => t.st !== 2); if (!e) return; const t = m.slice(0, 7).map(x => row(x, true)).join('');
   morph(e, `<div class="noi-d"><b data-ng>${hm()}</b><button class="go ${F.F.end ? 'on' : ''}" data-a="foc" aria-label="${V('Tập trung', 'Focus')}">${g(F.F.end ? 'pause' : 'play')}</button><span data-tt2>${F.ms(F.con())}</span></div><ul class="tk">${t || `<li class="em">${V('Hôm nay không còn việc nào.', 'Nothing left today.')}</li>`}</ul>${oThem(V('Thêm việc', 'Add a task'), 'qn')}`);

@@ -63,7 +63,9 @@ export function ve() {
   bo = boThe(); khung(); sapXep(!daVao); for (const k in E) noiDung(k); G.classList.toggle('sua', sua); if (sua) $$('.c', G).forEach(nutSua);
 }
 export const veThe = k => E[k] && noiDung(k);
-let cw = 0; new ResizeObserver(() => { if (G.clientWidth && Math.abs(G.clientWidth - cw) > .5 && A.view === 'ban' && daVao) { const doi = cw && Math.abs(G.clientWidth - cw) < 400; cw = G.clientWidth; khung(); nho.s = ''; sapXep(!doi); for (const k in E) noiDung(k); } else cw = G.clientWidth; }).observe(G);
+let cw = 0; A.doRong = () => { if (G.clientWidth && Math.abs(G.clientWidth - cw) > .5 && A.view === 'ban' && daVao) { const doi = cw && Math.abs(G.clientWidth - cw) < 400; cw = G.clientWidth; khung(); nho.s = ''; sapXep(!doi); for (const k in E) noiDung(k); } else cw = G.clientWidth; };
+// màn hình chờ đang che thì khoan xếp lại; đóng màn hình chờ mới đo
+new ResizeObserver(() => { if ($('#cho').hidden) A.doRong(); }).observe(G);
 
 /* ---- lần đầu mở ---- */
 export function vaoMan(dai) {
