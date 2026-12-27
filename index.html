@@ -891,7 +891,7 @@ function mergeState(a, b){
   if (a.sto || b.sto) o.sto = Object.assign({}, a.sto||{}, b.sto||{});
   /* Thị trấn Hán ngữ: sao, chuyện đã nghe, đồ đã mua và độ thân lấy mức cao nhất; xu, nhà, bộ đồ theo máy dùng gần nhất */
   if (a.tg || b.tg){ const x = a.tg||{}, y = b.tg||{}, W = (y.u||0) > (x.u||0) ? y : x, V = W === y ? x : y, top = k => { const m = Object.assign({}, V[k]||{}); for (const [i,n] of Object.entries(W[k]||{})) m[i] = Math.max(+m[i]||0, +n||0); return m; };
-    o.tg = Object.assign({}, V, W, {nho: Object.assign({}, V.nho||{}, W.nho||{}), q: Math.max(x.q||0, y.q||0), nb: Math.max(x.nb||0, y.nb||0), tem: Math.max(x.tem||0, y.tem||0)}); for (const k of ['stars','found','own','bk','tim','ke','td','ct']) o.tg[k] = top(k); }
+    o.tg = Object.assign({}, V, W, {nho: Object.assign({}, V.nho||{}, W.nho||{}), q: Math.max(x.q||0, y.q||0), qx: Math.max(x.qx||0, y.qx||0), nb: Math.max(x.nb||0, y.nb||0), tem: Math.max(x.tem||0, y.tem||0)}); for (const k of ['stars','found','own','bk','tim','ke','td','ct']) o.tg[k] = top(k); }
   if (a.mt || b.mt){ o.mt = Object.assign({}, (nb?a:b).mt||{}, N.mt||{}); o.mt.best = Math.max((a.mt||{}).best||0, (b.mt||{}).best||0); }
   o.planDays = Math.max(a.planDays||0, b.planDays||0); o.perfect = a.perfect || b.perfect; o.onb = a.onb || b.onb;
   o.updated = Math.max(a.updated||0, b.updated||0);

@@ -57,12 +57,13 @@ function hair(H, k, c){
   if (k === 'bui') { H.r(.3, .26, .28, c, 0, 1.38, -.05, {r: .12}).r(.36, .06, .34, '#d8352a', 0, 1.27, -.05, {r: .03}).r(.62, .1, .1, c, 0, 1.15, .27, {r: .04}); }
 }
 /* ---------- mũ, phụ kiện đầu ---------- */
-export const HATS = {khong: ['Không mũ', 0], nonla: ['Nón lá', 25], noel: ['Mũ Noel', 30], luoitrai: ['Mũ lưỡi trai', 20], noi: ['Mũ nồi', 20], hoa: ['Hoa cài', 15], tainghe: ['Tai nghe', 35], daubep: ['Mũ đầu bếp', 30], vuongmien: ['Vương miện', 100]};
+export const HATS = {khong: ['Không mũ', 0], nonla: ['Nón lá', 25], noel: ['Mũ Noel', 30], luoitrai: ['Mũ lưỡi trai', 20], noi: ['Mũ nồi', 20], hoa: ['Hoa cài', 15], tainghe: ['Tai nghe', 35], daubep: ['Mũ đầu bếp', 30], vuongmien: ['Vương miện', 100], mulong: ['Mũ lông', 30]};
 function hat(H, k, c = '#e8553a'){
   if (k === 'nonla') H.g('cone', 1.24, .42, 1.24, '#ead9a8', 0, 1.42, 0).g('cone', .5, .17, .5, '#f6ebc6', 0, 1.56, 0).r(.03, .5, .03, '#c4473a', .3, .92, .12, {r: .01, rz: .12}).r(.03, .5, .03, '#c4473a', -.3, .92, .12, {r: .01, rz: -.12});
   if (k === 'noel') H.r(.76, .13, .66, '#ffffff', 0, 1.22, 0, {r: .06}).r(.62, .22, .52, '#d62f35', 0, 1.36, 0, {r: .1}).r(.4, .2, .34, '#d62f35', .08, 1.52, -.02, {r: .08, rz: -.35}).r(.24, .16, .22, '#c4272d', .26, 1.58, -.02, {r: .07, rz: -.9}).r(.16, .16, .16, '#ffffff', .4, 1.5, -.02, {r: .08});
   if (k === 'luoitrai') H.r(.72, .2, .62, c, 0, 1.27, -.01, {r: .09}).r(.5, .06, .3, shade(c, -.08), 0, 1.2, .4, {r: .03, rx: .12}).r(.1, .06, .1, '#ffffff', 0, 1.39, 0, {r: .03});
   if (k === 'noi') H.r(.82, .14, .7, c, .05, 1.31, 0, {r: .07, rz: -.12}).r(.06, .1, .06, c, .06, 1.42, 0, {r: .02});
+  if (k === 'mulong'){ const f = '#e9dcc4'; H.r(.74, .26, .64, c, 0, 1.3, -.01, {r: .1}).r(.7, .2, .12, f, 0, 1.24, .3, {r: .05}); for (const s of [-1, 1]) H.r(.14, .42, .32, c, s * .37, 1.0, -.02, {r: .06}).r(.1, .34, .26, f, s * .345, .99, .05, {r: .04}); }
   if (k === 'hoa') { for (let i = 0; i < 5; i++){ const a = i / 5 * 6.28; H.r(.11, .11, .06, '#ff8fb0', .29 + Math.cos(a) * .09, 1.22 + Math.sin(a) * .09, .27, {r: .03}); } H.r(.09, .09, .08, '#ffd84a', .29, 1.22, .29, {r: .03}); }
   if (k === 'tainghe') { H.r(.78, .07, .12, '#2c3140', 0, 1.31, 0, {r: .03}); for (const s of [-1, 1]) H.r(.07, .34, .12, '#2c3140', s * .37, 1.17, 0, {r: .03}).r(.13, .24, .26, '#f4622a', s * .39, 1.0, 0, {r: .06}); }
   if (k === 'daubep') H.r(.66, .22, .58, '#ffffff', 0, 1.3, 0, {r: .05}).r(.82, .3, .72, '#ffffff', 0, 1.52, 0, {r: .14}).r(.4, .2, .36, '#f4f1ea', .06, 1.66, .04, {r: .1});
@@ -76,7 +77,7 @@ function hat(H, k, c = '#e8553a'){
 /* ---------- trang phục ---------- */
 export const OUTFITS = {
   ninja: ['Ninja', 0, '#ea4f3d'], hoodie: ['Áo hoodie', 0, '#3f8fd6'], vay: ['Váy xòe', 0, '#ff8fae'], aodai: ['Áo dài', 50, '#fdfaf3'], hanphuc: ['Hán phục', 60, '#5aa7a0'],
-  vest: ['Vest công sở', 40, '#2b3350'], bongda: ['Áo bóng đá', 30, '#d8352a'], daubep: ['Đầu bếp', 40, '#ffffff'], gautruc: ['Gấu trúc', 90, '#ffffff'], phihanh: ['Phi hành gia', 120, '#eef1f6']
+  vest: ['Vest công sở', 40, '#2b3350'], bongda: ['Áo bóng đá', 30, '#d8352a'], daubep: ['Đầu bếp', 40, '#ffffff'], gautruc: ['Gấu trúc', 90, '#ffffff'], phihanh: ['Phi hành gia', 120, '#eef1f6'], aobong: ['Áo bông', 50, '#c8452f']
 };
 const SK = '#f7d3bd';
 function outfit(P, o){
@@ -101,6 +102,7 @@ function outfit(P, o){
     case 'dongphuc': tee(c, .56, .4); B.r(.57, .06, .41, '#1a2030', 0, .4, 0, {r: .02}).r(.09, .07, .03, '#f2c23c', 0, .4, .21, {r: .01}).r(.1, .08, .03, '#f2c23c', -.14, .62, .2, {r: .02}); if (o.scarf) B.r(.36, .1, .4, o.scarf, 0, .72, .02, {r: .04}).r(.12, .2, .05, o.scarf, .1, .62, .2, {r: .03, rz: .25}); else B.r(.07, .24, .03, '#1a2030', 0, .6, .2, {r: .02}); if (o.vest) B.r(.6, .3, .44, o.vest, 0, .56, 0, {r: .08}).r(.61, .05, .45, '#f4f6fa', 0, .5, 0, {r: .02}).r(.61, .05, .45, '#f4f6fa', 0, .6, 0, {r: .02}); arms(c); legs(o.pants || '#1f2a44', '#14161d'); break;
     case 'taiji': tee('#fbf8f0', .58, .42); B.r(.62, .24, .46, '#fbf8f0', 0, .36, 0, {r: .06}).r(.24, .07, .32, '#fbf8f0', 0, .73, .02, {r: .03}); for (let i = 0; i < 4; i++) B.r(.16, .025, .03, '#3a4256', 0, .66 - i * .1, .215, {r: .01}); arms('#fbf8f0', skin, .18); legs('#fbf8f0', '#2a2d36'); break;
     case 'canhat': tee(c); B.r(.2, .42, .04, o.top || '#ffffff', 0, .52, .19, {r: .02}); arms(c); legs(o.pants || '#5b6478', o.shoe || '#8a5a3c'); break;
+    case 'aobong': { const f = '#f1e6d2', k = o.scarf || '#e8b23a'; B.r(.66, .24, .5, c, 0, .62, 0, {r: .11}).r(.68, .24, .52, c, 0, .42, 0, {r: .11}).r(.7, .09, .54, f, 0, .3, 0, {r: .04}).r(.02, .36, .03, d, 0, .5, .26, {r: .01}); for (let i = 0; i < 3; i++) B.r(.06, .05, .04, '#5a3a24', .07, .62 - i * .11, .26, {r: .02}); B.r(.56, .13, .46, k, 0, .74, .02, {r: .06}).r(.14, .3, .07, k, -.13, .58, .27, {r: .03, rz: -.08}); for (const A of [al, ar]) A.r(.19, .28, .21, c, 0, -.1, 0, {r: .08}).r(.2, .06, .22, f, 0, -.23, 0, {r: .03}).r(.15, .13, .16, o.glove || '#3a4a6b', 0, -.31, .01, {r: .06}); legs(o.pants || '#3a4256', o.shoe || '#6b4630'); } break;
     default: /* hoodie */ tee(c, .58, .42); B.r(.6, .1, .44, d, 0, .34, 0, {r: .04}).r(.34, .14, .05, d, 0, .43, .2, {r: .04}).r(.5, .14, .3, d, 0, .72, -.08, {r: .06}).r(.025, .14, .03, '#ffffff', -.07, .64, .21, {r: .01}).r(.025, .14, .03, '#ffffff', .07, .64, .21, {r: .01}); arms(c); legs(o.pants || '#3a4a6b', o.shoe || '#ffffff');
   }
 }
@@ -208,6 +210,15 @@ export const LOOKS = {
   cha: {fit: 'taiji', hair: 'ngan', hc: '#5a5a62', mus: '#5a5a62', hat: 'noi', hatc: '#3a4256', skin: '#eec3a2'},
   chuan: {fit: 'canhat', oc: '#3f7f9a', top: '#f4efe2', pants: '#4a4038', hair: 'ngan', hc: '#2a2624', hat: 'nonla', mus: '#2a2624', skin: '#dfae88', size: 1.32},
   dao: {fem: 1, fit: 'hoodie', oc: '#f2a02e', pants: '#3a4a6b', hair: 'duoi', hc: '#2a1f1c', hat: 'luoitrai', hatc: '#2f8f8a', bag: '#e8553a', hold: 'bang', act: 'cam'},
+  /* người ở làng tuyết */
+  guo: {fit: 'aobong', oc: '#6a5a3c', scarf: '#8a4a34', hair: 'ngan', hc: '#6a6a70', mus: '#6a6a70', hat: 'mulong', hatc: '#6b4a34', skin: '#e8b48e', size: 1.36},
+  xiaohu: {fit: 'aobong', oc: '#f2a02e', scarf: '#d8352a', hair: 'dung', hc: '#1f1a1a', hat: 'mulong', hatc: '#d8352a', glove: '#d8352a', size: .94},
+  tang: {fem: 1, fit: 'aobong', oc: '#d8354a', scarf: '#fff3d6', pants: '#4a3a52', hair: 'haibim', hc: '#2a1a1c', glove: '#fff3d6'},
+  bing: {fem: 1, fit: 'aobong', oc: '#4f9fd6', scarf: '#ffffff', pants: '#26304a', shoe: '#f4f6fa', hair: 'duoi', hc: '#1c1a22', hat: 'tainghe', glove: '#ffffff'},
+  xueyi: {fem: 1, fit: 'aobong', oc: '#7a3a6a', scarf: '#e8b23a', pants: '#3a2f42', hair: 'bui', hc: '#4a4048', earring: 1, glove: '#7a3a6a'},
+  yan: {fit: 'aobong', oc: '#3a4f6a', scarf: '#9a9aa2', hair: 'ong', hc: '#c9c7c2', beard: '#c9c7c2', glass: '#3a2c22', glove: '#6b4630', act: 'cam'},
+  laoyu: {fit: 'aobong', oc: '#4a5a3c', scarf: '#6b4a34', hair: 'ong', hc: '#f1efe9', beard: '#f1efe9', hat: 'mulong', hatc: '#4a3a2e', skin: '#eec3a2', act: 'ngoi'},
+  xiaola: {fem: 1, fit: 'tapde', oc: '#c8352a', top: '#fff3d6', pants: '#3a2f36', hair: 'bob', hc: '#1f1a1a', hat: 'noi', hatc: '#c8352a', hold: 'bang', act: 'cam'},
   lou: {fit: 'vest', oc: '#7a1f1a', tie: '#e9b93c', pants: '#22252e', hair: 'ngan', hc: '#1c1a1f'},
 };
 /* nhân vật trong giáo trình 新HSK教程, ngoại hình bám theo mô tả trong bài (Lý Văn cao, áo đen, tóc ngắn…) */

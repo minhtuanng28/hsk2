@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi" data-base="../">
 <head>
+<script>/* ?map=tuyet: cùng trang này nhưng vào làng Đêm tuyết */if(/[?&]map=tuyet/.test(location.search))document.documentElement.dataset.map='tuyet'</script>
 <meta charset="utf-8">
 <title>Thị trấn Hán ngữ</title>
 <meta name="claude:search" content="Thị trấn Hán ngữ (汉语小镇): trò chơi 3D hình hộp để luyện hội thoại tiếng Trung HSK 1–4. Người chơi đi dạo trong phố, nói chuyện với đầu bếp, bác sĩ, tài xế, cô bán trà sữa, chọn câu, ghép câu hoặc tự nói, chạm đồ vật để học từ, mặc đồ cho nhân vật và trang trí sân nhà. A voxel virtual world language-learning game.">
@@ -75,6 +76,7 @@ body.touch #act{left:auto;right:calc(18px + var(--sr));transform:none;bottom:cal
 .msgs{display:flex;flex-direction:column;gap:8px;max-height:34dvh}.ms1{align-self:flex-start;max-width:90%;background:var(--soft);border-radius:16px 16px 16px 5px;padding:8px 13px}.ms1.me{align-self:flex-end;background:var(--pri2);border-radius:16px 16px 5px 16px}.ms1 .ln{font-size:19px;line-height:1.75}.fix{font-size:13.5px;margin-top:4px;padding-top:4px;border-top:1px dashed var(--line);color:var(--mut)}.inp{flex:1;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 13px;font-size:16px;-webkit-user-select:text;user-select:text}
 @media (max-height:480px) and (orientation:landscape){#dlg{left:auto;right:calc(8px + var(--sr));transform:none;width:min(520px,58vw);bottom:8px;max-height:calc(100dvh - 16px)}#sheet{left:auto;width:min(440px,60vw);top:0;max-height:none!important;border-radius:22px 0 0 22px}#start h1{font-size:44px}#start p{margin:4px 0 10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html[data-map=tuyet],html[data-map=tuyet] body{background:#0b1230}html[data-map=tuyet] #bBook{display:none}
 </style>
 </head>
 <body>
@@ -89,6 +91,7 @@ body.touch #act{left:auto;right:calc(18px + var(--sr));transform:none;bottom:cal
 <button id="ms"></button><button id="act"></button><button class="ib hud" id="bCam" aria-label="Về góc nhìn sau lưng"><svg viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="3"/></svg></button><div id="joy"><i></i></div>
 <div id="dlg"></div><div id="sheet"></div><div id="bld"></div><div id="pop"></div><div id="cap"></div><div id="toast" role="status"></div>
 <div id="start"><h1>汉语小镇</h1><p id="stp">Thị trấn Hán ngữ. Đi dạo, gặp người bản xứ, gọi món, hỏi đường, mặc cả bằng tiếng Trung.</p><div id="bar"><i></i></div><button class="btn a" id="go" style="display:none">Vào phố</button><small id="tip"></small></div>
+<script>if(document.documentElement.dataset.map==='tuyet'){document.title='Đêm tuyết 雪夜';document.querySelector('meta[name=theme-color]').content='#0b1230';document.querySelector('#start h1').textContent='雪夜';document.getElementById('stp').textContent='Đêm tuyết. Mua khoai nướng, trượt băng, ăn lẩu, nghe chuyện của người trong làng bằng tiếng Trung.';document.getElementById('c').setAttribute('aria-label','Làng tuyết 3D')}</script>
 <script>/* máy không dựng được 3D, hoặc tải quá lâu: báo rõ thay vì đứng ở thanh tải */
 (function(){var c=document.createElement('canvas'),ok=0;try{ok=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}
 function bao(t){document.getElementById('bar').style.display='none';document.getElementById('stp').textContent=t;var b=document.createElement('button');b.className='btn a';b.textContent='Tải lại';b.onclick=function(){location.reload()};document.getElementById('start').appendChild(b)}
