@@ -21,6 +21,7 @@
 if(t)r.dataset.t=t;if(!l)l=/^vi/i.test(navigator.language||'vi')||!navigator.language?'vi':'vi';r.lang=l;
 if(/Mac|iPhone|iPad|iPod|iOS/i.test(p+navigator.userAgent))r.dataset.apple='';else['400','600','d600'].forEach(function(w){var k=document.createElement('link');k.rel='preload';k.as='font';k.type='font/woff';k.crossOrigin='';k.href='fonts/ban-'+w+'.woff';document.head.appendChild(k)});
 if(!g('ban-cd')&&matchMedia('(prefers-reduced-motion:reduce)').matches)r.dataset.yen='';
+var k0=g('ban-mintun-2');if(!(k0&&k0.u)&&!(/[?&]demo/.test(location.search)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))r.dataset.cua='';
 var d=t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);if(d)r.dataset.dk='',document.querySelector('meta[name=theme-color]').content='#0b0e18';if((location.hash||'#ban')==='#ban')r.dataset.cho=''})();
 </script>
 <link rel="stylesheet" href="ban.css">
@@ -41,12 +42,13 @@ var d=t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);if(d)r
 </main>
 <div id="thanhsua" hidden></div>
 <div id="cho" hidden></div>
+<div id="cua"></div>
 <dialog id="dlg" class="dlg"></dialog>
 <dialog id="pal" aria-label="Tìm và mở nhanh"><label class="sr"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="pq" role="combobox" aria-expanded="true" aria-controls="pql" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="go"></label><ul id="pql" role="listbox"></ul></dialog>
 <div id="toast" role="status" hidden></div>
 <input type="file" id="tep" accept=".json,application/json" hidden>
 <noscript><p style="padding:40px;text-align:center">Bàn Mintun cần JavaScript để chạy.</p></noscript>
-<script>window.BAN_V='2.2'</script>
+<script>window.BAN_V='2.3'</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

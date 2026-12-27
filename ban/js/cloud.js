@@ -3,15 +3,20 @@
 const FBCFG = { apiKey: 'AIzaSyCzG2TNB2fwUSUDycsxQ8a2D1GaWzVHl28', authDomain: 'hsk-app-f5201.firebaseapp.com', projectId: 'hsk-app-f5201', storageBucket: 'hsk-app-f5201.firebasestorage.app', messagingSenderId: '278418991443', appId: '1:278418991443:web:9cb95ad3a99e01b7ae59a6' };
 const B = 'https://www.gstatic.com/firebasejs/13.3.0/', DAY = 700e3;            // một tài liệu Firestore tối đa 1 MB, dùng chung với các app khác
 const isO = x => x && typeof x === 'object' && !Array.isArray(x);
-let fb = null, H = null, ref = null, uns = null, raw = null;
+let fb = null, H = null, ref = null, uns = null, raw = null, luot = 0;
+/* Chỉ chủ của bàn vào được. Ở đây là mã băm SHA-256 của email, không phải email. Dữ liệu thật do luật Firestore và Trạm số liệu giữ riêng. */
+const CHU = ['12056fb048a2d1e206b84173c521e84661af06a912296a0939ed7aa7c7d610fb'];
+const laChu = async u => !!u.emailVerified && CHU.includes([...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode((u.email || '').toLowerCase())))].map(b => b.toString(16).padStart(2, '0')).join(''));
 
 export async function start(h) {
   H = h; if (fb) return;
   const [app, auth, fs] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
   const a = app.initializeApp(FBCFG); fb = { auth, fs, A: auth.getAuth(a), D: fs.getFirestore(a) };
   try { fb.A.languageCode = document.documentElement.lang; } catch { }
-  auth.onAuthStateChanged(fb.A, u => {
-    uns?.(); uns = null; raw = null; ref = u ? fs.doc(fb.D, 'users', u.uid) : null; H.user(u); if (!u) return H.acad(null);
+  auth.onAuthStateChanged(fb.A, async u => {
+    const lan = ++luot; uns?.(); uns = null; raw = null; ref = null;
+    if (u) { const dung = await laChu(u); if (lan !== luot) return; if (!dung) { H.user(null); H.acad(null); return H.state('la', u.email || ''); } }   // không đăng xuất họ: các app khác trong Học viện dùng chung phiên này
+    ref = u ? fs.doc(fb.D, 'users', u.uid) : null; H.user(u); if (!u) return H.acad(null);
     uns = fs.onSnapshot(ref, { includeMetadataChanges: true }, sn => {
       if (sn.metadata.fromCache && !sn.exists()) return; if (sn.metadata.hasPendingWrites) return;
       const d = sn.exists() ? sn.data() : {};
@@ -30,12 +35,11 @@ export async function write(L) {
     tx.set(ref, { ban: s }, { merge: true });
   });
 }
-export const token = async () => (fb?.A.currentUser ? fb.A.currentUser.getIdToken() : null);
+export const token = async () => (ref && fb?.A.currentUser ? fb.A.currentUser.getIdToken() : null);
 export async function google() {
-  if (!fb) throw { code: 'offline' }; const p = new fb.auth.GoogleAuthProvider();
+  if (!fb) throw { code: 'offline' }; const p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
   try { await fb.auth.signInWithPopup(fb.A, p); } catch (e) { if (/popup-blocked|operation-not-supported/.test(e.code || '')) return fb.auth.signInWithRedirect(fb.A, p); if (!/closed|cancelled/.test(e.code || '')) throw e; }
 }
-export const email = (e, p) => fb.auth.signInWithEmailAndPassword(fb.A, e, p);
 export const signOut = () => fb?.auth.signOut(fb.A);
 
 /* ---- Học viện: việc hôm nay, ý tưởng video, lượt ôn HSK ---- */
