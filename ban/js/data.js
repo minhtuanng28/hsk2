@@ -38,14 +38,17 @@ export const NEN = { fb: 'Fanpage', yt: 'YouTube', tt: 'TikTok' };
 export const TTB = {                                                    // trạng thái bài: tên, sắc thái, biểu tượng
   xong: ['Đã đăng', 'Posted', 'ok', 'check'], chay: ['Đang đăng', 'Posting', 'info', 'send'], hen: ['Đã hẹn giờ', 'Scheduled', 'info', 'clock'], cho: ['Chờ duyệt', 'Needs review', 'warn', 'eye'],
   tre: ['Quá giờ chưa đăng', 'Late', 'bad', 'warn'], loi: ['Lỗi', 'Failed', 'bad', 'x'], het: ['Hết hạn', 'Expired', 'off', 'minus'],
+  kin: ['Đã đăng nhưng để Riêng tư', 'Posted as private', 'kin', 'lock'], lk: ['Đã đăng, ai có link mới xem', 'Posted as unlisted', 'kin', 'link'],
 };
+/** Cách hiện một bài: video YouTube để Riêng tư thì tuy đã đăng, người xem vẫn không thấy. */
+export const kieu = b => TTB[b.s === 'xong' && b.kin ? (b.kin === 1 ? 'kin' : 'lk') : b.s];
 const S0 = { 'Đã đăng': 'xong', 'Đang đăng': 'chay', 'Đã duyệt': 'hen', 'Chờ duyệt': 'cho', 'Lỗi': 'loi', 'Hết hạn': 'het' };
 const phut = g => { const [h, m] = String(g).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const nen = id => (/^yt:tiktok/.test(id) ? 'tt' : /^yt:/.test(id) ? 'yt' : 'fb');
 export const usGio = s => { const m = String(s).match(/^(\d+)\/(\d+)\/(\d{4}) (\d+):(\d+)/); return m ? new Date(+m[3], m[1] - 1, +m[2], +m[4], +m[5]).getTime() : 0; };
 
 function baiDang(k) {
-  const hom = T(), gio = phut(hm()), row = [], M = {};
+  const hom = T(), gio = phut(hm()), row = [], M = {}, hien = new Set(Object.values(k.youtube || {}).flat().map(v => v.id));   // hien: video đang công khai trên kênh
   for (const p of k.bai.kenh) {
     if (p.tat) continue; const n = nen(p.id), ten = p.ten.split('·')[0].trim(); row.push({ id: p.k + ':' + n, page: p.k, n, ten });
     if (n === 'yt' && k.bai.ds.some(b => b.p === p.k && b.tt)) row.push({ id: p.k + ':tt', page: p.k, n: 'tt', ten });
@@ -55,13 +58,13 @@ function baiDang(k) {
     const phu = r.n === 'tt' && nen(k.bai.kenh.find(p => p.k === r.page).id) === 'yt';
     if (phu && s === 'xong') { const t = b.tt || ''; s = /^http|^Đã đăng/.test(t) ? 'xong' : /^Lỗi/.test(t) ? 'loi' : /^buffer|^Đang/.test(t) ? 'chay' : b.d < dplus(hom, -1) ? 'xong' : 'cho2'; l = /^http/.test(t) ? t : ''; if (s === 'cho2') s = b.d === hom && gio - phut(b.g) < 90 ? 'chay' : 'tre'; }
     if (s === 'hen' && (b.d < hom || (b.d === hom && gio - phut(b.g) > 40))) s = 'tre';
-    ((M[b.d] = M[b.d] || {})[r.id] = M[b.d][r.id] || []).push({ id: String(b.id) + r.n, r, g: /^\d\d:\d\d$/.test(b.g) ? b.g : '00:00', m: phut(b.g), s, t: b.n || '', l, e: b.e || '', tt: phu ? b.tt : '', tuyen: b.r });
+    ((M[b.d] = M[b.d] || {})[r.id] = M[b.d][r.id] || []).push({ id: String(b.id) + r.n, r, g: /^\d\d:\d\d$/.test(b.g) ? b.g : '00:00', m: phut(b.g), s, t: b.n || '', l, e: b.e || '', tt: phu ? b.tt : '', tuyen: b.r, kin: r.n === 'yt' && !hien.has((String(b.l).match(/(?:v=|shorts\/|youtu\.be\/)([\w-]{11})/) || [])[1]) ? b.rt || 0 : 0 });
   }
   for (const d in M) for (const i in M[d]) M[d][i].sort((a, b) => a.m - b.m);
   const ngay = d => row.map(r => ({ r, L: (M[d] || {})[r.id] || [] })), dem = d => { let x = 0, n = 0; for (const { L } of ngay(d)) for (const b of L) { if (b.s === 'het') continue; n++; if (b.s === 'xong') x++; } return [x, n]; };
-  const theo = {}; for (const { r, L } of ngay(hom)) { const o = theo[r.n] = theo[r.n] || [0, 0]; for (const b of L) if (b.s !== 'het') { o[1]++; if (b.s === 'xong') o[0]++; } }
+  const theo = {}; for (const { r, L } of ngay(hom)) { const o = theo[r.n] = theo[r.n] || [0, 0, 0]; for (const b of L) if (b.s !== 'het') { o[1]++; if (b.s === 'xong') { o[0]++; if (b.kin === 1) o[2]++; } } }
   const tatCa = ngay(hom).flatMap(x => x.L), sap = tatCa.filter(b => b.s === 'hen').sort((a, b) => a.m - b.m)[0] || null;
-  return { row, ngay, dem, theo, xong: dem(hom)[0], tong: dem(hom)[1], tatCa, sap };
+  return { row, ngay, dem, theo, xong: dem(hom)[0], tong: dem(hom)[1], tatCa, sap, sapQua: !!sap && sap.m < gio };
 }
 
 /* ---------- quảng cáo ---------- */
@@ -94,7 +97,8 @@ function heThong(k, P, Q) {
     them('agent', V('Agent đăng bài', 'Posting agent'), tre.length ? 'bad' : 'ok', tre.length ? V(`${tre.length} bài quá giờ mà chưa đăng`, `${sn(tre.length, 'post')} late`) : V('Đăng đúng giờ', 'Posting on time'), cuoi, LINK.duyet(), 'bot');
     for (const n of ['yt', 'tt', 'fb']) {
       const R = P.row.filter(r => r.n === n); if (!R.length) continue; const X = gan.filter(b => b.r.n === n), loi = X.filter(b => b.s === 'loi'), bl = n === 'fb' ? k.bai.ds.filter(b => b.d >= dplus(hom, -7) && /bình luận/i.test(b.e || '') && nen(k.bai.kenh.find(p => p.k === b.p)?.id || '') === 'fb') : [];
-      them(n, NEN[n], loi.length ? 'bad' : bl.length ? 'warn' : 'ok', loi.length ? V(`${loi.length} bài lỗi trong 3 ngày qua`, `${sn(loi.length, 'failed post')} in 3 days`) : bl.length ? V(`${bl.length} bài chưa bình luận được link`, `${sn(bl.length, 'post')} without the link comment`) : V(`${X.filter(b => b.s === 'xong').length} bài trong 3 ngày qua, không lỗi`, `${sn(X.filter(b => b.s === 'xong').length, 'post')} in 3 days, no errors`), 0, LINK.duyet(), { yt: 'film', tt: 'music', fb: 'mega' }[n]);
+      const kin = X.filter(b => b.s === 'xong' && b.kin === 1).length, xong = X.filter(b => b.s === 'xong').length;
+      them(n, NEN[n], loi.length ? 'bad' : bl.length ? 'warn' : 'ok', loi.length ? V(`${loi.length} bài lỗi trong 3 ngày qua`, `${sn(loi.length, 'failed post')} in 3 days`) : bl.length ? V(`${bl.length} bài chưa bình luận được link`, `${sn(bl.length, 'post')} without the link comment`) : kin ? V(`${xong} bài trong 3 ngày qua, ${xong - kin} công khai, ${kin} riêng tư`, `${sn(xong, 'post')} in 3 days, ${xong - kin} public, ${kin} private`) : V(`${xong} bài trong 3 ngày qua, không lỗi`, `${sn(xong, 'post')} in 3 days, no errors`), 0, LINK.duyet(), { yt: 'film', tt: 'music', fb: 'mega' }[n]);
     }
   } else them('agent', V('Bàn duyệt bài', 'Review desk'), 'bad', V('Không đọc được: ', 'Cannot read: ') + (k.loi.bai || ''), 0, LINK.bang(), 'bot');
   if (Q) {
