@@ -64,7 +64,7 @@ function baiDang(k) {
   const ngay = d => row.map(r => ({ r, L: (M[d] || {})[r.id] || [] })), dem = d => { let x = 0, n = 0; for (const { L } of ngay(d)) for (const b of L) { if (b.s === 'het') continue; n++; if (b.s === 'xong') x++; } return [x, n]; };
   const theo = {}; for (const { r, L } of ngay(hom)) { const o = theo[r.n] = theo[r.n] || [0, 0, 0]; for (const b of L) if (b.s !== 'het') { o[1]++; if (b.s === 'xong') { o[0]++; if (b.kin === 1) o[2]++; } } }
   const tatCa = ngay(hom).flatMap(x => x.L), sap = tatCa.filter(b => b.s === 'hen').sort((a, b) => a.m - b.m)[0] || null;
-  return { row, ngay, dem, theo, xong: dem(hom)[0], tong: dem(hom)[1], tatCa, sap, sapQua: !!sap && sap.m < gio };
+  return { row, ngay, dem, theo, xong: dem(hom)[0], tong: dem(hom)[1], tatCa, sap, sapQua: !!sap && sap.m < gio, cho: tatCa.filter(b => b.s === 'cho').length, gui: tatCa.filter(b => b.s === 'chay').length, hong: tatCa.filter(b => /loi|tre/.test(b.s)).length };
 }
 
 /* ---------- quảng cáo ---------- */
