@@ -13,7 +13,7 @@ import { veTroi, troi } from './widgets.js';
 import * as F from './focus.js';
 import * as H from './han.js';
 import { openPal } from './palette.js';
-import { cho, veCho, dangCho, vePip, nhipPip } from './standby.js';
+import { cho, veCho, dangCho, vePip, nhipPip, coPip } from './standby.js';
 import { cai, coNut } from './install.js';
 import { sheet, shut, isOpen, menu, dongMenu, form } from './ui.js';
 
@@ -26,7 +26,7 @@ A.thanh = () => {
   const muc = c => KEY.map(k => `<a href="#${k}" ${k === A.view ? 'aria-current="page"' : ''} ${c ? 'tabindex="-1"' : ''}>${g(TR[k][2])}<span>${V(TR[k][0], TR[k][1])}</span></a>`).join('');
   morph($('.pill-items'), muc()); morph($('.pill-on'), muc(1)); $('.nav').setAttribute('aria-label', V('Các trang', 'Pages'));
   const ib = (a, i, t, x = '') => `<button class="ib" data-a="${a}" aria-label="${t}" title="${t}" ${x}>${g(i)}</button>`;
-  morph($('.tools'), `${coNut() ? `<button class="btn p caibt" data-a="cai" data-key="cai">${g('install')}<span>${V('Cài app', 'Install')}</span></button>` : ''}${ib('pal', 'search', V('Tìm và mở nhanh', 'Search') + (MAY.mac ? ' (⌘K)' : ' (Ctrl K)'), 'data-key="pal"')}<button class="ib nn" data-a="ngonngu" data-key="nn" aria-label="${V('Đổi sang tiếng Anh', 'Đổi sang tiếng Việt')}" title="${V('Đổi sang tiếng Anh', 'Đổi sang tiếng Việt')}"><b>${lang === 'en' ? 'EN' : 'VI'}</b></button>${ib('sangtoi', toi() ? 'moon' : 'sun', V('Đổi sáng tối', 'Light or dark'), 'data-key="st"')}${ib('them', 'dots', V('Thêm', 'More'), 'data-key="them"')}`);
+  morph($('.tools'), `${A.banMoi ? `<button class="btn p caibt" data-a="capnhat" data-key="cn" title="${V('Cập nhật bản mới', 'Update the app')}">${g('redo')}<span>${V('Cập nhật', 'Update')}</span></button>` : coNut() ? `<button class="btn p caibt" data-a="cai" data-key="cai">${g('install')}<span>${V('Cài app', 'Install')}</span></button>` : ''}${ib('pal', 'search', V('Tìm và mở nhanh', 'Search') + (MAY.mac ? ' (⌘K)' : ' (Ctrl K)'), 'data-key="pal"')}<button class="ib nn" data-a="ngonngu" data-key="nn" aria-label="${V('Đổi sang tiếng Anh', 'Đổi sang tiếng Việt')}" title="${V('Đổi sang tiếng Anh', 'Đổi sang tiếng Việt')}"><b>${lang === 'en' ? 'EN' : 'VI'}</b></button>${ib('sangtoi', toi() ? 'moon' : 'sun', V('Đổi sáng tối', 'Light or dark'), 'data-key="st"')}${ib('them', 'dots', V('Thêm', 'More'), 'data-key="them"')}`);
   requestAnimationFrame(() => slide($('.nav'), KEY.indexOf(A.view), !A.xong));
 };
 A.syncUI = () => { const e = $('#luu'), t = S.syncText(), x = S.sync.st; $$('.logo i').forEach(i => i.className = 'tt0 ' + x); if (e && e.textContent !== t) e.textContent = t; $$('[data-sync]').forEach(i => i.textContent = t); };
@@ -62,6 +62,7 @@ Object.assign(A.act, {
   them: (d, b) => menu(b, [['move', V('Sắp xếp bàn', 'Arrange the desk'), () => A.act.sua()], ['screen', V('Màn hình chờ', 'Standby screen'), () => cho(true)], ['pip', V('Ghim cửa sổ nổi', 'Floating window'), () => A.act.pip()], null, ['install', V('Cài app lên máy', 'Install the app'), cai], ['task', V('Phím tắt', 'Keyboard shortcuts'), () => A.act.phim()], ['gear', V('Cài đặt', 'Settings'), () => A.act.caidat()]]),
   phim: () => sheet({ t: V('Phím tắt', 'Keyboard shortcuts'), html: `<dl class="ph0">${[[MAY.mac ? '⌘ K' : 'Ctrl K', V('Tìm và mở nhanh', 'Search and open')], ['1 – 5', V('Chuyển trang', 'Switch pages')], ['N', V('Thêm việc', 'New task')], ['G', V('Trang ghi chú mới', 'New note')], ['D', V('Đổi sáng tối', 'Light or dark')], ['F', V('Màn hình chờ', 'Standby screen')], ['Esc', V('Thoát', 'Close')]].map(([k, t]) => `<div><dt><kbd>${k}</kbd></dt><dd>${t}</dd></div>`).join('')}</dl>` }),
   dangnhap: () => dangNhap(), tram: () => noiTram(), caidat: () => caiDat(),
+  capnhat: () => { if (!A.banMoi) return; S.flushNow(); A.banMoi.postMessage('moi'); setTimeout(() => location.reload(), 350); },
 });
 
 /* ---- cài đặt ---- */
@@ -101,6 +102,10 @@ document.addEventListener('visibilitychange', () => { R.classList.toggle('khuat'
 let ngh = 0; const thuc = () => { if (R.classList.contains('nghi')) R.classList.remove('nghi'); clearTimeout(ngh); ngh = setTimeout(() => R.classList.add('nghi'), 60e3); };
 ['pointermove', 'pointerdown', 'keydown', 'scroll'].forEach(e => addEventListener(e, thuc, { passive: true, capture: true }));
 
+/* ---- có bản mới mà app đang ở nền: tự cập nhật nếu không dở việc gì ---- */
+const tuCapNhat = () => { if (A.banMoi && document.hidden && !isOpen() && !dangCho() && !coPip() && !F.F.end && A.view !== 'ghi-chu' && !BN.dangSua()) A.act.capnhat(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) setTimeout(tuCapNhat, 20e3); });
+
 /* ---- chạy ---- */
 (async () => {
   S.open(); DL.moKho(); if (S.demo) (await import('./demo.js')).napDemo(); const h = location.hash.slice(1), q = new URLSearchParams(location.search);
@@ -117,7 +122,8 @@ let ngh = 0; const thuc = () => { if (R.classList.contains('nghi')) R.classList.
   const nghi = window.requestIdleCallback || (f => setTimeout(f, 200)), cho0 = () => (BN.dangVao() ? setTimeout(cho0, 150) : nghi(() => { S.connect(); H.nap(); ST.khoiDong(); troi(() => { veTroi(); veCho(); }); if (DL.tramUrl()) DL.D.st = DL.D.k ? 'cu' : 'cho'; })); cho0();
   if ('serviceWorker' in navigator && !S.demo && (location.protocol === 'https:' || q.has('sw'))) navigator.serviceWorker.register('sw.js').then(r => {
     // chỉ mời cập nhật khi app này đã có bản cũ trên máy; lần cài đầu thì im lặng
-    const moi = w => toast(V('Có bản mới của Bàn Mintun', 'A new version is ready'), () => { w.postMessage('moi'); setTimeout(() => location.reload(), 250); }, V('Cập nhật', 'Update'));
+    // nút Cập nhật nằm lại trên thanh đầu; app để nền mà không dở việc gì thì tự cập nhật
+    const moi = w => { A.banMoi = w; A.thanh(); if (document.hidden) return tuCapNhat(); toast(V('Có bản mới của Bàn Mintun', 'A new version is ready'), A.act.capnhat, V('Cập nhật', 'Update')); };
     if (r.waiting && r.active) moi(r.waiting);
     r.addEventListener('updatefound', () => { const w = r.installing, cu = r.active; w?.addEventListener('statechange', () => { if (w.state === 'installed' && cu) moi(w); }); }); setInterval(() => r.update().catch(() => { }), 36e5);
   }).catch(() => { });
