@@ -49,6 +49,7 @@ A.ready = () => { const d = DL.D, n = Date.now(); if (DL.tramUrl() && n - d.at >
 /* ---- bấm nút ---- */
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-a]'); if (!b || !A.act[b.dataset.a]) return; if (b.tagName === 'A') e.preventDefault(); A.act[b.dataset.a](b.dataset, b, e); });
 document.addEventListener('keydown', e => {
+  if (!A.xong) return;
   const go = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable, z = e.ctrlKey || e.metaKey;
   if (z && e.key.toLowerCase() === 'k' && !e.shiftKey && !e.altKey) { e.preventDefault(); return openPal(); } if (e.key === 'Escape') { if (dangCho()) return cho(false); if (BN.dangSua() && !isOpen()) return BN.suaBan(false); } if (go || z || e.altKey || isOpen() || dangCho()) return;
   if (e.key === '/') { e.preventDefault(); openPal(); } else if (/^[1-5]$/.test(e.key)) A.go(KEY[+e.key - 1]); else if (e.key === 'n') { e.preventDefault(); TK.sua(null, {}); } else if (e.key === 'g') { e.preventDefault(); NT.moi(''); } else if (e.key === 'd') A.act.sangtoi({}, $('[data-a=sangtoi]')); else if (e.key === 'f') A.act.cho(); else if (e.key === '?') A.act.phim();
@@ -76,16 +77,22 @@ function caiDat() {
   const s = sheet({ t: V('Cài đặt', 'Settings'), html: ve(), on(x, b) {
     const v = b.dataset.v, lai = () => { $('.db', s).innerHTML = ve(); $('.dh h2', s).textContent = V('Cài đặt', 'Settings'); };
     if (x === 'nen') { reveal(b, () => { nen(v); lai(); }); } else if (x === 'tieng') { if (v !== lang) A.act.ngonngu(); lai(); } else if (x === 'cd') { setMotion(v); lai(); } else if (x === 'vao') { dangNhap(); } else if (x === 'tram') noiTram(); else if (x === 'bao') TK.xinBao().then(lai);
-    else if (x === 'ra') { if (S.dirty()) S.flushNow(); shut(); S.signOut().then(() => toast(V('Đã đăng xuất. Dữ liệu trên máy này đã được xoá.', 'Signed out. Data on this device was cleared.'))); }
+    else if (x === 'ra') { if (S.dirty()) S.flushNow(); shut(); S.signOut(); }
     else if (x === 'xuat') { A.tai('ban-mintun-' + T() + '.json', JSON.stringify(S.dump(), null, 1)); toast(V('Đã tải bản sao lưu', 'Backup downloaded')); } else if (x === 'nhap') $('#tep').click();
   } });
 }
 $('#tep').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const cu = S.dump(), n = S.restore(JSON.parse(await f.text())); if (!n) throw 0; shut(); toast(V(`Đã khôi phục ${n} mục`, `${n} items restored`), () => S.restore(cu)); } catch { toast(V('Tệp này không phải bản sao lưu của Bàn Mintun', 'This is not a Bàn Mintun backup')); } };
-function dangNhap() {
-  const s = sheet({ t: V('Đăng nhập', 'Sign in'), html: `<p class="gc">${V('Dùng chung tài khoản với Học viện, Tiếng Trung và Nhịp sống. Dữ liệu đồng bộ giữa Mac, Windows, iPhone, iPad.', 'Same account as the Academy, HSK and Nhịp sống. Syncs across Mac, Windows, iPhone and iPad.')}</p><button type="button" class="btn p to" data-x="gg">${V('Tiếp tục với Google', 'Continue with Google')}</button>${MAY.app && MAY.apple && !MAY.mac ? `<p class="gc">${V('Nếu Google không mở được trong app ngoài màn hình chính, hãy dùng email.', 'If Google does not open inside the Home Screen app, use email.')}</p>` : ''}<details ${MAY.app && !MAY.mac && MAY.apple ? 'open' : ''}><summary>${V('Dùng email và mật khẩu', 'Use email and password')}</summary><form id="dnf"><label class="fl">Email<input name="e" type="email" autocomplete="username" required></label><label class="fl">${V('Mật khẩu', 'Password')}<input name="p" type="password" autocomplete="current-password" required></label><div class="fx"><button class="btn p">${V('Đăng nhập', 'Sign in')}</button></div></form></details><p class="ld" id="dnl" role="alert"></p>`, async on(x) { if (x === 'gg') lam(c => c.google()); } });
-  const LOI = { 'auth/invalid-credential': ['Email hoặc mật khẩu chưa đúng', 'Wrong email or password'], 'auth/invalid-email': ['Email chưa đúng', 'Invalid email'], 'auth/too-many-requests': ['Thử quá nhiều lần, đợi vài phút', 'Too many attempts, wait a few minutes'], 'auth/network-request-failed': ['Mất mạng', 'No connection'] }, l = $('#dnl');
-  const lam = async f => { l.textContent = ''; try { const C = await import('./cloud.js'); await f(C); if (C.token && await C.token()) { shut(); toast(V('Đã đăng nhập', 'Signed in')); } } catch (e) { const m = LOI[e.code]; l.textContent = m ? V(...m) : V('Chưa đăng nhập được: ', 'Could not sign in: ') + (e.code || e.message || ''); } };
-  $('#dnf', s).onsubmit = e => { e.preventDefault(); const d = new FormData(e.target); lam(C => C.email(d.get('e').trim(), d.get('p'))); };
+/* ---- cửa vào: chưa đăng nhập đúng tài khoản thì không vẽ gì phía sau ---- */
+const LOI = { 'auth/too-many-requests': ['Thử quá nhiều lần, đợi vài phút', 'Too many attempts, wait a few minutes'], 'auth/network-request-failed': ['Mất mạng, thử lại sau', 'No connection, try again later'], offline: ['Mất mạng, thử lại sau', 'No connection, try again later'] };
+const loiVao = e => (LOI[e.code] ? V(...LOI[e.code]) : V('Chưa đăng nhập được: ', 'Could not sign in: ') + (e.code || e.message || ''));
+const vaoGoogle = async () => (await import('./cloud.js')).google();
+function dangNhap() { vaoGoogle().catch(e => toast(loiVao(e))); }
+function cua() {
+  const e = $('#cua'); let loi = '';
+  const ve = () => { const { st, msg } = S.sync, la = st === 'la', kt = st === 'wait' || st === 'local' || st === 'ok', off = st === 'off' || st === 'cam';
+    morph(e, `<div class="cua-t"><img src="img/${la ? 'bat-ngo' : off ? 'nghi' : 'cuoi'}.webp" alt="" width="130" height="171"><h1>Bàn Mintun</h1><p>${la ? V(`Tài khoản <b>${esc(msg)}</b> không vào được bàn này.`, `<b>${esc(msg)}</b> cannot open this desk.`) : off ? V('Chưa nối được tài khoản. Kiểm tra mạng rồi thử lại.', 'Could not reach your account. Check your connection and try again.') : kt ? V('Đang kiểm tra đăng nhập…', 'Checking your sign-in…') : V('Bàn làm việc riêng. Đăng nhập đúng Gmail của chủ để vào.', 'A private desk. Sign in with the owner’s Gmail.')}</p>${kt ? '' : off ? `<button class="btn p" data-cv="lai">${V('Thử lại', 'Try again')}</button>` : `<button class="btn p" data-cv="gg">${la ? V('Đổi tài khoản Google', 'Switch Google account') : V('Đăng nhập bằng Google', 'Sign in with Google')}</button>`}<p class="ld" role="alert">${esc(loi)}</p></div>`); };
+  e.onclick = v => { const b = v.target.closest('[data-cv]'); if (!b) return; if (b.dataset.cv === 'lai') return location.reload(); loi = ''; ve(); vaoGoogle().catch(x => { loi = loiVao(x); ve(); }); };
+  return new Promise(xong => { const ui = A.syncUI; A.syncUI = ve; A.moCua = () => { A.moCua = null; A.syncUI = ui; delete R.dataset.cua; e.replaceChildren(); xong(); }; ve(); S.connect(); });
 }
 function noiTram() { form(V('Nối Trạm số liệu', 'Connect the data station'), [['u', V('Địa chỉ Trạm (Apps Script)', 'Station address (Apps Script)'), S.cfg().tram || '', '', 'inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"']], o => { S.setCfg({ tram: o.u.trim() }); toast(o.u.trim() ? V('Đã nối, đang lấy số', 'Connected, loading') : V('Đã ngắt Trạm số liệu', 'Station disconnected')); S.flushNow(); DL.tai(true); }, null, { check(v, f) { const u = v.u.trim(), ok = !u || /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u), i = f.elements.u; i.setCustomValidity(ok ? '' : V('Địa chỉ phải có dạng https://script.google.com/macros/s/…/exec', 'It must look like https://script.google.com/macros/s/…/exec')); if (!ok) i.reportValidity(); i.oninput = () => i.setCustomValidity(''); return ok; } }); }
 const thanhSua = () => `<p>${matchMedia('(pointer:coarse)').matches ? V('Kéo ô sáu chấm để đổi chỗ, kéo góc dưới để đổi cỡ.', 'Drag the six dots to move, the corner to resize.') : V('Kéo thẻ để đổi chỗ, kéo góc dưới để đổi cỡ.', 'Drag a card to move it, drag its corner to resize.')}</p><div><button class="btn" data-a="themthe">${g('plus')}${V('Thẻ ẩn', 'Hidden')}</button><button class="btn" data-a="gon">${V('Xếp gọn', 'Tidy')}</button><button class="btn" data-a="macdinh">${V('Mặc định', 'Default')}</button><button class="btn p" data-a="suaxong">${V('Xong', 'Done')}</button></div>`;
@@ -108,7 +115,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) setTi
 
 /* ---- chạy ---- */
 (async () => {
-  S.open(); DL.moKho(); if (S.demo) (await import('./demo.js')).napDemo(); const h = location.hash.slice(1), q = new URLSearchParams(location.search);
+  S.open(); tinhToi(); if (S.daVao()) delete R.dataset.cua; else { mauNen(); R.dataset.cua = ''; await cua(); } DL.moKho(); if (S.demo) (await import('./demo.js')).napDemo(); const h = location.hash.slice(1), q = new URLSearchParams(location.search);
   A.view = TR[h] ? h : 'ban'; KEY.forEach(k => { $('#v-' + k).hidden = k !== A.view; }); $('#thanhsua').innerHTML = thanhSua(); mauNen(); A.thanh(); A.syncUI();
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 700))]); } catch { }
   A.xong = 1; veNgay(); R.classList.add('san'); requestAnimationFrame(() => slide($('.nav'), KEY.indexOf(A.view), true));

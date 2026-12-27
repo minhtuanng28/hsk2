@@ -210,3 +210,6 @@ dialog{border:0;color:var(--ink);background:var(--card);box-shadow:var(--sh2);pa
 [data-yen] :is(*,*::before,*::after){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}[data-yen] :is(.lop,.nuoc i){animation:none!important}
 @media(forced-colors:active){.ck,.ch,.btn,.ib,.seg button{border:1px solid ButtonText}}
 @media print{body{background:#fff;color:#000}.top,.nl,.pt,.cv,.tay,.themd,#toast,#thanhsua,.lk{display:none!important}.nt{display:block}.pp{box-shadow:none;min-height:0}.pi{max-width:none;padding:0}main{padding:0}}
+
+/* ===== cửa đăng nhập ===== */
+#cua{display:none}[data-cua] body>:not(#cua):not(noscript){display:none!important}[data-cua] #cua{display:grid;place-items:center;min-height:100dvh;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb))}.cua-t{display:grid;justify-items:center;gap:14px;text-align:center;max-width:380px}.cua-t h1{font:700 34px/1.15 var(--fd);letter-spacing:-.028em}.cua-t p{color:var(--mute);font-size:16px;margin:0}.cua-t p b{color:var(--ink);overflow-wrap:anywhere}.cua-t .btn{min-height:50px;padding:0 26px;font-size:16px;margin-top:4px}.cua-t .ld:empty{display:none}

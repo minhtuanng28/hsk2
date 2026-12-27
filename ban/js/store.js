@@ -3,7 +3,7 @@
 import { store, T, V, A } from './util.js';
 
 const LK = 'ban-mintun-2';
-export const demo = new URLSearchParams(location.search).has('demo');       // chạy thử: không đọc, không ghi gì thật
+export const demo = new URLSearchParams(location.search).has('demo') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // chạy thử, chỉ trên máy đang sửa mã
 let base = {}, pend = {}, uidNow = null, link = null, ft = 0, busy = false, wait = 0, flushed = [];
 export const sync = { st: 'local', msg: '', user: null };
 
@@ -62,7 +62,7 @@ async function flush() {
 function state(st, msg = '') { if (sync.st === st && sync.msg === msg) return; sync.st = st; sync.msg = msg; A.syncUI?.(); A.draw(); }
 export const syncText = () => ({
   ok: V('Đã lưu lên tài khoản', 'Saved to your account'), wait: V('Đang nối tài khoản…', 'Connecting to your account…'), local: V('Đang lưu trên máy này', 'Saved on this device only'),
-  out: V('Chưa đăng nhập, đang lưu trên máy này', 'Signed out, saved on this device only'), off: V('Mất kết nối, đang giữ trên máy này', 'Offline, kept on this device'), cam: V('Tài khoản chưa cho app này lưu, đang giữ trên máy này', 'Your account does not accept this data yet, kept on this device'),
+  out: V('Chưa đăng nhập', 'Signed out'), la: V('Tài khoản này không vào được', 'This account has no access'), off: V('Mất kết nối, đang giữ trên máy này', 'Offline, kept on this device'), cam: V('Tài khoản chưa cho app này lưu, đang giữ trên máy này', 'Your account does not accept this data yet, kept on this device'),
   full: V('Dữ liệu trên tài khoản đã đầy, hãy xoá bớt ghi chú dài', 'Your account storage is full, delete some long notes'), demo: V('Bản chạy thử, không lưu gì', 'Demo, nothing is saved'),
 })[sync.st] || '';
 
@@ -76,17 +76,20 @@ export function open() {
   addEventListener('online', () => { wait = 0; flush(); });
   addEventListener('pagehide', () => { if (dirty()) flush(); });
 }
+/** Máy này đã đăng nhập đúng tài khoản chủ (lần này hoặc lần trước). */
+export const daVao = () => demo || !!uidNow;
 export const fill = S => { base = S; pend = {}; };                       // bản chạy thử nạp dữ liệu mẫu
 
+let noi = false;
 export async function connect() {
-  if (demo) return; state('wait');
+  if (demo || noi) return; noi = true; state('wait');
   const slow = setTimeout(() => { if (sync.st === 'wait') state('off'); }, 9000);
   try {
     const C = await import('./cloud.js');
     await C.start({
       user(u) {
         clearTimeout(slow); sync.user = u ? { email: u.email || '', name: u.displayName || '' } : null;
-        if (!u) { link = null; if (uidNow) reset(); state('out'); A.draw(); return; }
+        if (!u) { link = null; if (uidNow) reset(); if (A.xong) return location.reload(); state('out'); return; }
         if (uidNow && uidNow !== u.uid) reset();
         const la = !uidNow; uidNow = u.uid; keep(); sync.first = la; state('wait');
       },
@@ -94,7 +97,7 @@ export async function connect() {
         const moi = S === null; link = C;
         if (moi) { const s = seed(); for (const id in s) if (!(id in pend)) pend[id] = s[id]; base = {}; }
         else base = S;
-        keep(); state(dirty() ? 'wait' : 'ok'); if (dirty()) later(moi ? 50 : 400); A.draw(); A.ready?.();
+        keep(); state(dirty() ? 'wait' : 'ok'); if (dirty()) later(moi ? 50 : 400); A.draw(); A.moCua?.(); A.ready?.();
       },
       acad(z) { A.hv = z; A.draw(); },
       state,
