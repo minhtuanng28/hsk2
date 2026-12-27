@@ -111,10 +111,10 @@ function loi_(r) { try { const e = JSON.parse(r.getContentText()).error; return 
 /* ============================ TIKTOK (qua Buffer) ============================ */
 
 // ten: tên kênh trong Buffer. khac: nhận kênh TikTok còn lại, không trùng tên các kênh trên (dùng khi @ có thể đổi).
-// chiTikTok: không có YouTube, nên đăng TikTok xong thì tự chuyển thẻ sang Đã đăng. tu: bài trước ngày này không tự đăng.
+// chiTikTok: không có YouTube, nên đăng TikTok xong thì tự chuyển thẻ sang Đã đăng. tu: bài trước ngày này không tự đăng. bia: mốc lấy ảnh bìa (mili giây), tranh vẽ tay cần chờ lên màu xong.
 const KENH_TT = [
   { page: 'RC', ten: 'repocrush', nho: 'BUFFER_KENH', tu: '2026-12-23' },
-  { page: 'CC', khac: true, nho: 'BUFFER_KENH_CC', tu: '2026-12-27', chiTikTok: true },
+  { page: 'CC', khac: true, nho: 'BUFFER_KENH_CC', tu: '2026-12-27', chiTikTok: true, bia: 3400 },
 ];
 const cauHinh_ = page => KENH_TT.find(k => k.page === page);
 const COT_TT = 'tiktok';          // '' chờ · 'Đang gửi' · 'buffer:<id>' chờ TikTok xử lý · link hoặc 'Đã đăng' · 'Lỗi: …'
@@ -201,7 +201,7 @@ function guiTikTok_(b0) {
     const k = kenhTikTok_(h), asset = taiBuffer_(b, k);
     const i = {
       channelId: k.id, schedulingType: 'automatic', mode: 'shareNow', text: chuTikTok_(b.noi_dung),
-      assets: [{ video: { id: asset, metadata: { thumbnailOffset: 1200 } } }], metadata: { tiktok: { isAiGenerated: true } },
+      assets: [{ video: { id: asset, metadata: { thumbnailOffset: h.bia || 1200 } } }], metadata: { tiktok: { isAiGenerated: true } },
     };
     let r;
     for (let lan = 0; lan < 4; lan++) {
