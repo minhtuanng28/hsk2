@@ -10,6 +10,7 @@ export const P = {
   gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   minus: '<path d="M5 12h14"/>',
+  lock: '<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',

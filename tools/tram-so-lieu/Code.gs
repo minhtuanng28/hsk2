@@ -126,9 +126,11 @@ function bai_(D) {
   const [b, p, t, log] = lay_(D, 'bai'), tu = lui_(35), chiTiet = lui_(8);
   const kenh = dong_(p).filter(x => x.page_key).map(x => ({ k: x.page_key, ten: chu_(x.ten_page, 60), id: chu_(x.fb_page_id, 60), tat: x['tat (x)'] ? 1 : 0 }));
   const tuyen = dong_(t).filter(x => x.tuyen_id).map(x => ({ k: x.tuyen_id, page: x.page_key, ten: chu_(x.ten_tuyen, 60), gio: chu_(x['gio_dang (HH:mm)'], 5), tao: x['gio_tao (0-23)'] === '' ? -1 : so_(x['gio_tao (0-23)']), tat: x['tat (x)'] ? 1 : 0 }));
+  const laYt = {}; kenh.forEach(x => { if (/^yt:UC/.test(x.id)) laYt[x.k] = 1; });
   const ds = dong_(b).filter(x => x.id && (x.ngay >= tu || /^(Chờ duyệt|Đang đăng|Lỗi|Đã duyệt)$/.test(x.trang_thai))).map(x => {
     const o = { id: x.id, d: x.ngay, g: ('0' + x.gio_dang).slice(-5), p: x.page_key, r: x.tuyen_id, s: x.trang_thai, k: x.kieu_dang };
     if (x.tiktok) o.tt = chu_(x.tiktok, 140);
+    if (laYt[x.page_key] && x.che_do !== 'public') o.rt = x.che_do === 'unlisted' ? 2 : 1;       // video YouTube để Riêng tư hoặc ai có link mới xem
     if (x.ngay >= chiTiet) { o.n = chu_(x.tieu_de_nguon, 110); if (x.fb_link) o.l = chu_(x.fb_link, 160); if (x.cap_nhat) o.c = x.cap_nhat; }
     if (x.loi && x.trang_thai !== 'Bỏ') o.e = chu_(x.loi, 180);
     return o;
