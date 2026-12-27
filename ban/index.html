@@ -20,6 +20,7 @@
 (function(){var r=document.documentElement,g=function(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},t=g('ban-nen'),l=g('ban-tieng'),p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
 if(t)r.dataset.t=t;if(!l)l=/^vi/i.test(navigator.language||'vi')||!navigator.language?'vi':'vi';r.lang=l;
 if(/Mac|iPhone|iPad|iPod|iOS/i.test(p+navigator.userAgent))r.dataset.apple='';else['400','600','d600'].forEach(function(w){var k=document.createElement('link');k.rel='preload';k.as='font';k.type='font/woff';k.crossOrigin='';k.href='fonts/ban-'+w+'.woff';document.head.appendChild(k)});
+if(!g('ban-cd')&&matchMedia('(prefers-reduced-motion:reduce)').matches)r.dataset.yen='';
 var d=t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);if(d)r.dataset.dk='',document.querySelector('meta[name=theme-color]').content='#0b0e18';if((location.hash||'#ban')==='#ban')r.dataset.cho=''})();
 </script>
 <link rel="stylesheet" href="ban.css">

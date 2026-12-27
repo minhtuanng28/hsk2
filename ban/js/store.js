@@ -56,13 +56,13 @@ async function flush() {
     await link.write(L);
     for (const id in L) { if (L[id] === null) delete base[id]; else base[id] = { ...base[id], ...L[id] }; if (pend[id] === L[id]) { delete pend[id]; flushed.push(id); } }
     keep(); wait = 0; state('ok');
-  } catch (e) { wait = Math.min(60, (wait || 2) * 2); state(e?.code === 'qua-day' ? 'full' : 'off', e?.code || ''); setTimeout(flush, wait * 1000); }
+  } catch (e) { const cam = e?.code === 'permission-denied'; wait = cam ? 600 : Math.min(60, (wait || 2) * 2); state(e?.code === 'qua-day' ? 'full' : cam ? 'cam' : 'off', e?.code || ''); setTimeout(flush, wait * 1000); }
   busy = false; if (dirty() && !wait) later(300);
 }
-function state(st, msg = '') { if (sync.st === st && sync.msg === msg) return; sync.st = st; sync.msg = msg; A.syncUI?.(); }
+function state(st, msg = '') { if (sync.st === st && sync.msg === msg) return; sync.st = st; sync.msg = msg; A.syncUI?.(); A.draw(); }
 export const syncText = () => ({
   ok: V('Đã lưu lên tài khoản', 'Saved to your account'), wait: V('Đang nối tài khoản…', 'Connecting to your account…'), local: V('Đang lưu trên máy này', 'Saved on this device only'),
-  out: V('Chưa đăng nhập, đang lưu trên máy này', 'Signed out, saved on this device only'), off: V('Mất kết nối, đang giữ trên máy này', 'Offline, kept on this device'),
+  out: V('Chưa đăng nhập, đang lưu trên máy này', 'Signed out, saved on this device only'), off: V('Mất kết nối, đang giữ trên máy này', 'Offline, kept on this device'), cam: V('Tài khoản chưa cho app này lưu, đang giữ trên máy này', 'Your account does not accept this data yet, kept on this device'),
   full: V('Dữ liệu trên tài khoản đã đầy, hãy xoá bớt ghi chú dài', 'Your account storage is full, delete some long notes'), demo: V('Bản chạy thử, không lưu gì', 'Demo, nothing is saved'),
 })[sync.st] || '';
 

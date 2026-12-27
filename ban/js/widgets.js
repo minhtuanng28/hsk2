@@ -1,5 +1,5 @@
 /* Các thẻ trên bàn. Mỗi thẻ: n tên, w h cỡ, sub dòng phụ, side góc phải, body nội dung, gan(el) phần gắn thêm bằng mã. */
-import { $, $$, esc, V, T, ds, day, dplus, dday, dow, hm, dlong, dnear, mname, num, tien, p2, clamp, kol, COL, A, uid, toast, ago, lang, dshort, MAY, sn } from './util.js';
+import { $, $$, esc, V, T, ds, day, dplus, dday, dow, hm, dlong, dnear, mname, num, tien, p2, clamp, kol, COL, A, uid, toast, ago, lang, dshort, MAY, sn, norm } from './util.js';
 import { g } from './icons.js';
 import { all, get, put, del, cfg, setCfg, today, setToday, links, sync } from './store.js';
 import { form, pop } from './ui.js';
@@ -14,7 +14,9 @@ import * as H from './han.js';
 import * as F from './focus.js';
 import { SP, calm, anim } from './motion.js';
 
-const ten = () => cfg().ten || (sync.user?.name || '').trim().split(/\s+/).pop() || '';
+/** Tên gọi: chữ cuối của họ tên. Tài khoản Google hay viết ngược (Minh Tuan Nguyen) thì bỏ họ ở cuối. */
+const HO = /^(nguyen|tran|le|pham|hoang|huynh|phan|vu|vo|dang|bui|do|ho|ngo|duong|ly|dinh|trinh|truong|mai|cao|luong|ta|chau|lam)$/;
+const ten = () => { if (cfg().ten) return cfg().ten; const L = (sync.user?.name || '').trim().split(/\s+/), n = L.length; return (n > 1 && HO.test(norm(L[n - 1])) && !HO.test(norm(L[0])) ? L[n - 2] : L[n - 1]) || ''; };
 const loiChao = () => { const h = new Date().getHours(), t = h < 5 ? ['Khuya rồi', 'Still up'] : h < 11 ? ['Chào buổi sáng', 'Good morning'] : h < 14 ? ['Chào buổi trưa', 'Good afternoon'] : h < 18 ? ['Chào buổi chiều', 'Good afternoon'] : ['Chào buổi tối', 'Good evening']; return V(t[0], t[1]) + (ten() ? ', ' + ten() : ''); };
 /** Câu tóm tắt ngày và vẻ mặt của Mintun đi kèm. */
 function tinh() {

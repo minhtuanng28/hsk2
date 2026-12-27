@@ -72,6 +72,8 @@ export function vaoMan(dai) {
   if (vao.length) { Promise.allSettled(vao.map(a => a.finished)).then(xong); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, bo_, { capture: true, passive: true })); } else xong();
 }
 export const dangVao = () => vao.length > 0;
+/** Diễn lại màn mở đầu, dùng khi vừa bật chuyển động. */
+export const dienLai = () => { if (vao.length || !daVao) return; scrollTo(0, 0); daVao = false; vaoMan(true); };
 
 /* ---- chế độ sắp xếp ---- */
 function nutSua(el) { if ($('.ce', el)) return; const d = document.createElement('div'); d.className = 'ce'; d.innerHTML = `<button class="ce-x" data-a="anthe" aria-label="${V('Ẩn thẻ', 'Hide card')}">${g('minus')}</button><span class="ce-g" aria-hidden="true">${g('grip')}</span><button class="ce-s" aria-label="${V('Kéo để đổi cỡ, hoặc dùng phím mũi tên', 'Drag to resize, or use the arrow keys')}"></button>`; el.append(d); }

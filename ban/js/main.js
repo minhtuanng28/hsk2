@@ -1,7 +1,7 @@
 /* Khởi động, thanh trên cùng, chuyển trang, phím tắt, cài đặt. */
 import { $, $$, esc, V, A, morph, setLang, lang, store, hm, T, toast, MAY, ago } from './util.js';
 import { g } from './icons.js';
-import { motion, setMotion, calm, still, anim, SP, slide, reveal } from './motion.js';
+import { motion, setMotion, calm, still, mayTat, anim, SP, slide, reveal } from './motion.js';
 import * as S from './store.js';
 import * as DL from './data.js';
 import * as TK from './tasks.js';
@@ -67,7 +67,7 @@ Object.assign(A.act, {
 /* ---- cài đặt ---- */
 const seg = (n, v, L) => `<div class="seg">${L.map(([a, t]) => `<button type="button" data-x="${n}" data-v="${a}" aria-pressed="${v === a}">${t}</button>`).join('')}</div>`;
 function caiDat() {
-  const ve = () => { const u = S.sync.user, t = DL.D.st, noi = DL.tramUrl(); return `<h3>${V('Giao diện', 'Appearance')}</h3>${seg('nen', R.dataset.t || '', [['', V('Theo máy', 'Auto')], ['light', V('Sáng', 'Light')], ['dark', V('Tối', 'Dark')]])}<h3>${V('Ngôn ngữ', 'Language')}</h3>${seg('tieng', lang, [['vi', 'Tiếng Việt'], ['en', 'English']])}<h3>${V('Chuyển động', 'Motion')}</h3>${seg('cd', motion.mode, [['day', V('Đầy đủ', 'Full')], ['nhe', V('Nhẹ', 'Gentle')]])}${still() ? `<p class="gc">${V('Hệ điều hành đang bật giảm chuyển động nên app chỉ dùng hiệu ứng nhẹ.', 'Your system asks for reduced motion, so effects stay gentle.')}</p>` : ''}
+  const ve = () => { const u = S.sync.user, t = DL.D.st, noi = DL.tramUrl(); return `<h3>${V('Giao diện', 'Appearance')}</h3>${seg('nen', R.dataset.t || '', [['', V('Theo máy', 'Auto')], ['light', V('Sáng', 'Light')], ['dark', V('Tối', 'Dark')]])}<h3>${V('Ngôn ngữ', 'Language')}</h3>${seg('tieng', lang, [['vi', 'Tiếng Việt'], ['en', 'English']])}<h3>${V('Chuyển động', 'Motion')}</h3>${seg('cd', motion.mode, [['', V('Theo máy', 'Auto')], ['day', V('Đầy đủ', 'Full')], ['nhe', V('Nhẹ', 'Gentle')]])}${mayTat() ? `<p class="gc">${still() ? V('Máy này đang tắt hiệu ứng nên app chạy bản tĩnh. Chọn Đầy đủ để bật riêng cho app.', 'This device turns animation off, so the app stays still. Choose Full to turn it on for this app.') : V('Máy này đang tắt hiệu ứng, app chạy theo lựa chọn của bạn.', 'This device turns animation off. The app follows your choice here.')}</p>` : ''}
 <h3>${V('Tài khoản', 'Account')}</h3><div class="ro"><div><b>${u ? esc(u.name || u.email) : S.demo ? V('Bản chạy thử', 'Demo') : V('Chưa đăng nhập', 'Signed out')}</b><p data-sync>${esc(S.syncText())}</p></div>${S.demo ? '' : `<button type="button" class="btn sm" data-x="${u ? 'ra' : 'vao'}">${u ? V('Đăng xuất', 'Sign out') : V('Đăng nhập', 'Sign in')}</button>`}</div>
 <div class="ro"><div><b>${V('Trạm số liệu', 'Data station')}</b><p>${noi ? (t === 'ok' || t === 'cu' ? V('Đã nối, số mới nhất ', 'Connected, last numbers ') + ago(DL.D.k?.luc).toLowerCase() : t === 'dang' ? V('Đang lấy số', 'Loading') : t === 'loi' ? DL.loiText() : V('Đã nối', 'Connected')) : S.demo ? V('Số liệu mẫu', 'Sample numbers') : V('Chưa nối', 'Not connected')}</p></div>${S.demo ? '' : `<button type="button" class="btn sm" data-x="tram">${noi ? V('Đổi', 'Change') : V('Nối', 'Connect')}</button>`}</div>
 <div class="ro"><div><b>${V('Thông báo nhắc việc', 'Task reminders')}</b><p>${TK.quyenBao() === 'granted' ? V('Đang bật. App nhắc khi đang mở.', 'On. Reminds you while the app is open.') : TK.quyenBao() === 'denied' ? V('Trình duyệt đang chặn, hãy mở lại trong cài đặt trang.', 'Blocked by the browser.') : TK.quyenBao() === 'khong' ? V('Máy này cần cài app ra màn hình chính trước.', 'Install the app to the Home Screen first.') : V('Chưa bật', 'Off')}</p></div>${TK.quyenBao() === 'default' ? `<button type="button" class="btn sm" data-x="bao">${V('Bật', 'Turn on')}</button>` : ''}</div>
@@ -108,11 +108,18 @@ let ngh = 0; const thuc = () => { if (R.classList.contains('nghi')) R.classList.
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 700))]); } catch { }
   A.xong = 1; veNgay(); R.classList.add('san'); requestAnimationFrame(() => slide($('.nav'), KEY.indexOf(A.view), true));
   const cuoi = store.get('ban-mo', 0), dai = q.has('vao') || Date.now() - cuoi > 5 * 36e5; store.set('ban-mo', Date.now()); if (A.view === 'ban') BN.vaoMan(dai && !calm());
+  // máy tắt hiệu ứng: mời bật riêng cho app, tối đa ba lần mở
+  const moiCd = store.get('ban-cdh', 0); if (still() && moiCd < 3) setTimeout(() => { store.set('ban-cdh', moiCd + 1); toast(V('Máy đang tắt hiệu ứng nên app chạy bản tĩnh', 'This device turns animation off'), () => { setMotion('day'); if (A.view === 'ban') BN.dienLai(); }, V('Bật chuyển động', 'Turn on motion')); }, 1800);
   nhip(); setInterval(nhip, 1000); thuc(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { tinhToi(); mauNen(); A.thanh(); });
   const lam = v => ({ viec: () => TK.sua(null, {}), 'ghi-chu': () => NT.moi(''), tim: openPal })[v]?.(), viec = q.get('lam'), dauTien = location.href; if (viec) { history.replaceState(null, '', location.pathname + (S.demo ? '?demo' : '') + location.hash); setTimeout(lam, 350, viec); }
   // bấm lại biểu tượng app: đưa cửa sổ đang mở lên trước, không tải lại
   window.launchQueue?.setConsumer(p => { if (!p.targetURL || p.targetURL === dauTien) return; const u = new URL(p.targetURL), v = u.hash.slice(1); if (TR[v]) A.go(v); const l = u.searchParams.get('lam'); if (l) { shut(); setTimeout(lam, 200, l); } });
   const nghi = window.requestIdleCallback || (f => setTimeout(f, 200)), cho0 = () => (BN.dangVao() ? setTimeout(cho0, 150) : nghi(() => { S.connect(); H.nap(); ST.khoiDong(); troi(() => { veTroi(); veCho(); }); if (DL.tramUrl()) DL.D.st = DL.D.k ? 'cu' : 'cho'; })); cho0();
-  if ('serviceWorker' in navigator && !S.demo && (location.protocol === 'https:' || q.has('sw'))) navigator.serviceWorker.register('sw.js').then(r => { r.addEventListener('updatefound', () => { const w = r.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast(V('Có bản mới của Bàn Mintun', 'A new version is ready'), () => { w.postMessage('moi'); setTimeout(() => location.reload(), 250); }, V('Cập nhật', 'Update')); }); }); setInterval(() => r.update().catch(() => { }), 36e5); }).catch(() => { });
+  if ('serviceWorker' in navigator && !S.demo && (location.protocol === 'https:' || q.has('sw'))) navigator.serviceWorker.register('sw.js').then(r => {
+    // chỉ mời cập nhật khi app này đã có bản cũ trên máy; lần cài đầu thì im lặng
+    const moi = w => toast(V('Có bản mới của Bàn Mintun', 'A new version is ready'), () => { w.postMessage('moi'); setTimeout(() => location.reload(), 250); }, V('Cập nhật', 'Update'));
+    if (r.waiting && r.active) moi(r.waiting);
+    r.addEventListener('updatefound', () => { const w = r.installing, cu = r.active; w?.addEventListener('statechange', () => { if (w.state === 'installed' && cu) moi(w); }); }); setInterval(() => r.update().catch(() => { }), 36e5);
+  }).catch(() => { });
 })();
 window.BAN = { A, S, DL };
