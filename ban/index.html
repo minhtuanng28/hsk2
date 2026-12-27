@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Bàn Mintun</title>
+<meta name="description" content="Bàn làm việc cá nhân của Mintun: mở nhanh mọi web, việc, ghi chú và số liệu trong ngày.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e9edf6">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bàn Mintun">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script>
+/* Chạy trước khi vẽ: sáng tối, ngôn ngữ, máy Apple dùng chữ San Francisco có sẵn, máy khác tải Inter. */
+(function(){var r=document.documentElement,g=function(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},t=g('ban-nen'),l=g('ban-tieng'),p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+if(t)r.dataset.t=t;if(!l)l=/^vi/i.test(navigator.language||'vi')||!navigator.language?'vi':'vi';r.lang=l;
+if(/Mac|iPhone|iPad|iPod|iOS/i.test(p+navigator.userAgent))r.dataset.apple='';else['400','600','d600'].forEach(function(w){var k=document.createElement('link');k.rel='preload';k.as='font';k.type='font/woff';k.crossOrigin='';k.href='fonts/ban-'+w+'.woff';document.head.appendChild(k)});
+var d=t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);if(d)r.dataset.dk='',document.querySelector('meta[name=theme-color]').content='#0b0e18';if((location.hash||'#ban')==='#ban')r.dataset.cho=''})();
+</script>
+<link rel="stylesheet" href="ban.css">
+<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/util.js"><link rel="modulepreload" href="js/store.js"><link rel="modulepreload" href="js/board.js"><link rel="modulepreload" href="js/widgets.js"><link rel="modulepreload" href="js/motion.js"><link rel="modulepreload" href="js/data.js"><link rel="modulepreload" href="js/stats.js"><link rel="modulepreload" href="js/tasks.js"><link rel="modulepreload" href="js/notes.js"><link rel="modulepreload" href="js/icons.js"><link rel="modulepreload" href="js/ui.js">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#ban"><img src="img/logo.webp" alt="" width="40" height="46"><span>Bàn Mintun</span><i class="tt0"></i></a>
+  <nav class="nav"><div class="pill-items"></div><div class="pill-on" aria-hidden="true"></div></nav>
+  <div class="tools"></div>
+</header>
+<main>
+  <section id="v-ban" aria-label="Bàn"><h1 class="sr-only">Bàn Mintun</h1><div id="ban"></div><p id="luu" role="status"></p></section>
+  <section id="v-so-lieu" class="trang" hidden></section>
+  <section id="v-viec" class="trang" hidden></section>
+  <section id="v-ghi-chu" class="trang" hidden></section>
+  <section id="v-web" class="trang" hidden></section>
+</main>
+<div id="thanhsua" hidden></div>
+<div id="cho" hidden></div>
+<dialog id="dlg" class="dlg"></dialog>
+<dialog id="pal" aria-label="Tìm và mở nhanh"><label class="sr"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="pq" role="combobox" aria-expanded="true" aria-controls="pql" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="go"></label><ul id="pql" role="listbox"></ul></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="tep" accept=".json,application/json" hidden>
+<noscript><p style="padding:40px;text-align:center">Bàn Mintun cần JavaScript để chạy.</p></noscript>
+<script>window.BAN_V='2.0'</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
